@@ -20,7 +20,7 @@ faqs:
   - q: "Did Google's FAQ and HowTo rich result changes reduce schema adoption?"
     a: "Desktop FAQPage markup rose from 0.2% in 2022 to 0.6% in 2024, the latest year the Web Almanac has analysed for this schema type, even after Google restricted FAQ rich results to authoritative government and health sites in August 2023 and removed HowTo rich results entirely by 13 to 14 September 2023. Google went on to deprecate FAQ rich results for every remaining site from 7 May 2026. This is an adoption count, not a causal test, and no published Web Almanac chapter yet covers FAQPage adoption after the May 2026 change."
   - q: "Does WordPress affect schema markup adoption figures?"
-    a: "WordPress runs 40.2% of the websites W3Techs tracks as of 26 September 2026. Popular WordPress SEO plugins offer built-in options to generate Organization, WebSite, Article and BreadcrumbList schema without hand-coded JSON-LD, though some need short setup steps such as site representation details or turning on breadcrumbs. The adoption data does not break figures down by CMS, so this plugin behaviour is a plausible contributor to those types' popularity, not a measured link."
+    a: "WordPress runs 38.3% of the websites W3Techs tracks as of 30 November 2026. Popular WordPress SEO plugins offer built-in options to generate Organization, WebSite, Article and BreadcrumbList schema without hand-coded JSON-LD, though some need short setup steps such as site representation details or turning on breadcrumbs. The adoption data does not break figures down by CMS, so this plugin behaviour is a plausible contributor to those types' popularity, not a measured link."
   - q: "Does schema markup improve click-through rate?"
     a: "No controlled study found in the sources reviewed for this page isolates schema markup's effect on click-through rate. Google has published case studies where sites added VideoObject markup alongside other technical fixes and saw large increases in video clicks, but video volume and indexing fixes changed at the same time, so schema cannot be credited alone. Treat any CTR claim tied to schema markup as observational, not proven causal."
 datePublished: "2026-09-26"
@@ -91,7 +91,7 @@ This is an observational pattern from adoption counts alone, not a causal test. 
 
 ## Does the CMS someone uses affect their schema markup?
 
-WordPress runs 40.2% of the websites W3Techs tracks as of 26 September 2026. Popular WordPress SEO plugins offer built-in options to generate Organization, WebSite, Article and BreadcrumbList schema without the site owner hand-coding JSON-LD, though several of these need short setup steps, such as entering site representation details or turning on breadcrumbs, rather than working with zero configuration.
+WordPress runs 38.3% of the websites W3Techs tracks as of 30 November 2026. Popular WordPress SEO plugins offer built-in options to generate Organization, WebSite, Article and BreadcrumbList schema without the site owner hand-coding JSON-LD, though several of these need short setup steps, such as entering site representation details or turning on breadcrumbs, rather than working with zero configuration.
 
 That plugin behaviour is a plausible contributor to why those types appear among the most common in the homepage and inner-page figures above. The source data does not break adoption down by CMS, so this is an inference from adoption patterns, not a measured causal test.
 

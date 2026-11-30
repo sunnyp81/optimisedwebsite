@@ -1,7 +1,7 @@
 ---
 title: "Website Builder Statistics: CMS Market Share Data"
 metaTitle: "Website Builder Statistics 2026: CMS Market Share Data"
-metaDescription: "WordPress runs 40.2% of all websites (W3Techs, Sep 2026), down from 43.2% in Dec 2025. CMS market share, trends and Core Web Vitals pass rates by platform."
+metaDescription: "WordPress runs 38.3% of all websites (W3Techs, Nov 2026), down from 43.2% in Dec 2025. CMS market share, trends and Core Web Vitals pass rates by platform."
 h1: "Website Builder Statistics: CMS Market Share Data"
 targetKeyword: "website builder statistics"
 intent: "informational"
@@ -17,22 +17,22 @@ glance:
     src: "/images/learn/website-builder-statistics.webp"
     width: 1200
     height: 460
-    alt: "Bar chart of share of all websites: WordPress 40.2%, Shopify 5.4%, Wix 4.2%, Squarespace 2.4%, Joomla 1.1%"
-    caption: "Own chart from the W3Techs snapshot dated 26 September 2026."
+    alt: "Bar chart of share of all websites: WordPress 38.3%, Shopify 5.5%, Wix 4.1%, Squarespace 2.4%, Joomla 1.0%"
+    caption: "Own chart from W3Techs data for 30 November 2026."
   points:
-    - "WordPress runs 40.2% of all websites and 58.7% of sites that use a CMS (W3Techs, 26 September 2026)."
-    - "WordPress held 43.2% in December 2025. That is a fall of 3.0 percentage points in nine months."
-    - "Shopify runs 5.4% of all websites, Wix 4.2% and Squarespace 2.4% in the same W3Techs snapshot."
-    - "68.5% of all websites use a detectable CMS and 31.5% have none."
+    - "WordPress runs 38.3% of all websites and 57.2% of sites that use a CMS (W3Techs, 30 November 2026)."
+    - "WordPress held 43.2% in December 2025. That is a fall of 4.9 percentage points in eleven months."
+    - "Shopify runs 5.5% of all websites, Wix 4.1% and Squarespace 2.4% in the same W3Techs data."
+    - "66.8% of all websites use a CMS that W3Techs tracks and 33.2% use none of them."
 faqs:
   - q: "What percentage of websites use WordPress?"
-    a: "WordPress runs 40.2% of all websites and 58.7% of websites that use any content management system, according to W3Techs data dated 26 September 2026. That share has fallen from 43.2% in December 2025, a drop of 3.0 percentage points in nine months."
+    a: "WordPress runs 38.3% of all websites and 57.2% of websites that use any content management system, according to W3Techs data dated 30 November 2026. That share has fallen from 43.2% in December 2025. The drop is 4.9 percentage points in eleven months."
   - q: "Is WordPress losing market share?"
-    a: "Yes. W3Techs recorded a continuous month-on-month decline from 43.2% of all websites in December 2025 to 41.9% by 27 May 2026, then to 40.2% by 26 September 2026. Over the twelve months to 27 May 2026, Wix, Shopify, Squarespace and Webflow each gained share, though none individually gained more than 0.6 percentage points."
+    a: "Yes. W3Techs recorded a continuous month-on-month decline from 43.2% of all websites in December 2025 to 41.9% by 27 May 2026, then to 40.2% by 26 September 2026 and 38.3% by 30 November 2026. Over the twelve months to 27 May 2026, Wix, Shopify, Squarespace and Webflow each gained share, though none individually gained more than 0.6 percentage points."
   - q: "Which website builder passes Core Web Vitals most often?"
     a: "Among the platforms named in the HTTP Archive Web Almanac's 2025 CMS chapter, Duda had the highest mobile Core Web Vitals pass rate at 85%, followed by TYPO3 CMS at 79% and Wix at 74%. WordPress was described as among the lowest-ranked, at 45%. In the 2024 chapter's ten-platform table, Tilda and WordPress tied for the lowest 2023 pass rate at 28%; by 2024 WordPress had reached 40% against Tilda's 39%."
   - q: "What proportion of all websites use any CMS?"
-    a: "68.5% of all websites use a content management system and 31.5% do not, per W3Techs data dated 26 September 2026. Separately, the HTTP Archive's 2025 Web Almanac found 54% of mobile and 55% of desktop pages it crawled were CMS-driven, using a different crawl methodology and sample."
+    a: "66.8% of all websites use a content management system that W3Techs tracks and 33.2% use none of them, per W3Techs data dated 30 November 2026. Separately, the HTTP Archive's 2025 Web Almanac found 54% of mobile and 55% of desktop pages it crawled were CMS-driven, using a different crawl methodology and sample."
   - q: "How many merchants does Shopify have?"
     a: "Shopify has not disclosed an exact total merchant count since 2021, when it reported approximately 2.06 million merchants in its annual filing. Since then the company has reported Gross Merchandise Volume and Monthly Recurring Revenue instead: its 10-Q for the quarter ended 30 June 2026 reported GMV up 32% year on year to $116 billion, without stating a merchant count."
   - q: "How many registered users does Wix have?"
@@ -41,18 +41,18 @@ datePublished: "2026-09-26"
 dateModified: "2026-11-30"
 citation: false
 charts:
-  - title: "CMS market share of all websites (W3Techs, 26 Sep 2026)"
+  - title: "CMS market share of all websites (W3Techs, 30 Nov 2026)"
     source: "W3Techs"
     sourceUrl: "https://w3techs.com/technologies/overview/content_management"
-    date: "26 September 2026"
+    date: "30 November 2026"
     unit: "%"
     rows:
       - label: "WordPress"
-        value: 40.2
+        value: 38.3
       - label: "Shopify"
-        value: 5.4
+        value: 5.5
       - label: "Wix"
-        value: 4.2
+        value: 4.1
       - label: "Squarespace"
         value: 2.4
   - title: "Core Web Vitals mobile pass rate by platform (2025)"
@@ -71,27 +71,27 @@ charts:
         value: 45
 ---
 
-WordPress runs 40.2% of all websites and 58.7% of websites that use a content management system, according to W3Techs data dated 26 September 2026. That share is falling: WordPress held 43.2% of all websites in December 2025, so it has lost 3.0 percentage points in nine months while Wix, Shopify, Squarespace and Webflow have each gained ground.
+WordPress runs 38.3% of all websites and 57.2% of websites that use a content management system, according to W3Techs data dated 30 November 2026. That share is falling: WordPress held 43.2% of all websites in December 2025, so it has lost 4.9 percentage points in eleven months.
 
 ## What share of the market does each CMS and website builder hold?
 
-W3Techs measures the technology behind a large, continuously-recrawled sample of live websites. Its snapshot dated 26 September 2026 gives two figures for each platform: its share of all websites, and its share of the smaller pool of websites that use any CMS.
+W3Techs measures the technology behind a large, continuously-recrawled sample of live websites. Its data for 30 November 2026 gives two figures for each platform: its share of all websites, and its share of the smaller pool of websites that use any CMS.
 
 | Platform | Share of all websites | Share of CMS-using websites |
 |---|---|---|
-| WordPress | 40.2% | 58.7% |
-| Shopify | 5.4% | 7.8% |
-| Wix | 4.2% | 6.2% |
+| WordPress | 38.3% | 57.2% |
+| Shopify | 5.5% | 8.2% |
+| Wix | 4.1% | 6.2% |
 | Squarespace | 2.4% | 3.6% |
-| Joomla | 1.1% | 1.6% |
+| Joomla | 1.0% | 1.5% |
 | Tilda | 0.8% | 1.2% |
 | Webflow | 0.8% | 1.2% |
 | Duda | 0.7% | 1.1% |
 | Drupal | 0.6% | 0.9% |
 
-Source: [W3Techs, CMS usage statistics](https://w3techs.com/technologies/overview/content_management), data dated 26 September 2026.
+Source: [W3Techs, CMS usage statistics](https://w3techs.com/technologies/overview/content_management), data dated 30 November 2026.
 
-Across all websites, 68.5% use some form of CMS and 31.5% have none detectable, per the same W3Techs snapshot. A separate methodology from the HTTP Archive's 2025 Web Almanac, which crawls a different sample of pages and classifies CMS by rendered markup rather than by public technology signatures, found CMS adoption of 54% on mobile and 55% on desktop for 2025, up from 43% and 42% respectively in 2021. The two figures are not directly comparable because they measure different populations and use different detection methods, but both point the same direction: CMS-driven sites make up a growing share of the pages each survey crawls.
+Across all websites, 66.8% use a CMS that W3Techs tracks and 33.2% use none of them, per the same W3Techs data. A separate methodology from the HTTP Archive's 2025 Web Almanac, which crawls a different sample of pages and classifies CMS by rendered markup rather than by public technology signatures, found CMS adoption of 54% on mobile and 55% on desktop for 2025, up from 43% and 42% respectively in 2021. The two figures are not directly comparable because they measure different populations and use different detection methods, but both point the same direction: CMS-driven sites make up a growing share of the pages each survey crawls.
 
 ## Is WordPress's market share falling?
 
@@ -106,10 +106,11 @@ W3Techs data, cited in Search Engine Journal's coverage of the trend, shows Word
 | April 2026 | 42.5% |
 | 27 May 2026 | 41.9% |
 | 26 September 2026 | 40.2% |
+| 30 November 2026 | 38.3% |
 
-That is a 3.0 percentage point drop from December 2025 to September 2026, with 1.7 of those points lost since the end of May alone. Over the twelve months to 27 May 2026, W3Techs recorded corresponding gains for Wix (+0.6 percentage points), Shopify (+0.4), Squarespace (+0.2) and Webflow (+0.1), none of which fully offset WordPress's loss on its own.
+That is a 4.9 percentage point drop from December 2025 to November 2026, with 3.6 of those points lost since the end of May alone. Over the twelve months to 27 May 2026, W3Techs recorded corresponding gains for Wix (+0.6 percentage points), Shopify (+0.4), Squarespace (+0.2) and Webflow (+0.1), none of which fully offset WordPress's loss on its own.
 
-Source: [W3Techs CMS usage history](https://w3techs.com/technologies/overview/content_management), cited via [Search Engine Journal, "WordPress Market Share Declines For Six Months In A Row"](https://www.searchenginejournal.com/wordpress-market-share-in-decline/576042/), read 26 September 2026.
+Source: [W3Techs CMS usage history](https://w3techs.com/technologies/overview/content_management), cited via [Search Engine Journal, "WordPress Market Share Declines For Six Months In A Row"](https://www.searchenginejournal.com/wordpress-market-share-in-decline/576042/), read 26 September 2026. The November 2026 figure was read on W3Techs on 30 November 2026.
 
 ## How does CMS usage vary by site popularity?
 
@@ -196,7 +197,7 @@ Company-reported user and merchant figures use each company's own definitions an
 
 ## How to cite this page
 
-OptimisedWebsite, "Website Builder Statistics: CMS Market Share Data," updated 26 September 2026, https://optimisedwebsite.com/learn/website-builder-statistics/. Data drawn from W3Techs, the HTTP Archive Web Almanac, and SEC filings as cited above.
+OptimisedWebsite, "Website Builder Statistics: CMS Market Share Data," updated 30 November 2026, https://optimisedwebsite.com/learn/website-builder-statistics/. Data drawn from W3Techs, the HTTP Archive Web Almanac, and SEC filings as cited above.
 
 [Download the full dataset as a CSV](/downloads/website-builder-statistics.csv).
 
