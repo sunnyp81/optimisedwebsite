@@ -13,6 +13,19 @@ relatedSlugs:
 hubBacklink:
   anchor: "SEO website guide"
   href: "/learn/"
+glance:
+  image:
+    src: "/images/learn/how-google-ranks-websites.webp"
+    width: 1200
+    height: 460
+    alt: "Diagram of the three stages: crawl, index and rank"
+    caption: "Own diagram based on Google Search Central guidance on how Search works."
+  points:
+    - "Google works in three stages: it crawls pages, indexes them and then ranks the indexed pages for each search."
+    - "Googlebot finds pages by following links and reading XML sitemaps. Submit your sitemap in Search Console."
+    - "At indexing Google renders the page and reads its text. Thin, duplicate and noindexed pages can be left out."
+    - "Ranking weighs how well the page answers the query first. Links from relevant sites and page experience also count."
+    - "Core updates several times a year can move rankings. Track impressions, position and clicks in Search Console."
 faqs:
   - q: "What is the single most important Google ranking factor?"
     a: "Content relevance remains the strongest signal. Google matches search queries to pages that best satisfy the searcher's intent, factoring in topical depth, entity coverage and E-E-A-T."
@@ -29,7 +42,7 @@ faqs:
   - q: "Can a new website outrank established competitors?"
     a: "A new website can outrank established competitors by building deep topical coverage, earning relevant backlinks and demonstrating genuine E-E-A-T signals. Targeting lower-competition long-tail queries first can produce earlier wins."
 datePublished: "2026-05-14"
-dateModified: "2026-09-26"
+dateModified: "2026-11-30"
 ---
 
 Google ranks websites through a three-stage process: crawling, indexing and ranking. Each stage filters billions of pages down to a handful of results that best match what a searcher needs.

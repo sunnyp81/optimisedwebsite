@@ -97,7 +97,7 @@ const { glance, serviceCta } = article.data;
         <p id="glance-h" class="eyebrow violet mb-4">At a glance</p>
         {glance.image && (
           <figure class="mb-5">
-            <img src={glance.image.src} alt={glance.image.alt} width="1200" height="675" loading="eager" decoding="async" class="block w-full h-auto rounded-[12px]" style="box-shadow: inset 0 0 0 1px var(--color-rule);" />
+            <img src={glance.image.src} alt={glance.image.alt} width={glance.image.width ?? 1200} height={glance.image.height ?? 675} loading="eager" decoding="async" class="block w-full h-auto rounded-[12px]" style="box-shadow: inset 0 0 0 1px var(--color-rule);" />
             <figcaption class="mt-2 text-[13px]" style="color: var(--color-ink-3);">{glance.image.caption}</figcaption>
           </figure>
         )}

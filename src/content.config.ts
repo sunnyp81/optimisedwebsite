@@ -39,7 +39,7 @@ const pageSchema = z.object({
   glance: z.object({
     points: z.array(z.string()).min(3).max(5),
     action: z.object({ label: z.string(), href: z.string() }).optional(),
-    image: z.object({ src: z.string(), alt: z.string(), caption: z.string() }).optional(),
+    image: z.object({ src: z.string(), alt: z.string(), caption: z.string(), width: z.number().optional(), height: z.number().optional() }).optional(),
   }).optional(),
   serviceCta: z.object({
     heading: z.string(),

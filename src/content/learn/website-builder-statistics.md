@@ -12,6 +12,18 @@ relatedSlugs:
 hubBacklink:
   anchor: "SEO learning hub"
   href: "/learn/"
+glance:
+  image:
+    src: "/images/learn/website-builder-statistics.webp"
+    width: 1200
+    height: 460
+    alt: "Bar chart of share of all websites: WordPress 40.2%, Shopify 5.4%, Wix 4.2%, Squarespace 2.4%, Joomla 1.1%"
+    caption: "Own chart from the W3Techs snapshot dated 26 September 2026."
+  points:
+    - "WordPress runs 40.2% of all websites and 58.7% of sites that use a CMS (W3Techs, 26 September 2026)."
+    - "WordPress held 43.2% in December 2025. That is a fall of 3.0 percentage points in nine months."
+    - "Shopify runs 5.4% of all websites, Wix 4.2% and Squarespace 2.4% in the same W3Techs snapshot."
+    - "68.5% of all websites use a detectable CMS and 31.5% have none."
 faqs:
   - q: "What percentage of websites use WordPress?"
     a: "WordPress runs 40.2% of all websites and 58.7% of websites that use any content management system, according to W3Techs data dated 26 September 2026. That share has fallen from 43.2% in December 2025, a drop of 3.0 percentage points in nine months."
@@ -26,7 +38,7 @@ faqs:
   - q: "How many registered users does Wix have?"
     a: "Wix reported 304.2 million total registered users as of 31 December 2025, up from 282.4 million a year earlier, according to its Form 20-F annual filing for fiscal year 2025."
 datePublished: "2026-09-26"
-dateModified: "2026-09-26"
+dateModified: "2026-11-30"
 citation: false
 charts:
   - title: "CMS market share of all websites (W3Techs, 26 Sep 2026)"

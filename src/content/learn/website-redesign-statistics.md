@@ -13,6 +13,22 @@ relatedSlugs:
 hubBacklink:
   anchor: "SEO website guide"
   href: "/learn/"
+glance:
+  image:
+    src: "/images/learn/website-redesign-statistics.webp"
+    width: 1200
+    height: 460
+    alt: "Bar chart of migrations recovered: 22.8% by day 90, 59.5% by day 365 and 13.9% not recovered after 3 years"
+    caption: "Own chart from the SALT.agency cumulative recovery table (1,052 migrations, 26 June 2026)."
+  points:
+    - "Median organic recovery after a URL-changing migration is 304 days and the mean is 489 days (SALT.agency, 1,052 migrations, 26 June 2026)."
+    - "A second study of 892 migrations by 10 Spurs found a mean recovery of 523 days. The fastest took 19 to 33 days."
+    - "In the SALT.agency data 22.8% of sites had recovered by day 90 and 59.5% by day 365. 13.9% had not recovered after 3 years."
+    - "Google says to expect temporary ranking changes during a move and to keep redirects in place for at least a year."
+serviceCta:
+  heading: "Planning a redesign that has to keep its rankings?"
+  label: "Request a Build Plan"
+  href: "/order/?offer=website-redesign-seo-migration"
 faqs:
   - q: "How long does it take to recover organic traffic after a website migration?"
     a: "In a 1,052-migration study by SEO agency SALT.agency, the median recovery time was 304 days and the mean was 489 days, a gap that shows a small number of very slow migrations pulling the average upward. A separate 892-migration study run by Dan Taylor of 10 Spurs, reported via Search Engine Journal, found a mean of 523 days. Both figures come from agency-run studies with self-selected samples, not a controlled experiment, so treat them as directional rather than a guarantee for any one site."
@@ -27,7 +43,7 @@ faqs:
   - q: "How long should I keep old redirects live after a migration?"
     a: "Google's Search Central guidance says to keep redirects in place for as long as possible, generally at least 1 year, and to use server-side permanent redirects (301 or 308) wherever technically possible."
 datePublished: "2026-09-26"
-dateModified: "2026-09-26"
+dateModified: "2026-11-30"
 ---
 
 The median time for a site's organic traffic to recover after a URL-changing migration is 304 days, with a mean of 489 days, according to a 1,052-migration study by SEO agency SALT.agency published 26 June 2026. A separate 892-migration study by Dan Taylor of 10 Spurs, reported via Search Engine Journal, found a mean recovery time of 523 days. Both are agency-run studies with self-selected, crowdsourced samples rather than controlled experiments, so treat the figures as directional benchmarks, not a guarantee, and note that neither publisher discloses whether their samples overlap.

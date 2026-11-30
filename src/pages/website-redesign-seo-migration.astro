@@ -60,23 +60,29 @@ const schemaNodes = [
   canonicalPath="/website-redesign-seo-migration/"
   schemaNodes={schemaNodes}
 >
-  <div class="max-w-[1100px] mx-auto px-5 md:px-10 pt-28 pb-20">
+  <div class="max-w-[1100px] mx-auto px-5 md:px-10 pt-20 md:pt-28 pb-20">
     <Breadcrumb items={[
       { label: 'Home', href: '/' },
       { label: 'Website Redesign & SEO Migration', href: '/website-redesign-seo-migration/' },
     ]} />
 
-    <section class="py-12">
+    <section class="py-8 md:py-12">
       <div class="section-tag">Redesign & Migration</div>
       <h1 class="section-title">How to Redesign a Ranking Website Without Losing SEO</h1>
       <p class="mt-4 text-lg leading-relaxed max-w-3xl" style="color: var(--color-ink-2);">
-        Keep every URL that earns traffic or 301-redirect it to a page that answers the same question. Test the redirects on a staging copy before launch. This service is for businesses replacing an existing indexed site. Old URLs are inventoried and mapped before work starts. The new site's indexable URLs go into a fresh sitemap at launch. A monitoring window catches issues early. A small replacement starts from {fromPrice(replacement)}. A migration that must keep or redirect every address starts from {gbp(migrationFrom)}.
+        Keep every URL that earns traffic or 301-redirect it to a page that answers the same question. Test the redirects on a staging copy before launch.
       </p>
-      <div class="mt-8 flex flex-wrap gap-4">
+      <p class="mt-3 text-base font-semibold max-w-3xl" style="color: var(--color-ink);">
+        A small replacement starts from {fromPrice(replacement)}. A migration that must keep or redirect every address starts from {gbp(migrationFrom)}.
+      </p>
+      <div class="mt-6 flex flex-wrap gap-4">
         <CTA href="/order/?offer=website-redesign-seo-migration" label="Request a Build Plan" analyticsEvent="cta_click" analyticsLabel="migration-hero-build-plan" />
         <CTA href="/free-website-growth-review/" label="Get a Free Growth Review" variant="secondary" analyticsEvent="cta_click" analyticsLabel="migration-hero" />
         <CTA href="/pricing/" label="See Pricing" variant="secondary" />
       </div>
+      <p class="mt-6 leading-relaxed max-w-3xl" style="color: var(--color-ink-2);">
+        This service is for businesses replacing an existing indexed site. Old URLs are inventoried and mapped before work starts. The new site's indexable URLs go into a fresh sitemap at launch. A monitoring window catches issues early.
+      </p>
       <p class="text-[13px] mt-6" style="color: var(--color-ink-3);">
         OptimisedWebsite is run by <a href="/about/" style="color: var(--color-accent-2); font-weight: 500;">Sunny Patel</a>. Sunny is an independent SEO consultant in Reading with more than 16 years in SEO.
       </p>

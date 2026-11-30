@@ -10,6 +10,18 @@ relatedSlugs: ["what-should-an-seo-website-include", "seo-website-checklist", "d
 hubBacklink:
   anchor: "SEO website guide"
   href: "/learn/"
+glance:
+  image:
+    src: "/images/learn/what-is-an-seo-optimised-website.webp"
+    width: 1200
+    height: 460
+    alt: "Diagram of a pillar page linking down to four supporting pages that link back up"
+    caption: "Own diagram of a topic hub."
+  points:
+    - "An SEO-optimised website is planned for search before it is designed: each page targets one query or a close group of queries."
+    - "Pages sit in topic hubs. Pillar pages link down to supporting pages and the supporting pages link back up."
+    - "Every page has one H1 and H2s that answer the questions people search for next."
+    - "The technical base is canonical URLs, JSON-LD structured data and an XML sitemap submitted to Google and Bing."
 faqs:
   - q: "Is an SEO-optimised website different from a normal website with SEO plugins?"
     a: "Yes. Plugins add meta tags and sitemaps after the fact, but they cannot fix poor information architecture, missing topical depth, or incorrect heading hierarchy. An SEO-optimised website addresses these structural elements during the build phase, not as an afterthought."
@@ -20,7 +32,7 @@ faqs:
   - q: "Do I need ongoing SEO work after launching an SEO-optimised website?"
     a: "The site itself is built to rank without continuous intervention. However, competitive niches benefit from fresh content, backlink acquisition, and periodic technical audits. The foundation reduces the ongoing effort required compared to a standard build."
 datePublished: "2026-05-13"
-dateModified: "2026-09-26"
+dateModified: "2026-11-30"
 ---
 
 An SEO-optimised website is a site designed, structured, and coded specifically to perform well in organic search results. Rather than treating search engine optimisation as a layer applied after the design is finished, every decision, from URL structure to heading hierarchy to internal linking, is made with ranking performance as a primary objective.
