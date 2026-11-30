@@ -17,6 +17,7 @@ export const footerNav = {
     { label: 'Content Architecture', href: '/services/content-architecture/' },
     { label: 'SEO Web Design for Trades', href: '/seo-web-design-for-trades/' },
     { label: 'Website Redesign & SEO Migration', href: '/website-redesign-seo-migration/' },
+    { label: 'Website Migration Service', href: '/website-migration-service/' },
   ],
   learn: [
     { label: 'What Is an SEO Website', href: '/learn/what-is-an-seo-optimised-website/' },

@@ -1,0 +1,169 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import FAQSection from '../components/FAQSection.astro';
+import CTA from '../components/CTA.astro';
+import MigrationPrices from '../components/MigrationPrices.astro';
+import { site } from '../data/site';
+import { migrationTiers, migrationFrom, migrationTimescale, gbp } from '../data/pricing';
+
+const ext = { target: '_blank', rel: 'noopener noreferrer', style: 'color: var(--color-accent-2); font-weight: 500;' };
+const totals = migrationTiers.map((t) => t.build + t.addOn);
+
+const facts = [
+  { label: 'Fixed price from', value: gbp(migrationFrom) },
+  { label: 'Up to 300 pages', value: migrationTimescale },
+  { label: 'Redirect monitoring', value: '30 days' },
+  { label: 'Addresses checked', value: 'Every one' },
+];
+
+const steps = [
+  { title: 'Inventory every address', desc: 'Crawl the current site and export every indexed URL. Add the pages that earn clicks in Search Console so none are missed.' },
+  { title: 'Map each old URL', desc: 'Give each address one outcome: keep it, 301-redirect it to a page that answers the same question, or let it return a 404 or 410.' },
+  { title: 'Build and test on staging', desc: 'Build the new site on a blocked staging copy. Crawl it against the map before launch.' },
+  { title: 'Switch in a set order', desc: 'Make the redirects live at the same moment as the new site so old addresses never return errors.' },
+  { title: 'Submit the new sitemap', desc: 'Submit the new sitemap to Google Search Console and Bing Webmaster Tools on launch day.' },
+  { title: 'Monitor for 30 days', desc: 'Test every redirect after launch. Check Search Console coverage and positions at day 14 and day 30.' },
+];
+
+const platforms = [
+  { name: 'WordPress', desc: 'WordPress creates category, tag, author and date archive pages alongside posts. Each archive URL gets a keep, redirect or remove decision in the map.' },
+  { name: 'Wix', desc: 'Wix blog posts sit under a /post/ prefix that can be renamed but not removed.', source: { label: 'Wix Help Center', href: 'https://support.wix.com/en/article/wix-blog-about-blog-post-web-addresses-urls' }, after: 'Keep the /post/ addresses on the new site or redirect each post to its new address.' },
+  { name: 'Squarespace', desc: 'Squarespace keeps blog posts and products inside collection pages. Each collection page and each item URL goes into the map.' },
+  { name: 'Any other platform', desc: 'The inventory comes from a crawl and Search Console, so the source platform does not limit the move.' },
+];
+
+const faqs = [
+  { q: 'How much does a website migration cost?', a: `A website migration costs from ${gbp(totals[0])} for a site of up to 25 pages, ${gbp(totals[1])} for 25 to 100 pages and ${gbp(totals[2])} for 100 to 300 pages with the same content moved. Sites of more than 300 pages start at ${gbp(totals[3])} with the migration included. Every price covers the new build, the redirect map, a staged launch and 30 days of redirect monitoring.` },
+  { q: 'How long does a website migration take?', a: `A migration of up to 300 pages takes ${migrationTimescale}. Larger sites take 6 to 12 weeks. The build plan confirms the timescale and a fixed price before work starts.` },
+  { q: 'Will my site lose rankings after the migration?', a: 'Some short-term ranking movement is normal after any site move. Google says so in its own site-move guidance. Mapping every address, testing on staging and monitoring for 30 days are there to catch problems early. No agency can honestly promise no movement.' },
+  { q: 'Can you move my Wix or Squarespace site?', a: 'Yes. The new site is built from scratch. Every page and post address from the old platform goes into the redirect map. The move does not depend on exporting a theme or plugin from the old platform.' },
+  { q: 'Do you move a site to a new host without changing it?', a: 'No. This service replaces the old site with a new build. Use the new host\'s own migration service to move the same site unchanged. That is usually the cheaper route.' },
+];
+
+const schemaNodes = [
+  {
+    '@type': 'Service',
+    '@id': `${site.url}/website-migration-service/#service`,
+    name: 'Website Migration Service',
+    serviceType: 'Website migration',
+    description: 'Moves an existing UK business website to a new build or domain with every address mapped, redirected and tested, a staged launch and 30 days of redirect monitoring.',
+    provider: { '@id': `${site.url}/#organization` },
+    areaServed: { '@type': 'Country', name: 'United Kingdom' },
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: 'GBP',
+      lowPrice: String(Math.min(...totals)),
+      highPrice: String(Math.max(...totals)),
+      offerCount: String(totals.length),
+    },
+  },
+  {
+    '@type': 'FAQPage',
+    '@id': `${site.url}/website-migration-service/#faq`,
+    mainEntity: faqs.map((faq) => ({ '@type': 'Question', name: faq.q, acceptedAnswer: { '@type': 'Answer', text: faq.a } })),
+  },
+];
+---
+<Base
+  title="Website Migration Service UK: Fixed Prices From £2,000"
+  description={`Move your website to a new build or domain and keep its rankings. Every address mapped, redirected and tested. Fixed prices from ${gbp(migrationFrom)} by site size.`}
+  canonicalPath="/website-migration-service/"
+  schemaNodes={schemaNodes}
+>
+  <div class="max-w-[1100px] mx-auto px-5 md:px-10 pt-20 md:pt-28 pb-20">
+    <Breadcrumb items={[
+      { label: 'Home', href: '/' },
+      { label: 'Website Migration Service', href: '/website-migration-service/' },
+    ]} />
+
+    <section class="py-8 md:py-12">
+      <div class="section-tag">Migration</div>
+      <h1 class="section-title">Website Migration Service</h1>
+      <p class="mt-4 text-lg leading-relaxed max-w-3xl" style="color: var(--color-ink-2);">
+        Move your website to a new build or a new domain without losing the pages that earn search traffic. Every old address is mapped, redirected and tested before and after launch.
+      </p>
+      <div class="mt-6 flex flex-wrap gap-4">
+        <CTA href="/order/?offer=website-redesign-seo-migration" label="Request a Build Plan" analyticsEvent="cta_click" analyticsLabel="migration-service-hero-build-plan" />
+        <CTA href="/free-website-growth-review/" label="Get a Free Growth Review" variant="secondary" analyticsEvent="cta_click" analyticsLabel="migration-service-hero-review" />
+      </div>
+      <dl class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl">
+        {facts.map((f) => (
+          <div class="rounded-[12px] px-4 py-3" style="background: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-rule);">
+            <dt class="text-[12px]" style="color: var(--color-ink-3);">{f.label}</dt>
+            <dd class="text-lg font-bold tnum" style="color: var(--color-ink);">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="text-[13px] mt-6" style="color: var(--color-ink-3);">
+        OptimisedWebsite is run by <a href="/about/" style="color: var(--color-accent-2); font-weight: 500;">Sunny Patel</a>. Sunny is an independent SEO consultant in Reading with more than 16 years in SEO.
+      </p>
+    </section>
+
+    <section class="py-12 reveal">
+      <h2 class="text-2xl font-bold tracking-[-0.02em] mb-4" style="color: var(--color-ink);">Website Migration Prices by Site Size</h2>
+      <p class="leading-relaxed max-w-3xl mb-6" style="color: var(--color-ink-2);">
+        The price depends on how many addresses the current site has. Each total covers the new build and the migration work.
+      </p>
+      <div class="rounded-[16px] p-6 md:p-7" style="background: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-sm);">
+        <MigrationPrices />
+      </div>
+    </section>
+
+    <section class="py-12 reveal">
+      <h2 class="text-2xl font-bold tracking-[-0.02em] mb-4" style="color: var(--color-ink);">How the Migration Works</h2>
+      <p class="leading-relaxed max-w-3xl mb-6" style="color: var(--color-ink-2);">
+        The migration follows six steps in order. Each step follows Google's guidance on <a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes" {...ext}>site moves with URL changes</a>.
+      </p>
+      <ol class="grid md:grid-cols-2 gap-4 list-none p-0 m-0">
+        {steps.map((s, i) => (
+          <li class="rounded-[14px] p-5" style="background: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-rule);">
+            <p class="font-bold mb-1" style="color: var(--color-ink);"><span class="tnum" style="color: var(--color-accent-2);">{String(i + 1).padStart(2, '0')}</span> {s.title}</p>
+            <p class="text-[15px] leading-relaxed" style="color: var(--color-ink-2);">{s.desc}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="py-12 reveal">
+      <h2 class="text-2xl font-bold tracking-[-0.02em] mb-4" style="color: var(--color-ink);">Moving From WordPress, Wix or Squarespace</h2>
+      <p class="leading-relaxed max-w-3xl mb-6" style="color: var(--color-ink-2);">
+        Each platform creates its own address patterns. The redirect map has to cover them all.
+      </p>
+      <div class="grid md:grid-cols-2 gap-4">
+        {platforms.map((p) => (
+          <div class="rounded-[14px] p-5" style="background: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-rule);">
+            <p class="font-bold mb-1" style="color: var(--color-ink);">{p.name}</p>
+            <p class="text-[15px] leading-relaxed" style="color: var(--color-ink-2);">
+              {p.desc}{p.source && (<> Source: <a href={p.source.href} {...ext}>{p.source.label}</a>.</>)}{p.after && <> {p.after}</>}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="py-12 reveal">
+      <h2 class="text-2xl font-bold tracking-[-0.02em] mb-4" style="color: var(--color-ink);">How Long Rankings Take to Settle</h2>
+      <p class="leading-relaxed max-w-3xl" style="color: var(--color-ink-2);">
+        Google says to expect temporary ranking changes during a move. A SALT.agency study of 1,052 domain migrations reports a median recovery of 304 days (June 2026). That study covers domain changes. A domain change moves every address at once. The full figures and their limits are in the <a href="/learn/website-redesign-statistics/" style="color: var(--color-accent-2); font-weight: 500;">website redesign statistics</a>.
+      </p>
+    </section>
+
+    <section class="py-12 reveal">
+      <h2 class="text-2xl font-bold tracking-[-0.02em] mb-4" style="color: var(--color-ink);">Migration or Redesign?</h2>
+      <p class="leading-relaxed max-w-3xl" style="color: var(--color-ink-2);">
+        Choose this service to move a site off its current platform or domain. To redesign a site that already ranks, read the <a href="/website-redesign-seo-migration/" style="color: var(--color-accent-2); font-weight: 500;">website redesign and SEO migration</a> page. Both use the same prices and the same redirect testing.
+      </p>
+    </section>
+
+    <FAQSection faqs={faqs} />
+
+    <section class="py-12 reveal">
+      <div class="rounded-[16px] p-6 md:p-8" style="background: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-accent-2), var(--shadow-sm);">
+        <p class="text-xl font-bold mb-2" style="color: var(--color-ink);">Get a fixed price for your migration</p>
+        <p class="leading-relaxed mb-5 max-w-2xl" style="color: var(--color-ink-2);">Send the current site address. The build plan comes back with the page count, the level and a fixed price before any work starts.</p>
+        <CTA href="/order/?offer=website-redesign-seo-migration" label="Request a Build Plan" analyticsEvent="cta_click" analyticsLabel="migration-service-end-build-plan" />
+      </div>
+    </section>
+  </div>
+</Base>
