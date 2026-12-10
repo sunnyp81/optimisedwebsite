@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Accountants in Dewsbury | SM Corp design concept</title>
 <meta name="description" content="Design concept for SM Corp: an accountancy website for sole traders, landlords and limited companies in Dewsbury, with a Making Tax Digital checker.">
-<meta name="theme-color" content="#0F2A44">
+<meta name="theme-color" content="#0B1D30">
+<link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -17,208 +17,295 @@
 
 <header class="head">
   <div class="wrap head-in">
-    <a class="brand" href="#top">
-      <span class="brand-mark" aria-hidden="true">SM<i></i></span>
-      <span>SM Corp <small>Accountants</small></span>
-    </a>
+    <a class="brand" href="#top"><b>SM</b>Corp <span class="brand-long">Accountants</span></a>
     <nav class="nav" aria-label="Main">
       <a href="#services">Services</a>
+      <a href="#deadlines">Deadlines</a>
       <a href="#mtd">MTD checker</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQs</a>
-      <a href="#about">About</a>
     </nav>
-    <div class="head-cta">
-      <a class="btn btn-ghost btn-sm" href="#contact"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"></path></svg>Contact</a>
-      <a class="btn btn-primary btn-sm" href="#contact">Book a free call</a>
-    </div>
+    <a class="btn btn-brass btn-sm" href="#contact">Book a free call</a>
   </div>
+  <span class="progress" aria-hidden="true"><i id="progress"></i></span>
 </header>
 
 <main id="main">
-<section class="hero" id="top">
+<section class="hero dark lined" id="top">
+  <span class="margin" aria-hidden="true"></span>
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="eyebrow in">Accountants in Dewsbury, West Yorkshire</p>
-      <h1 class="in d1">Every number, <span class="ledger">double-checked.</span></h1>
-      <p class="hero-lead in d2">Bookkeeping, tax returns and year-end accounts for sole traders, landlords and limited companies. Fixed monthly fees, Making Tax Digital ready, and one accountant who knows your numbers.</p>
-      <div class="finder in d3">
-        <p class="finder-q" id="finder-q">Tell us who you are and we'll show you what we'd do:</p>
-        <div class="chips" role="group" aria-labelledby="finder-q">
+      <p class="label in">Accountants · Dewsbury, West Yorkshire</p>
+      <h1 class="in d1">Every number,<br><em>double-checked.</em></h1>
+      <p class="hero-lead in d2">Bookkeeping, tax returns and year-end accounts for sole traders, landlords and limited companies. One fixed fee, agreed up front. One accountant who knows your numbers.</p>
+      <div class="in d3">
+        <p class="iam js-only" id="iam">I am a…</p>
+        <div class="chips js-only" role="group" aria-labelledby="iam">
           <button type="button" class="chip" data-persona="sole" aria-pressed="false">Sole trader</button>
           <button type="button" class="chip" data-persona="landlord" aria-pressed="true">Landlord</button>
           <button type="button" class="chip" data-persona="ltd" aria-pressed="false">Limited company</button>
         </div>
-        <ul class="ticks" id="persona-plan" aria-live="polite">
-          <li><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Rent and expenses tracked property by property</li>
-          <li><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Quarterly Making Tax Digital updates filed for you</li>
-          <li><svg class="tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Your Self Assessment done well before 31 January</li>
-        </ul>
         <div class="btn-row">
-          <a class="btn btn-primary" href="#contact">Book a free 20-minute call</a>
-          <a class="btn btn-ghost" href="#pricing">See the <span data-persona-name>landlord</span> plan</a>
+          <a class="btn btn-brass" href="#contact">Book a free 20-minute call</a>
+          <a class="btn btn-line" href="#pricing">See the <span data-persona-name>landlord</span> plan</a>
         </div>
       </div>
     </div>
 
-    <aside class="deadline in d2" aria-label="Tax calendar">
-      <p class="deadline-tag"><span class="dot" aria-hidden="true"></span>Next big deadline</p>
-      <p class="count"><b id="days-left">52</b><span><span id="days-label">days until</span><br>31 January</span></p>
-      <div class="track" role="progressbar" aria-label="Time gone between filing deadlines" aria-valuemin="0" aria-valuemax="100" aria-valuenow="86"><i id="year-bar"></i></div>
-      <p class="track-note"><span id="year-pct">86%</span> of the time between filing deadlines gone</p>
-      <div class="dl"><div class="dl-date"><b>31</b><small>Jan</small></div><div><strong id="sa-title">Self Assessment 2025/26</strong><span>Online return and balancing payment</span></div></div>
-      <div class="dl"><div class="dl-date"><b>7</b><small>Feb</small></div><div><strong>MTD quarterly update</strong><span>Cumulative update to 5 January</span></div></div>
-      <div class="dl"><div class="dl-date"><b>5</b><small>Apr</small></div><div><strong>Tax year ends</strong><span>Last chance for allowances</span></div></div>
-    </aside>
+    <div class="ledger-wrap in d4" aria-live="polite">
+      <div class="tilt" id="tilt">
+      <div class="ledger" data-ledger="landlord">
+        <div class="ledger-top"><strong>Tax year to 5 January</strong><span>LANDLORD · 2 PROPERTIES</span></div>
+        <div class="ledger-row"><span>Rent received</span><span>£[0,000]</span></div>
+        <div class="ledger-row"><span>Letting agent fees</span><span>−£[000]</span></div>
+        <div class="ledger-row"><span>Repairs and maintenance</span><span>−£[000]</span></div>
+        <div class="ledger-row"><span>Insurance</span><span>−£[000]</span></div>
+        <div class="ledger-total"><span>Rental profit, year to date</span><span class="dbl">£[0,000]</span></div>
+        <p class="ledger-note">Totals by category go to HMRC in your quarterly update. Figures are placeholders.</p>
+      </div>
+      <div class="ledger" data-ledger="sole" hidden>
+        <div class="ledger-top"><strong>Tax year to 5 January</strong><span>SOLE TRADER · PLUMBER</span></div>
+        <div class="ledger-row"><span>Sales invoiced</span><span>£[0,000]</span></div>
+        <div class="ledger-row"><span>Materials</span><span>−£[000]</span></div>
+        <div class="ledger-row"><span>Van and travel</span><span>−£[000]</span></div>
+        <div class="ledger-row"><span>Phone and software</span><span>−£[000]</span></div>
+        <div class="ledger-total"><span>Profit, year to date</span><span class="dbl">£[0,000]</span></div>
+        <p class="ledger-note">Totals by category go to HMRC in your quarterly update. Figures are placeholders.</p>
+      </div>
+      <div class="ledger" data-ledger="ltd" hidden>
+        <div class="ledger-top"><strong>Year to 31 March</strong><span>LIMITED COMPANY</span></div>
+        <div class="ledger-row"><span>Turnover</span><span>£[00,000]</span></div>
+        <div class="ledger-row"><span>Cost of sales</span><span>−£[0,000]</span></div>
+        <div class="ledger-row"><span>Salaries</span><span>−£[0,000]</span></div>
+        <div class="ledger-row"><span>Overheads</span><span>−£[0,000]</span></div>
+        <div class="ledger-total"><span>Profit before tax</span><span class="dbl">£[00,000]</span></div>
+        <p class="ledger-note">Filed with Companies House and HMRC. Figures are placeholders.</p>
+      </div>
+      <div class="stamp" aria-hidden="true">CHECKED<b>SM</b>TWICE</div>
+      </div>
+      <button type="button" class="recheck js-only" id="recheck"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"></path></svg>Check it again</button>
+    </div>
   </div>
 </section>
 
 <section class="promises" aria-label="Our promises">
   <div class="wrap promises-in">
-    <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9FD8CB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 15h4"></path></svg>Fixed fee, in writing</div>
-    <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9FD8CB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Reply within one working day</div>
-    <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9FD8CB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"></path></svg>[Professional body] regulated</div>
-    <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9FD8CB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>[Xero / QuickBooks] partner</div>
+    <span><b>01 /</b> Fixed fee, in writing</span>
+    <span><b>02 /</b> Reply in one working day</span>
+    <span><b>03 /</b> [Professional body] regulated</span>
+    <span><b>04 /</b> [Xero / QuickBooks] partner</span>
   </div>
 </section>
 
-<section class="wrap section" id="services">
-  <div class="reveal">
-    <p class="eyebrow">Services</p>
-    <h2 class="h2" style="margin-bottom:16px">Everything your accounts need, under one roof</h2>
-    <p class="lead" style="max-width:640px;margin-bottom:48px">Pick one service or hand us the lot. Either way you get a named accountant and a fee agreed before we start.</p>
-  </div>
-  <div class="grid-3">
-    <a class="card lift reveal" href="#contact"><span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M9 9v11"></path></svg></span><h3>Bookkeeping</h3><p>Monthly bookkeeping in cloud software, so you always know where you stand.</p><span class="more">Ask about this →</span></a>
-    <a class="card lift reveal" href="#contact"><span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"></path></svg></span><h3>Self Assessment</h3><p>Personal tax returns for sole traders, landlords and directors, filed well before 31 January.</p><span class="more">Ask about this →</span></a>
-    <a class="card lift reveal" href="#mtd"><span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v11H3zM8 20h8M12 16v4"></path></svg></span><h3>Making Tax Digital</h3><p>Software set-up and quarterly updates to HMRC for Income Tax and VAT.</p><span class="more">Check if it applies →</span></a>
-    <a class="card lift reveal" href="#contact"><span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg></span><h3>Year-end accounts</h3><p>Statutory accounts and Corporation Tax returns, filed with Companies House and HMRC.</p><span class="more">Ask about this →</span></a>
-    <a class="card lift reveal" href="#contact"><span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 11a4 4 0 1 0-8 0M3 21a9 9 0 0 1 18 0M12 7V3"></path></svg></span><h3>Payroll and pensions</h3><p>Payslips, RTI submissions and auto-enrolment, run on time every pay day.</p><span class="more">Ask about this →</span></a>
-    <a class="card lift reveal" href="#contact"><span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 5 19M7 7h.01M17 17h.01"></path></svg></span><h3>VAT returns</h3><p>Registration, scheme advice and returns, so you pay what you owe and no more.</p><span class="more">Ask about this →</span></a>
+<section id="deadlines">
+  <div class="wrap section deadlines-in">
+    <div class="dl-main reveal">
+      <p class="label"><span class="blink" aria-hidden="true"></span>Next Self Assessment deadline</p>
+      <div class="big-date"><b>31</b><span class="bd-side"><small>January</small><strong id="days-line">Self Assessment online deadline</strong></span></div>
+      <h2 class="h2">Every HMRC and Companies House date, in our diary, not yours.</h2>
+      <p class="lead">We file early and tell you what you owe well before it is due. No last-minute scramble in January. <span id="sa-line">This one is for the <strong id="sa-year">2025/26</strong> tax year.</span></p>
+      <div class="months" role="group" aria-label="Tax dates by month, February to January">
+        <button type="button" class="m" data-tip="7 February: Making Tax Digital update, cumulative to 5 January" aria-label="7 February: Making Tax Digital update, cumulative to 5 January"><i class="has"></i><small aria-hidden="true">F</small></button>
+        <button type="button" class="m" data-tip="March: no recurring deadline" aria-label="March: no recurring deadline"><i></i><small aria-hidden="true">M</small></button>
+        <button type="button" class="m" data-tip="5 April: the tax year ends" aria-label="5 April: the tax year ends"><i class="has"></i><small aria-hidden="true">A</small></button>
+        <button type="button" class="m" data-tip="7 May: Making Tax Digital update, cumulative to 5 April" aria-label="7 May: Making Tax Digital update, cumulative to 5 April"><i class="has"></i><small aria-hidden="true">M</small></button>
+        <button type="button" class="m" data-tip="June: no recurring deadline" aria-label="June: no recurring deadline"><i></i><small aria-hidden="true">J</small></button>
+        <button type="button" class="m" data-tip="31 July: second payment on account" aria-label="31 July: second payment on account"><i class="has"></i><small aria-hidden="true">J</small></button>
+        <button type="button" class="m" data-tip="7 August: Making Tax Digital update, cumulative to 5 July" aria-label="7 August: Making Tax Digital update, cumulative to 5 July"><i class="has"></i><small aria-hidden="true">A</small></button>
+        <button type="button" class="m" data-tip="September: no recurring deadline" aria-label="September: no recurring deadline"><i></i><small aria-hidden="true">S</small></button>
+        <button type="button" class="m" data-tip="5 October: register for Self Assessment if you are new. 31 October: paper return deadline" aria-label="5 October: register for Self Assessment if you are new. 31 October: paper return deadline"><i class="has"></i><small aria-hidden="true">O</small></button>
+        <button type="button" class="m" data-tip="7 November: Making Tax Digital update, cumulative to 5 October" aria-label="7 November: Making Tax Digital update, cumulative to 5 October"><i class="has"></i><small aria-hidden="true">N</small></button>
+        <button type="button" class="m" data-tip="30 December: file online by now if you want tax under £3,000 collected through your PAYE tax code" aria-label="30 December: file online by now if you want tax under £3,000 collected through your PAYE tax code"><i></i><small aria-hidden="true">D</small></button>
+        <button type="button" class="m" data-tip="31 January: Self Assessment online return and balancing payment" aria-label="31 January: Self Assessment online return and balancing payment"><i class="key"></i><small aria-hidden="true">J</small></button>
+      </div>
+      <p class="month-tip" id="month-tip" aria-live="polite">Hover or tap a month to see its deadline.</p>
+      <p class="months-note">Taller bars are months with a recurring tax date for sole traders and landlords.</p>
+    </div>
+    <div class="dl-side reveal">
+      <div class="coming dark">
+        <p class="label">Coming up</p>
+        <div class="coming-row"><b>31 Jan</b><span>Self Assessment return and payment</span></div>
+        <div class="coming-row"><b>7 Feb</b><span>MTD update, cumulative to 5 January</span></div>
+        <div class="coming-row"><b>5 Apr</b><span>Tax year ends</span></div>
+        <div class="coming-row"><b>7 May</b><span>MTD update, cumulative to 5 April</span></div>
+        <div class="coming-row"><b>31 Jul</b><span>Second payment on account</span></div>
+      </div>
+      <a class="mtd-link" href="#mtd">Is Making Tax Digital coming for you?<span aria-hidden="true">→</span></a>
+    </div>
   </div>
 </section>
 
-<section class="mtd" id="mtd">
-  <div class="wrap mtd-in">
+<section class="white" id="services">
+  <div class="wrap section">
+    <div class="sec-head reveal">
+      <h2 class="h2">Everything your accounts need, <em>under one roof.</em></h2>
+      <p>Pick one service or hand us the lot. Either way you get a named accountant and a fee agreed before we start.</p>
+    </div>
+    <div class="services">
+      <a class="svc reveal" href="#contact"><div class="svc-top"><span>01</span><span aria-hidden="true">↗</span></div><h3>Bookkeeping</h3><p>Monthly bookkeeping in cloud software, so you always know where you stand.</p></a>
+      <a class="svc reveal" href="#contact"><div class="svc-top"><span>02</span><span aria-hidden="true">↗</span></div><h3>Self Assessment</h3><p>Personal tax returns for sole traders, landlords and directors, filed well before 31 January.</p></a>
+      <a class="svc reveal" href="#mtd"><div class="svc-top"><span>03</span><span aria-hidden="true">↗</span></div><h3>Making Tax Digital</h3><p>Software set-up, Income Tax quarterly updates and digital VAT returns.</p></a>
+      <a class="svc reveal" href="#contact"><div class="svc-top"><span>04</span><span aria-hidden="true">↗</span></div><h3>Year-end accounts</h3><p>Statutory accounts and Corporation Tax returns, filed with Companies House and HMRC.</p></a>
+      <a class="svc reveal" href="#contact"><div class="svc-top"><span>05</span><span aria-hidden="true">↗</span></div><h3>Payroll and pensions</h3><p>Payslips, RTI submissions and auto-enrolment, run on time every pay day.</p></a>
+      <a class="svc reveal" href="#contact"><div class="svc-top"><span>06</span><span aria-hidden="true">↗</span></div><h3>VAT returns</h3><p>Registration, scheme advice and returns, so you pay what you owe and no more.</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="mtd dark lined" id="mtd">
+  <div class="wrap section mtd-in">
     <div class="mtd-copy reveal">
-      <p class="eyebrow eyebrow-light">Making Tax Digital checker</p>
-      <h2 class="h2">Does Making Tax Digital apply to you? Find out in 10 seconds.</h2>
-      <p>Sole traders and landlords now keep digital records and send HMRC an update every quarter. When it starts depends on your qualifying income: self-employment plus property income, before expenses.</p>
-      <p class="fine">Each start date is tested on a different year's return: 2024/25 for April 2026, 2025/26 for April 2027 and 2026/27 for April 2028. Some people are exempt. This is a guide, not advice: we'll confirm your position on a call.</p>
+      <p class="label">Making Tax Digital checker</p>
+      <h2 class="h2">Does it apply to you? <em>Ten seconds.</em></h2>
+      <p>Sole traders and landlords now keep digital records and send HMRC an update every quarter. When you start depends on your qualifying income: self-employment plus property income, before expenses.</p>
+      <p class="fine">Each start date is tested on a different year's return: 2024/25 for April 2026, 2025/26 for April 2027 and 2026/27 for April 2028. Some people are exempt, and some can apply to be. This is a guide, not advice: we'll confirm your position on a call.</p>
     </div>
-    <div class="checker reveal">
-      <label for="income">Qualifying income on your tax return <output id="income-out" for="income income-exact">£42,000</output></label>
-      <input id="income" type="range" min="0" max="120000" step="500" value="42000" aria-valuetext="£42,000">
-      <div class="scale" aria-hidden="true"><span>£0</span><span>£60k</span><span>£120k+</span></div>
-      <label class="exact" for="income-exact">Or type the exact amount (£)<input id="income-exact" type="number" inputmode="numeric" min="0" step="1" value="42000"></label>
+    <div class="checker paper reveal">
+      <p class="year-q js-only" id="year-q">Which tax return is this figure from?</p>
+      <div class="years js-only" role="group" aria-labelledby="year-q">
+        <button type="button" class="yr" data-year="2425" aria-pressed="false">2024/25</button>
+        <button type="button" class="yr" data-year="2526" aria-pressed="true">2025/26</button>
+        <button type="button" class="yr" data-year="2627" aria-pressed="false">2026/27</button>
+      </div>
+      <label for="income">Qualifying income on that return <output id="income-out" for="income income-exact">£42,000</output></label>
+      <input class="js-only" id="income" type="range" min="0" max="120000" step="500" value="42000" aria-valuetext="£42,000">
+      <div class="thresholds js-only" aria-hidden="true"><div class="th-bar"><i id="th-fill"></i><b style="left:16.667%"></b><b style="left:25%"></b><b style="left:41.667%"></b></div><span style="left:0">£0</span><span style="left:16.667%">£20k</span><span class="low" style="left:25%">£30k</span><span style="left:41.667%">£50k</span><span style="left:100%">£120k+</span></div>
+      <label class="exact js-only" for="income-exact">Or type the exact amount (£)<input id="income-exact" type="number" inputmode="numeric" min="0" step="1" value="42000"></label>
       <div class="tiers">
-        <div class="tier" data-min="50000"><small>From April 2026</small><b>Over £50k</b></div>
-        <div class="tier on" data-min="30000"><small>From April 2027</small><b>Over £30k</b></div>
-        <div class="tier" data-min="20000"><small>From April 2028</small><b>Over £20k</b></div>
+        <div class="tier" data-year="2425"><small>2024/25 RETURN</small><b>Over £50k</b><small>From April 2026</small></div>
+        <div class="tier on" data-year="2526"><small>2025/26 RETURN</small><b>Over £30k</b><small>From April 2027</small></div>
+        <div class="tier" data-year="2627"><small>2026/27 RETURN</small><b>Over £20k</b><small>From April 2028</small></div>
       </div>
-      <div class="verdict on" id="verdict" aria-live="polite">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>
-        <div><strong id="verdict-title">Likely from April 2027.</strong><span id="verdict-body">If your 2025/26 return shows qualifying income over £30,000 (and you were not already in), quarterly updates start in April 2027.</span></div>
-      </div>
-      <a class="btn btn-primary" href="#contact">Get MTD sorted with us</a>
+      <p class="no-js-note">Example result for a 2025/26 figure of £42,000.</p>
+      <div class="verdict" id="verdict" aria-live="polite"><strong id="verdict-title">This figure brings you in from April 2027.</strong><span id="verdict-body">Qualifying income over £30,000 on your 2025/26 return means quarterly updates from April 2027, unless your 2024/25 return already brought you in from April 2026.</span><small class="verdict-note">A threshold test only. Exemptions can change the answer.</small></div>
+      <div class="btn-row"><a class="btn btn-navy" href="#contact">Get Making Tax Digital sorted</a><a class="hmrc" href="https://www.gov.uk/guidance/find-out-if-and-when-you-need-to-use-making-tax-digital-for-income-tax" rel="noopener">HMRC's own checker ↗</a></div>
     </div>
   </div>
 </section>
 
-<section class="wrap" style="padding-top:96px">
-  <div class="reveal">
-    <p class="eyebrow">How it works</p>
-    <h2 class="h2" style="margin-bottom:48px">Switching to us takes three steps</h2>
-  </div>
-  <div class="steps">
-    <div class="step reveal"><b>1</b><h3>A free 20-minute call</h3><p>Tell us about your business. We'll tell you what you need, and what you don't.</p></div>
-    <div class="step reveal"><b>2</b><h3>A fixed quote in writing</h3><p>One monthly fee that covers the work we agreed. No surprise invoices.</p></div>
-    <div class="step reveal"><b>3</b><h3>We take it from here</h3><p>We contact your old accountant, set up your software and put every deadline in the diary.</p></div>
+<section class="track" aria-labelledby="track-h">
+  <div class="wrap section track-in">
+    <div class="track-copy reveal">
+      <p class="label">What we track for you</p>
+      <h2 class="h2" id="track-h">Know where you stand, <em>every quarter.</em></h2>
+      <p>Your profit so far, which updates are filed, and what is due next. We keep it current so a tax bill is never a surprise.</p>
+      <p class="fine">Illustration: tap a quarter to see its dates. How we report to you is agreed when you join.</p>
+    </div>
+    <div class="board reveal">
+      <div class="layer" data-depth="10"><div class="panel float">
+        <div class="panel-top"><span>Profit this tax year</span><span class="pill">Example</span></div>
+        <p class="panel-figure">£[00,000]</p>
+        <svg class="chart" viewBox="0 0 400 130" aria-hidden="true"><defs><linearGradient id="fillM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7EE0C3" stop-opacity="0.3"></stop><stop offset="1" stop-color="#7EE0C3" stop-opacity="0"></stop></linearGradient></defs><path d="M0 112 L40 104 L80 106 L120 88 L160 92 L200 70 L240 74 L280 54 L320 48 L360 32 L400 22 L400 130 L0 130 Z" fill="url(#fillM)"></path><path class="line" d="M0 112 L40 104 L80 106 L120 88 L160 92 L200 70 L240 74 L280 54 L320 48 L360 32 L400 22" fill="none" stroke="#7EE0C3" stroke-width="3" stroke-linejoin="round"></path></svg>
+        <div class="quarters" role="group" aria-label="Quarterly updates, example">
+          <button type="button" class="q done" data-q="1" aria-pressed="false">Q1<span>Filed</span></button>
+          <button type="button" class="q done" data-q="2" aria-pressed="true">Q2<span>Filed</span></button>
+          <button type="button" class="q" data-q="3" aria-pressed="false">Q3<span>Due 7 Feb</span></button>
+          <button type="button" class="q" data-q="4" aria-pressed="false">Q4<span>Due 7 May</span></button>
+        </div>
+      </div></div>
+      <div class="layer layer-card" data-depth="22"><div class="next-card float late">
+        <small>NEXT DEADLINE</small>
+        <b id="next-days">31 January</b>
+        <p>Self Assessment, 31 January. Your return is with [Accountant name] for checking.</p>
+      </div></div>
+      <div class="layer" data-depth="16"><div class="toast" id="toast" aria-live="polite"><i aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></i><span><strong id="toast-title">Quarterly update sent to HMRC</strong><span id="toast-body">Cumulative to 5 October. Due 7 November.</span></span></div></div>
+    </div>
   </div>
 </section>
 
-<section class="wrap section" id="pricing">
-  <div class="price-head reveal">
-    <div><p class="eyebrow">Pricing</p><h2 class="h2">Fixed monthly fees, agreed up front</h2></div>
-    <p>Your plan is highlighted from your answer at the top. Tap another to compare.</p>
+<section>
+  <div class="wrap section">
+    <h2 class="h2 reveal">Switching takes <em>three steps.</em></h2>
+    <div class="steps">
+      <div class="step reveal"><b>1</b><h3>A free 20-minute call</h3><p>Tell us about your business. We'll tell you what you need, and what you don't.</p></div>
+      <div class="step reveal"><b>2</b><h3>A fixed quote in writing</h3><p>One monthly fee that covers the work we agreed. No surprise invoices.</p></div>
+      <div class="step reveal"><b>3</b><h3>We take it from here</h3><p>We contact your old accountant, set up your software and put every deadline in the diary.</p></div>
+    </div>
   </div>
-  <div class="grid-3">
-    <div class="plan lift reveal" data-plan="sole">
-      <div class="plan-top"><h3>Sole trader</h3><span class="badge">Your best fit</span></div>
-      <p class="who">Self-employed, one income stream</p>
-      <p class="price">[YOUR PRICE]<small> /month + VAT</small></p>
-      <ul class="ticks">
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Bookkeeping in [Xero / QuickBooks]</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Making Tax Digital quarterly updates</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Self Assessment return</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Named accountant</li>
-      </ul>
-      <button type="button" class="btn btn-outline">Choose this plan</button>
+</section>
+
+<section class="white" id="pricing">
+  <div class="wrap section">
+    <div class="sec-head reveal">
+      <h2 class="h2">Fixed fees, <em>agreed up front.</em></h2>
+      <p>Your plan is highlighted from your answer at the top. Tap another to compare.</p>
     </div>
-    <div class="plan lift reveal on" data-plan="landlord">
-      <div class="plan-top"><h3>Landlord</h3><span class="badge">Your best fit</span></div>
-      <p class="who">One or more rental properties</p>
-      <p class="price">[YOUR PRICE]<small> /month + VAT</small></p>
-      <ul class="ticks">
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Rental income and expense records</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Making Tax Digital quarterly updates</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Self Assessment return</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Named accountant</li>
-      </ul>
-      <button type="button" class="btn btn-navy">Get my quote</button>
-    </div>
-    <div class="plan lift reveal" data-plan="ltd">
-      <div class="plan-top"><h3>Limited company</h3><span class="badge">Your best fit</span></div>
-      <p class="who">Directors and growing teams</p>
-      <p class="price">[YOUR PRICE]<small> /month + VAT</small></p>
-      <ul class="ticks">
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Year-end accounts and Corporation Tax</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Director's Self Assessment</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Payroll for up to [X] staff</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>VAT returns</li>
-      </ul>
-      <button type="button" class="btn btn-outline">Choose this plan</button>
+    <div class="plans">
+      <div class="plan reveal" data-plan="sole">
+        <div class="plan-top"><h3>Sole trader</h3><span class="badge">YOUR BEST FIT</span></div>
+        <p class="who">Self-employed, one income stream</p>
+        <p class="price">[YOUR PRICE]<small> /month + VAT</small></p>
+        <ul class="ticks">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Bookkeeping in [Xero / QuickBooks]</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Making Tax Digital quarterly updates</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Self Assessment return</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Named accountant</li>
+        </ul>
+        <button type="button" class="btn btn-outline">Choose this plan</button>
+      </div>
+      <div class="plan reveal on" data-plan="landlord">
+        <div class="plan-top"><h3>Landlord</h3><span class="badge">YOUR BEST FIT</span></div>
+        <p class="who">One or more rental properties</p>
+        <p class="price">[YOUR PRICE]<small> /month + VAT</small></p>
+        <ul class="ticks">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Rental income and expense records</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Making Tax Digital quarterly updates</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Self Assessment return</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Named accountant</li>
+        </ul>
+        <button type="button" class="btn btn-brass">Get my quote</button>
+      </div>
+      <div class="plan reveal" data-plan="ltd">
+        <div class="plan-top"><h3>Limited company</h3><span class="badge">YOUR BEST FIT</span></div>
+        <p class="who">Directors and growing teams</p>
+        <p class="price">[YOUR PRICE]<small> /month + VAT</small></p>
+        <ul class="ticks">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Year-end accounts and Corporation Tax</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Director's Self Assessment</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Payroll for up to [X] staff</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>VAT returns</li>
+        </ul>
+        <button type="button" class="btn btn-outline">Choose this plan</button>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="faq" id="faq">
   <div class="wrap section faq-in">
-    <div class="reveal">
-      <p class="eyebrow">Questions</p>
-      <h2 class="h2" style="margin-bottom:36px">Straight answers</h2>
+    <h2 class="h2 reveal">Straight <em>answers.</em></h2>
+    <div class="faq-list">
+      <details><summary>How much will it cost?<span class="chev" aria-hidden="true">+</span></summary><p>You get a fixed monthly fee in writing before we start, based on what your business needs. It does not change unless the work does, and we tell you first.</p></details>
+      <details><summary>Can you take over from my current accountant?<span class="chev" aria-hidden="true">+</span></summary><p>Yes. We contact them for your records, so you do not have to have that conversation. Most switches are done within [X] weeks.</p></details>
+      <details><summary>Do I need Making Tax Digital software?<span class="chev" aria-hidden="true">+</span></summary><p>If your qualifying income on the relevant year's return is over the threshold, yes, unless you are exempt. Once you are in, you generally stay in unless your qualifying income falls below the threshold for three tax years in a row. Use the checker above as a guide and we will confirm your position and set you up on software that suits you.</p></details>
+      <details><summary>I'm behind on my tax return. Can you still help?<span class="chev" aria-hidden="true">+</span></summary><p>Yes. Call us as early as you can before the deadline. We will tell you honestly what can be done in the time left.</p></details>
+      <details><summary>Do I need to come into the office?<span class="chev" aria-hidden="true">+</span></summary><p>No. Most clients work with us by phone, email and secure upload. [Confirm whether clients can meet in person in Dewsbury.]</p></details>
     </div>
-    <details class="reveal"><summary>How much will it cost?<span class="chev" aria-hidden="true">+</span></summary><p>You get a fixed monthly fee in writing before we start, based on what your business needs. It does not change unless the work does, and we tell you first.</p></details>
-    <details class="reveal"><summary>Can you take over from my current accountant?<span class="chev" aria-hidden="true">+</span></summary><p>Yes. We contact them for your records, so you do not have to have that conversation. Most switches are done within [X] weeks.</p></details>
-    <details class="reveal"><summary>Do I need Making Tax Digital software?<span class="chev" aria-hidden="true">+</span></summary><p>If your qualifying income is over the threshold, yes. Use the checker above, and we will set you up on software that suits you.</p></details>
-    <details class="reveal"><summary>I'm behind on my tax return. Can you still help?<span class="chev" aria-hidden="true">+</span></summary><p>Yes. Call us as early as you can before the deadline. We will tell you honestly what can be done in the time left.</p></details>
-    <details class="reveal"><summary>Do I need to come into the office?<span class="chev" aria-hidden="true">+</span></summary><p>No. Most clients work with us by phone, email and secure upload. [Confirm whether clients can meet in person in Dewsbury.]</p></details>
   </div>
 </section>
 
-<section class="about" id="about">
+<section class="white" id="about">
   <div class="wrap section about-in">
     <div class="photo" role="img" aria-label="Placeholder for a team or office photo">[Team or office photo]</div>
     <div class="about-copy reveal">
-      <p class="eyebrow">About SM Corp</p>
-      <h2 class="h2">A Dewsbury firm, incorporated in 2020</h2>
-      <p class="lead">SM Corporation Ltd was incorporated in July 2020 and is based in Dewsbury, West Yorkshire. We keep things simple: plain English, quick replies, and fees you know before we start.</p>
-      <p class="lead">[Founder name and a line on their background and qualifications.]</p>
-      <blockquote>“[Client review, quoted word for word]”<footer>[Client name, business, town]</footer></blockquote>
+      <p class="label">About SM Corp</p>
+      <h2 class="h2">A Dewsbury firm, <em>incorporated in 2020.</em></h2>
+      <p>SM Corporation Ltd was incorporated in July 2020 and is based in Dewsbury, West Yorkshire. We keep things simple: plain English, quick replies, and fees you know before we start.</p>
+      <p>[Founder name and a line on their background and qualifications.]</p>
+      <blockquote>“[Client review, quoted word for word]”<footer>[CLIENT NAME, BUSINESS, TOWN]</footer></blockquote>
     </div>
   </div>
 </section>
 
-<section class="contact" id="contact">
+<section class="contact dark lined" id="contact">
   <div class="wrap section contact-in">
     <div class="contact-copy reveal">
-      <p class="eyebrow">Contact</p>
-      <h2 class="h2">Book your free call</h2>
-      <p class="lead">Leave your details and we'll call you back within one working day. No obligation, no sales script.</p>
+      <h2 class="h2">Book your <em>free call.</em></h2>
+      <p>Leave your details and we'll call you back within one working day. No obligation, no sales script.</p>
       <ol class="next">
-        <li><span>1</span>You send the form, it takes a minute</li>
-        <li><span>2</span>We call at a time that suits you</li>
-        <li><span>3</span>You get a fixed quote in writing</li>
+        <li><span>01</span>You send the form, it takes a minute</li>
+        <li><span>02</span>We call at a time that suits you</li>
+        <li><span>03</span>You get a fixed quote in writing</li>
       </ol>
       <div class="details">
         <div><strong>Phone</strong>[PHONE NUMBER]</div>
@@ -227,18 +314,18 @@
         <div><strong>Hours</strong>[OPENING HOURS]</div>
       </div>
     </div>
-    <div class="form-card reveal">
+    <div class="form-card paper reveal">
       <form class="form" id="enquiry" action="#contact" novalidate>
         <label>Full name<input type="text" autocomplete="name"></label>
         <label>Phone<input type="tel" autocomplete="tel"></label>
         <label>Email<input type="email" autocomplete="email"></label>
         <label>Best time to call<select><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
         <label class="full">How can we help? <span class="opt">(optional)</span><textarea rows="4"></textarea></label>
-        <button type="submit" class="btn btn-primary full" disabled>Request a call back as a <span data-persona-name>landlord</span></button>
-        <p class="form-note full"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Design concept: this form does not send anything.</p>
+        <button type="submit" class="btn btn-navy full" disabled>Request a call back as a <span data-persona-name>landlord</span></button>
+        <p class="form-note full">Design concept: this form does not send anything.</p>
       </form>
       <div class="thanks" id="thanks" hidden aria-live="polite">
-        <svg class="tick" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#0E7C66" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m7 12.5 3.2 3.2L17 9"></path></svg>
+        <div class="received" aria-hidden="true">RECEIVED</div>
         <h3>This is where your enquiry would land.</h3>
         <p>In this design concept nothing was sent or stored. On the live site, the firm would confirm here when it will call you back.</p>
         <button type="button" class="link-btn" id="again">Send another enquiry</button>
@@ -250,12 +337,12 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <div><p class="foot-name">SM Corp Accountants</p><p>SM Corporation Ltd is a private limited company registered in England and Wales, company number 12745544. Registered office: 2 Valley Road, Dewsbury, England, WF12 0JY.</p></div>
-    <nav aria-label="Footer"><a href="#services">Services</a><a href="#mtd">MTD checker</a><a href="#pricing">Pricing</a><a href="#faq">FAQs</a><a href="#contact">Contact</a></nav>
+    <div><a class="brand" href="#top"><b>SM</b>Corp Accountants</a><p>SM Corporation Ltd is a private limited company registered in England and Wales, company number 12745544. Registered office: 2 Valley Road, Dewsbury, England, WF12 0JY.</p></div>
+    <nav aria-label="Footer"><a href="#services">Services</a><a href="#deadlines">Deadlines</a><a href="#mtd">MTD checker</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a></nav>
   </div>
-  <p class="wrap foot-note">This is a design concept prepared for SM Corporation Ltd by Sunny Patel on 10 December 2026. It is not the live website. The company name, number, incorporation date and registered office are taken from Companies House. Items in square brackets are placeholders for the firm to confirm. Service promises shown, such as fixed fees, free calls and reply times, are proposals for the firm to confirm. Making Tax Digital thresholds follow HMRC guidance on gov.uk; the checker is a simplified guide.</p>
+  <p class="wrap foot-note">This is a design concept prepared for SM Corporation Ltd by Sunny Patel on 10 December 2026. It is not the live website. The company name, number, incorporation date and registered office are taken from Companies House. Items in square brackets are placeholders for the firm to confirm. Service promises shown, such as fixed fees, free calls and reply times, are proposals for the firm to confirm. Ledger and dashboard figures are illustrations. Making Tax Digital thresholds follow HMRC guidance on gov.uk; the checker is a simplified guide.</p>
 </footer>
 
-<script src="assets/site.js?v=1"></script>
+<script src="assets/site.js?v=4"></script>
 </body>
 </html>
