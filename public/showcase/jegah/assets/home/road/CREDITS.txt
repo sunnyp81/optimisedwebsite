@@ -1,4 +1,0 @@
-Road scene scans, all from Poly Haven (https://polyhaven.com), licence CC0 1.0:
-Backdrop: Goegap Road. Tarmac: Asphalt 01. Soil: Dry Ground Rocks.
-Plants: Island Tree 02, Tree Small 02, Searsia Burchellii, Searsia Lucida, Grass Medium 01, Grass Medium 02.
-Cropped, recoloured and packed by tools/home/textures.cjs.
