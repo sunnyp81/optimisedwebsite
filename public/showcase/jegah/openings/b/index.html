@@ -1,18 +1,15 @@
 <!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="data:,">
-<title>Opening B, After dark | Jegah design concept</title>
+<title>Road markings and road safety products | Jegah design concept B</title>
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../base.css?v=1">
 <style>
 @font-face{font-family:Manrope;src:url(manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
-:root{--pad:clamp(1.25rem,4.2vw,4.5rem);--go:#f8c808;--bg:#060707}
-*{box-sizing:border-box}html,body{background:var(--bg)}body{margin:0;color:#fff;font:400 1.0625rem/1.6 Manrope,"Segoe UI",Arial,sans-serif}
-h1,h2,p,ol{margin:0}a{color:inherit}
+:root{--pad:clamp(1.25rem,4.2vw,4.5rem);--go:#f8c808;--bg:#060707;--ink:#fff;--paper:#060707;--soft:#a9afb1;--line:#2b2f31;--tint:#141617;--track:#4a4f52;--bp:0 1.6rem}
+html,body{background:var(--bg)}body{color:#fff;font:400 1.0625rem/1.6 Manrope,"Segoe UI",Arial,sans-serif}ol{margin:0}
 :focus-visible{outline:3px solid #fff;outline-offset:4px}
-.dark{height:600vh}
+.dark{position:relative;height:600vh}.at{position:absolute;top:130vh}
 .stage{position:sticky;top:0;height:100vh;height:100svh;min-height:36rem;overflow:hidden}
-header{position:absolute;z-index:4;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:1.5rem var(--pad)}
-header img{display:block;width:132px;height:auto}
-.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 1.6rem;background:var(--go);color:#060707;font-weight:700;text-decoration:none;white-space:nowrap;transition:background-color .2s}
-.btn:hover{background:#fff}
 .show{position:absolute;inset:0 0 0 auto;width:60%;overflow:hidden}
 .show figure{position:absolute;inset:0;margin:0;opacity:0;visibility:hidden;transition:opacity .9s,visibility .9s}
 .show figure.on{opacity:1;visibility:visible}
@@ -24,6 +21,7 @@ header img{display:block;width:132px;height:auto}
 .show .stud img{object-fit:contain;inset:0 4% 0 -6%;width:102%}
 .panels{position:absolute;z-index:2;left:var(--pad);top:50%;width:min(46rem,50vw);translate:0 -58%;display:grid}
 .panels>div{grid-area:1/1;align-self:center;opacity:0;visibility:hidden;translate:0 1.4rem;transition:opacity .5s,translate .8s cubic-bezier(.2,.8,.2,1),visibility .5s}
+.panels>div:first-child{visibility:visible}
 .panels>.on{opacity:1;visibility:visible;translate:none;transition-delay:.15s}
 h1,h2{font-weight:300;font-size:clamp(2.6rem,5.5vw,6rem);line-height:1.04;letter-spacing:-.05em;text-wrap:balance}
 .panels p{margin-top:1.5rem;max-width:30rem;font-size:clamp(1.05rem,1.25vw,1.25rem);color:#d3d6d7}
@@ -34,8 +32,6 @@ h1,h2{font-weight:300;font-size:clamp(2.6rem,5.5vw,6rem);line-height:1.04;letter
 .index button::before,.index button::after{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:#3a3e40}
 .index button::after{background:var(--go);transform:scaleX(var(--f,0));transform-origin:0 50%}
 .index button:hover,.index button[aria-current]{color:#fff}
-.end{position:relative;padding:clamp(3rem,7vw,6rem) var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:2rem 4rem;color:#b9bec0}
-.end h2{color:#fff;font-size:clamp(1.9rem,3.2vw,3.2rem)}
 @media(max-width:860px){
  .show{width:100%;bottom:38%}
  .show::after{background:linear-gradient(0deg,var(--bg),rgba(6,7,7,0) 34%)}
@@ -44,15 +40,33 @@ h1,h2{font-weight:300;font-size:clamp(2.6rem,5.5vw,6rem);line-height:1.04;letter
  .show .stud img{inset:0;width:100%}
  .panels{top:auto;bottom:9.4rem;width:auto;right:var(--pad);translate:none}.panels>div{align-self:end}
  .panels p{margin-top:.9rem}.panels .act{margin-top:1.2rem}
- header img{width:112px}header .btn{min-height:44px;padding:0 1.1rem;font-size:.95rem}
  .index{grid-template-columns:1fr 1fr;gap:.4rem 1rem}.index button{padding:.75rem 0 .35rem;font-size:.95rem}
- .end{grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* The rest of the page stays after dark: things light up as you reach them */
+.head.solid{background:#060707;box-shadow:0 1px 0 var(--line)}
+h3{font-weight:300;letter-spacing:-.04em}
+.pad{padding:clamp(5rem,11vw,11rem) var(--pad)}
+.guide h2{max-width:14ch}.guide dl{margin-top:clamp(2.5rem,5vw,5rem)}.guide dl div{display:grid;grid-template-columns:1.2fr 1fr;align-items:baseline;gap:1rem 3rem;padding:.6rem 0 1rem;border-top:1px solid var(--line)}
+.guide dt{font-weight:300;font-size:clamp(3.4rem,10.5vw,11.5rem);line-height:1;letter-spacing:-.065em;color:#5d6365;transition:color .7s,text-shadow .7s}.guide dd{font-size:clamp(1.05rem,1.5vw,1.5rem);color:var(--soft);transition:color .7s}
+.guide .lit dt,.guide div:hover>dt{color:var(--c);text-shadow:0 0 .55em color-mix(in srgb,var(--c) 45%,transparent)}.guide .lit dd{color:#fff}
+.also{padding:0 var(--pad);display:grid;grid-template-columns:1fr 3fr;gap:1rem 3rem;align-items:start}.also h2{font-size:1.35rem;letter-spacing:-.02em;padding-top:1rem;line-height:1.4}.also li a{display:flex;justify-content:space-between;padding:1rem 0;border-top:1px solid var(--line);text-decoration:none;font-size:clamp(1.3rem,2vw,2rem);font-weight:300;letter-spacing:-.03em;color:#c9cdcf;transition:color .25s,padding .4s cubic-bezier(.2,.8,.2,1)}.also li:last-child a{border-bottom:1px solid var(--line)}.also li a::after{content:"\2192"/"";font-family:Arial,sans-serif}.also li a:hover{color:var(--go);padding-left:1.2rem}
+.beam{position:relative;overflow:hidden}.beam>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.calc{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(5rem,10vw,10rem);border-top:1px solid var(--line)}.calc .box{padding:clamp(3.5rem,7vw,7rem) var(--pad) clamp(3rem,6vw,6rem) clamp(1.5rem,5.5vw,6rem)}.calc h2{font-size:clamp(2.4rem,4vw,4.4rem);margin-bottom:2.8rem}.calc select{color-scheme:dark}
+.shots figure{position:relative;overflow:hidden}.shots .wall{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.8rem,1.6vw,1.8rem);margin-top:clamp(2.5rem,5vw,5rem)}.shots img{width:100%;aspect-ratio:3/4;object-fit:cover}.shots figure:nth-child(3n+2){translate:0 5rem}.shots .wall{padding-bottom:5rem}
+.shots figure::after{content:"";position:absolute;inset:0;background:#060707;opacity:.76;transition:opacity 1s;pointer-events:none}.js .shots .lit::after,.shots figure:hover::after{opacity:0}html:not(.js) .shots figure::after{opacity:0}
+.shots figcaption{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:4rem 1.2rem 1rem;background:linear-gradient(0deg,rgba(6,7,7,.88),transparent)}
+.air{min-height:min(100vh,60rem);display:flex;align-items:flex-end}.air::after{content:"";position:absolute;inset:0;background:linear-gradient(80deg,rgba(6,7,7,.88),rgba(6,7,7,0) 60%)}.air>div:last-child{position:relative;z-index:2;padding:8rem var(--pad) clamp(3rem,6vw,6rem)}.air p{margin:1.5rem 0 2rem;max-width:32rem;font-size:1.2rem;color:#d9dcdd}
+.offices{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(2.5rem,5vw,5rem);border-top:1px solid var(--line)}.offices article{padding:2.5rem 3rem 3rem 0}.offices article+article{border-left:1px solid var(--line);padding-left:clamp(1.5rem,5vw,5rem)}.offices h3{font-size:clamp(2rem,3.6vw,4rem);line-height:1.1;margin-bottom:1.5rem}.offices p{color:var(--soft);font-size:1.125rem}.offices .tel{display:inline-block;margin:1rem 0 1.8rem;font-size:clamp(1.5rem,2.2vw,2.3rem);font-weight:300;letter-spacing:-.03em;color:#fff;text-decoration:none}.offices .tel:hover{color:var(--go)}.where>p{color:var(--soft);padding-top:2rem;border-top:1px solid var(--line)}
+footer{background:var(--go);color:#0b0c0d;--ink:#0b0c0d;--paper:#f8c808;padding:clamp(4rem,9vw,9rem) var(--pad) 2rem}footer h2{font-size:clamp(3.2rem,11vw,12rem);letter-spacing:-.065em;line-height:.95}footer .btn{background:#0b0c0d;color:#fff}footer .btn:hover{background:#2a2e30}footer .btn.alt{background:none;color:#0b0c0d}footer .act{margin:2.5rem 0 clamp(3rem,7vw,7rem)}footer .cols,footer .sm{border-top:1px solid rgba(11,12,13,.4);padding:2rem 0}footer .sm{font-size:.92rem;padding-bottom:0}footer :focus-visible{outline-color:#0b0c0d}
+@media(max-width:860px){
+ .at{top:126vh}.guide dl div{grid-template-columns:1fr;gap:.2rem;padding:.8rem 0 1.2rem}.also,.calc,.offices{grid-template-columns:1fr}.calc .beam{aspect-ratio:5/4}.calc .box{padding:3rem var(--pad)}.shots .wall{grid-template-columns:1fr 1fr;padding-bottom:2.5rem}.shots figure:nth-child(n){translate:none}.shots figure:nth-child(even){translate:0 2.5rem}.shots figcaption{font-size:.92rem;line-height:1.35;padding:3rem .8rem .8rem}
+ .offices article{padding:2rem 0}.offices article+article{border-left:0;border-top:1px solid var(--line);padding-left:0}.air{min-height:84vh}.air::after{background:linear-gradient(0deg,rgba(6,7,7,.92),rgba(6,7,7,0) 75%)}
+}
 </style></head><body>
-<main>
-<section class="dark" aria-label="Products"><div class="stage">
- <header><a href="../../"><img src="../logo-white.webp" width="400" height="158" alt="Jegah home"></a><a class="btn" href="../../#build">Get a quote</a></header>
+<a class="vh skip" href="#build">Skip to the quote tool</a>
+<header class="head"><a class="logo" href="#top" aria-label="Jegah, one stop for road safety: back to top"><img class="w" src="../logo-white.webp" width="400" height="158" alt=""><img class="d" src="../logo.webp" width="400" height="158" alt=""></a><nav aria-label="Main"><a href="#products">Products</a><a href="#build">Quantities</a><a href="#work">Gallery</a><a href="#airports">Airports</a><a href="#where">Where we work</a><a href="#contact">Contact</a></nav><a class="btn" href="#build">Get a quote</a><details class="menu"><summary>Menu</summary><div><a href="#products">Products</a><a href="#build">Quantities</a><a href="#work">Gallery</a><a href="#airports">Airports</a><a href="#where">Where we work</a><a href="#contact">Contact</a></div></details></header>
+<main id="top">
+<section class="dark" aria-label="Products"><i class="at" id="products"></i><div class="stage">
  <div class="show">
   <figure class="on" style="--at:50% 78%"><img src="night.webp" alt="Yellow hatching between two white lines on a wet road at night, behind a works pickup"></figure>
   <figure style="--at:50% 70%"><img src="../arrows-l.webp" alt="White turn arrows and lane lines on new tarmac"></figure>
@@ -70,8 +84,32 @@ h1,h2{font-weight:300;font-size:clamp(2.6rem,5.5vw,6rem);line-height:1.04;letter
  </div>
  <ol class="index"><li><button type="button">Road markings</button></li><li><button type="button">Road studs</button></li><li><button type="button">Guardrails</button></li><li><button type="button">Solar street lights</button></li></ol>
 </div></section>
-<section class="end"><h2>That is the opening. The rest of the page follows in the same style if you choose it.</h2><p>Design concept by Sunny Patel, December 2026. Not the live website. Every photo is from Jegah's own website, darkened so the light can reveal it. Nicholas still has to confirm the right to use them.</p></section>
+<section class="pad guide"><h2>Stud colours, and where each one goes</h2><dl><div class="glow" style="--c:#fff"><dt>White</dt><dd>Between lanes and along the centre line</dd></div><div class="glow" style="--c:#ff4b3e"><dt>Red</dt><dd>The left-hand edge</dd></div><div class="glow" style="--c:#ffae17"><dt>Amber</dt><dd>The central reservation</dd></div><div class="glow" style="--c:#3fdc86"><dt>Green</dt><dd>Slip roads and lay-bys</dd></div></dl></section>
+<section class="also"><h2>Also supplied</h2><ul><li><a href="https://jegah.com/jegah-glass-beads/">Glass beads</a></li><li><a href="https://jegah.com/primers/">Primer</a></li><li><a href="https://jegah.com/jegah-waterborne/">Waterborne paint</a></li><li><a href="https://jegah.com/equipment/">Laying equipment</a></li><li><a href="https://jegah.com/bitumen/">Bitumen</a></li></ul></section>
+<section class="calc" id="build"><div class="beam" data-y="55"><img src="../bags.webp" width="600" height="800" loading="lazy" alt="Pallet of yellow Jegah thermoplastic bags"><div class="night"></div></div><div class="box"><h2>Work out your quantities</h2><div class="nojs"><p>The quantity tool needs JavaScript. You can still send us the road length, the products you need and the country.</p><p class="act"><a class="btn" href="https://wa.me/447934884844">WhatsApp us</a><a class="btn alt" href="mailto:info@jegah.com">Email us</a></p></div>
+<form><div class="len"><label for="km">Length of road</label><strong id="kmv">5 km</strong><input class="range" type="range" id="km" name="km" min="0.5" max="50" step="0.5" value="5"></div>
+<fieldset class="pick"><legend class="vh">Products</legend><label><input type="checkbox" name="mark" checked><span>Road markings</span><b data-n="mark">280 bags</b></label><label><input type="checkbox" name="stud" checked><span>Road studs</span><b data-n="stud">1,250</b></label><label><input type="checkbox" name="rail" checked><span>Guardrails</span><b data-n="rail">10,000 m</b></label><label><input type="checkbox" name="lamp" checked><span>Solar street lights</span><b data-n="lamp">139</b></label></fieldset>
+<p id="say" class="vh" role="status" aria-live="polite"></p>
+<div class="two"><label>Where<select name="where"><option>Tanzania</option><option>Uganda</option><option>United Kingdom</option><option>Another country</option></select></label><label>Line width<select name="width"><option value="100">100 mm</option><option value="150">150 mm</option><option value="200">200 mm</option></select></label></div>
+<p class="act"><a class="btn" id="wa" href="https://wa.me/447934884844">Send on WhatsApp</a><a class="btn alt" id="em" href="mailto:info@jegah.com">Send by email</a></p>
+<details><summary>Read the message first</summary><pre id="msg"></pre></details>
+<details><summary>How the quantities are worked out</summary><p>Two-lane road. Two solid edge lines and a centre line that is one third painted, 3 mm thick, at 2 kg per litre. Bags hold 25 kg. Studs every 12 m on the centre and both edges. Guardrail on both sides for the full length. One street light every 36 m. Your drawings and specification decide the final order.</p></details></form></div></section>
+<section class="pad shots" id="work"><h2>Gallery</h2><div class="wall"><figure class="glow"><img src="../hero.webp" width="810" height="1080" loading="lazy" alt="Highway through red hills with a double white centre line and yellow edge lines"><figcaption>Double white centre line</figcaption></figure>
+<figure class="glow"><img src="../night.webp" width="810" height="1080" loading="lazy" alt="Yellow hatching between two white lines on a wet road at night, behind a works pickup"><figcaption>Hatching on a wet road at night</figcaption></figure>
+<figure class="glow"><img src="../runway32.webp" width="760" height="1013" loading="lazy" alt="Runway number 32 in white with a yellow guide line under a cloudy sky"><figcaption>Runway number and guide line</figcaption></figure>
+<figure class="glow"><img src="../stop25.webp" width="760" height="1013" loading="lazy" alt="Stop marking, 25 speed limit circle and arrow on a concrete road lined with palms"><figcaption>Stop line and speed limit</figcaption></figure>
+<figure class="glow"><img src="../apron.webp" width="760" height="1013" loading="lazy" alt="White pedestrian crossing in evening light with small aircraft parked behind"><figcaption>Crossing beside parked aircraft</figcaption></figure>
+<figure class="glow"><img src="../hillside.webp" width="760" height="1013" loading="lazy" alt="Road maintenance truck working below a steep rock cutting, guardrail in front"><figcaption>Works truck below a rock cutting</figcaption></figure></div></section>
+<section class="air beam" id="airports" data-y="50"><img src="../runway31.webp" width="1080" height="810" loading="lazy" alt="White threshold bars and runway number on fresh tarmac"><div class="night"></div><div><h2>Airports</h2><p>Talk to us about runway rubber removal, fuel and oil spill removal, pavement retexturing and waterborne marking.</p><a class="btn" href="mailto:info@jegah.com?subject=Airport%20enquiry">Ask about airport work</a></div></section>
+<section class="pad where" id="where"><h2>Where we work</h2><div class="offices"><article class="up"><h3>Tanzania</h3><p>Dar es Salaam branch<br>P.O.&nbsp;Box&nbsp;65166</p><p><a class="tel" href="tel:+255758486999">+255 758 486 999</a></p><a class="btn alt" href="#build" data-where="Tanzania">Start a Tanzania quote</a></article><article class="up"><h3>United Kingdom</h3><p>Head office<br>Reading, Berkshire</p><p><a class="tel" href="tel:+447934884844">+44 7934 884 844</a></p><a class="btn alt" href="#build" data-where="United Kingdom">Start a UK quote</a></article></div><p>Working in Uganda or elsewhere in East Africa? Choose your country in the <a href="#build">quote tool</a>.</p></section>
 </main>
+<footer id="contact"><h2>Ask for a quote</h2><p class="act"><a class="btn" href="#build">Work out quantities</a><a class="btn alt" href="https://wa.me/447934884844">WhatsApp us</a></p><div class="cols"><div><h3>Products</h3><a href="https://jegah.com/road-highways-markings/">Road marking materials</a><a href="https://jegah.com/road-studs/">Road studs</a><a href="https://jegah.com/guardrails/">Guardrails</a><a href="https://jegah.com/solar-street-light/">Solar street lights</a></div><div><h3>UK and WhatsApp</h3><a href="tel:+447934884844">+44 7934 884 844</a><a href="https://wa.me/447934884844">Message on WhatsApp</a></div><div><h3>Tanzania</h3><a href="tel:+255758486999">+255 758 486 999</a></div><div><h3>Email</h3><a href="mailto:info@jegah.com">info@jegah.com</a></div></div><p class="sm">Design concept B by Sunny Patel, December 2026. Not the live website. Every photo is from Jegah's own website, darkened so the light can reveal it.</p></footer>
+<script src="../page.js?v=1"></script>
+<script>
+// The same headlight on the bags and the runway
+(() => { const still = matchMedia('(prefers-reduced-motion: reduce)').matches, L = [...document.querySelectorAll('.beam')].map(e => { const o = {e, n: e.querySelector('.night'), x: 60, y: 90, m: null}; e.addEventListener('pointermove', v => { if (v.pointerType !== 'mouse') return; const r = e.getBoundingClientRect(); o.m = [(v.clientX - r.left) / r.width * 100, (v.clientY - r.top) / r.height * 100]; }); e.addEventListener('pointerleave', () => { o.m = null; }); return o; });
+let last = 0; (function tick(t) { const dt = Math.min(60, t - last || 16); last = t; for (const o of L) { const r = o.e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; const go = o.m || [60 + (still ? 0 : 14 * Math.sin(t / 1500)), +o.e.dataset.y + (still ? 0 : 10 * Math.sin(t / 1900))], k = still ? 1 : 1 - Math.exp(-dt / (o.m ? 90 : 420)); o.x += (go[0] - o.x) * k; o.y += (go[1] - o.y) * k; o.n.style.transform = `translate3d(${((o.x - 50) / 4).toFixed(3)}%,${((o.y - 50) / 4).toFixed(3)}%,0)`; } requestAnimationFrame(tick); })(0); })();
+</script>
 <script>
 (() => {
 const $$ = q => [...document.querySelectorAll(q)], sec = document.querySelector('.dark'), stage = document.querySelector('.stage'), show = document.querySelector('.show'), night = document.querySelector('.night'), figs = $$('.show figure'), pan = $$('.panels>div'), btn = $$('.index button'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
