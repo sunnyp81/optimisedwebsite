@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<title>Direction 1 · Signal Line · live mockup</title>
+<style>
+body{margin:0;font-family:var(--font-sans,system-ui,-apple-system,sans-serif);background:var(--background,#fff);color:var(--foreground,#171717)}
+.lv-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px 6px}
+.lv-bar h2{font-size:15px;margin:0 8px 0 0;font-weight:600}
+.lv-btn{font:inherit;font-size:13px;padding:6px 11px;border-radius:8px;border:1px solid var(--border,#e5e5e5);background:var(--card,#fff);color:var(--card-foreground,#171717);cursor:pointer}
+.lv-btn:hover{background:var(--accent,#f4f4f5);color:var(--accent-foreground,#171717)}
+.lv-btn[aria-selected=true]{background:var(--primary,#171717);color:var(--primary-foreground,#fff);border-color:transparent}
+.lv-sp{flex:1}
+.lv-note{font-size:12.5px;line-height:1.45;color:var(--muted-foreground,#666);margin:0;padding:2px 14px 10px}
+.lv-stage{overflow-x:auto;padding:0 14px 16px}
+.lv-phone{width:390px;height:844px;margin:4px auto 0;border-radius:34px;border:9px solid #14161b;overflow-y:auto;overflow-x:hidden;box-shadow:0 14px 40px rgba(0,0,0,.28);background:#000}
+.lv-host{display:block;border-radius:10px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+</style></head><body>
+<div class="lv-bar" role="toolbar" aria-label="Mockup controls">
+  <a class="lv-btn" href="../" style="text-decoration:none">All directions</a>
+  <h2>Direction 1 · Signal Line</h2>
+  <button class="lv-btn" data-v="owner" aria-selected="true">Owner · desktop</button>
+  <button class="lv-btn" data-v="brief" aria-selected="false">Client brief · phone</button>
+  <span class="lv-sp"></span>
+  <button class="lv-btn" id="lv-replay">Replay animation</button>
+  <button class="lv-btn" id="lv-size">Actual size</button>
+</div>
+<p class="lv-note">Design preview of the OptimisedWebsite growth portal, not a working product. Hover the timeline lanes, the amber work markers and the plan nodes. Switch the roadmap horizons. Try Approve, Hold and Undo: the node, the card, the roadmap and the work log all update. Nothing is saved or sent. Figures: Luxury Trex GA4 baseline to 15 Dec 2026.</p>
+<div class="lv-stage" id="lv-stage"></div>
+<template id="owner-css"><style>
+.mk{
+  --frame:#040d11; --frame-2:#081a1f; --frame-line:rgba(120,240,225,.10);
+  --sheet:#edf2f3; --card:#ffffff; --ink:#0a1a1f; --ink-2:#3c5157; --ink-3:#6b7f85; --rule:#d3dee0;
+  --money:#38f2d9; --money-ink:#00756a; --ai:#b48cff; --ai-ink:#6a3fd6; --work:#ffc24b; --work-ink:#8a5a00;
+  --warn:#ff7a66; --unk:#8fa3a8;
+  --display:'Unbounded',sans-serif; --ui:'Geologica',sans-serif; --data:'Martian Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+.mk{font-family:var(--ui);color:var(--ink);background:var(--sheet);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app{display:grid;grid-template-columns:76px 1fr;min-height:0}
+/* rail */
+.rail{background:var(--frame);border-right:1px solid var(--frame-line);display:flex;flex-direction:column;align-items:center;padding:20px 0;gap:6px;min-height:100%}
+.mark{width:40px;height:40px;border-radius:11px;border:1.5px solid var(--money);display:grid;place-items:center;box-shadow:0 0 18px rgba(56,242,217,.45),inset 0 0 10px rgba(56,242,217,.25);margin-bottom:18px}
+.rail a{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#8fb3b6}
+.rail a.on{background:rgba(56,242,217,.10);color:var(--money);box-shadow:inset 0 0 0 1px rgba(56,242,217,.35)}
+.rail svg{width:20px;height:20px}
+.rail .sp{flex:1}
+.av{width:36px;height:36px;border-radius:50%;background:#123036;color:#bdf7ef;font:500 12px var(--ui);display:grid;place-items:center}
+/* signal band */
+.band{background:radial-gradient(1200px 420px at 46% 0%,#0b2a2f 0%,var(--frame) 62%);position:relative;overflow:hidden;padding:22px 40px 0}
+.band:before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--frame-line) 1px,transparent 1px),linear-gradient(90deg,var(--frame-line) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(#000 30%,transparent 100%);pointer-events:none}
+.top{display:flex;align-items:center;gap:14px;position:relative;color:#d9f4f1}
+.prop{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 8px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.prop b{font:500 15px var(--display);letter-spacing:-.01em;color:#fff}
+.prop i{font-style:normal;width:26px;height:26px;border-radius:8px;background:#113a3c;color:var(--money);display:grid;place-items:center;font:500 11px var(--data)}
+.chip{font:400 12px var(--ui);color:#a9c6c8;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--money);box-shadow:0 0 8px var(--money)}
+.chip .dot.off{background:transparent;border:1.5px solid var(--unk);box-shadow:none}
+.top .grow{flex:1}
+.window{text-align:right;line-height:1.25}
+.window b{display:block;font:500 13px var(--ui);color:#fff}
+.window span{font-size:12px;color:#86a5a8}
+.headline{position:relative;display:flex;align-items:flex-end;justify-content:space-between;margin:26px 0 22px}
+.headline h1{font:500 26px/1.2 var(--display);letter-spacing:-.025em;color:#fff;max-width:860px}
+.headline h1 em{font-style:normal;color:var(--ai);text-shadow:0 0 22px rgba(180,140,255,.55)}
+.legend{display:flex;gap:18px;font-size:12px;color:#9dbdbf;padding-bottom:6px}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:18px;height:3px;border-radius:2px;display:inline-block}
+.signal{position:relative;display:block;margin-top:6px}
+.cw{font-style:normal;font-size:11.5px;margin-left:6px;opacity:.85}
+/* below grid */
+.below{display:grid;grid-template-columns:1fr 600px;gap:20px;padding:0 40px;align-items:start}
+.bet{grid-column:2;grid-row:1;position:relative;margin-top:-150px;background:#06161a;border-radius:18px;padding:20px 22px 18px;color:#dff6f3;border:1px solid rgba(56,242,217,.35);box-shadow:0 0 0 1px rgba(56,242,217,.06),0 0 38px rgba(56,242,217,.22),0 24px 50px rgba(4,13,17,.35);z-index:2}
+.bet .k{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--money)}
+.bet .k .pulse{width:8px;height:8px;border-radius:50%;background:var(--money);box-shadow:0 0 0 4px rgba(56,242,217,.18),0 0 14px var(--money)}
+.bet h2{font:500 21px/1.25 var(--display);letter-spacing:-.02em;color:#fff;margin:8px 0 6px}
+.bet h2 .rk{font-family:var(--data);font-size:14px;color:#9bb;font-weight:400;padding:2px 7px;border:1px solid #2a4a4e;border-radius:6px;margin:0 2px;vertical-align:3px}
+.bet h2 .rk.new{color:var(--money);border-color:var(--money);box-shadow:0 0 10px rgba(56,242,217,.5)}
+.bet p{color:#a6c3c5;font-size:13.5px}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.ev > div{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:9px 11px}
+.ev small{display:block;font-size:11px;color:#7f9ea1}
+.ev b{font:500 12.5px var(--data);color:#fff;white-space:nowrap}
+.conf{display:flex;gap:6px;align-items:center;margin-top:4px}
+.conf i{width:16px;height:5px;border-radius:3px;background:#24393c}
+.conf i.on{background:var(--money);box-shadow:0 0 6px var(--money)}
+.conf.low i.on{background:var(--work);box-shadow:0 0 6px var(--work)}
+.actions{display:flex;align-items:center;gap:10px}
+.btn{font:500 13.5px var(--ui);border-radius:11px;padding:10px 16px;border:0;cursor:pointer}
+.btn.go{background:var(--money);color:#03211d;box-shadow:0 0 22px rgba(56,242,217,.55)}
+.btn.ghost{background:transparent;color:#cfe;border:1px solid #2b4a4e}
+.actions .note{margin-left:auto;font-size:11.5px;color:#7f9ea1;text-align:right}
+/* ledgers */
+.ledger{grid-column:1;grid-row:1;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:16px;border:1px solid var(--rule);margin-top:20px;overflow:hidden}
+.led{padding:15px 18px;border-left:1px solid var(--rule);border-top:1px solid var(--rule);min-height:124px}
+.led:nth-child(3n+1){border-left:0}.led:nth-child(-n+3){border-top:0}
+.led h3{font:500 12.5px var(--ui);color:var(--ink-2);display:flex;align-items:center;gap:7px}
+.led h3 i{width:8px;height:8px;border-radius:2px}
+.led .v{font:500 26px/1.1 var(--data);letter-spacing:-.03em;margin:8px 0 4px}
+.led .v small{font-size:13px;color:var(--ink-3);letter-spacing:0}
+.led .u{font:500 15px var(--ui);color:var(--ink-3);margin:12px 0 6px;display:flex;gap:6px;align-items:center}
+.led p{font-size:12px;color:var(--ink-3)}
+.led .src{font-size:11px;color:var(--ink-3);margin-top:8px;display:flex;align-items:center;gap:6px}
+.up{color:var(--money-ink);font:500 12.5px var(--data)}
+.upai{color:var(--ai-ink);font:500 12.5px var(--data)}
+.hatch{display:inline-block;width:22px;height:12px;border-radius:3px;background:repeating-linear-gradient(135deg,#c5d2d4 0 2px,transparent 2px 5px);border:1px solid #c5d2d4}
+/* lower */
+.road{grid-column:1;grid-row:2;margin-top:0}.log-p{grid-column:2;grid-row:2}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:18px 20px}
+.panel h3{font:500 16px var(--display);letter-spacing:-.015em;display:flex;align-items:baseline;gap:10px}
+.panel h3 span{font:400 12px var(--ui);color:var(--ink-3);letter-spacing:0}
+.hz{display:flex;gap:6px;margin:12px 0 10px}
+.hz b{font:500 12px var(--ui);padding:5px 10px;border-radius:999px;border:1px solid var(--rule);color:var(--ink-2)}
+.hz b.on{background:var(--frame);color:var(--money);border-color:var(--frame)}
+.row{display:grid;grid-template-columns:34px 1fr 128px 92px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e6eced}
+.row .n{font:500 13px var(--data);color:var(--ink-3)}
+.row.moved .n{color:var(--money-ink)}
+.row b{font-weight:500;display:block}
+.row small{color:var(--ink-3);font-size:12px}
+.tag{font:500 11.5px var(--ui);padding:4px 9px;border-radius:999px;justify-self:start;white-space:nowrap}
+.t-block{background:#ffe9e4;color:#9c2a17}
+.t-up{background:#dcfbf6;color:#00675d}
+.t-need{background:#fff3d9;color:#7a5200}
+.t-q{background:#eef1f2;color:#4b5f64}
+.own{font-size:12px;color:var(--ink-2)}
+.log{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:start;padding:11px 0;border-top:1px solid #e6eced}
+.log time{font:400 12px var(--data);color:var(--ink-3);padding-top:2px}
+.log b{font-weight:500}
+.log small{display:block;color:var(--ink-3);font-size:12px}
+.state{display:flex;gap:4px;align-items:center;font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.state i{width:18px;height:4px;border-radius:2px;background:#dfe6e7}
+.state i.on{background:var(--work-ink)}
+.state i.lr{background:var(--ai-ink)}
+.exh{font:500 13px var(--ui);margin:16px 0 8px;display:flex;gap:8px;align-items:center}.exh span{font:500 11px var(--ui);background:#ffe9e4;color:#9c2a17;padding:2px 8px;border-radius:999px}
+.ex{list-style:none;display:grid;gap:7px}.ex li{display:flex;gap:9px;align-items:center;font-size:12.5px;color:var(--ink-2)}.ex li i{width:7px;height:7px;border-radius:50%;border:1.5px solid #c2412c}
+.foot{font-size:12.5px;color:var(--ink-2);margin-top:18px}
+
+.mk{position:relative;overflow:hidden}
+.play .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:mkdraw 1.1s cubic-bezier(.6,0,.2,1) .15s forwards}
+.play .draw.d2{animation-delay:.4s}
+.play .fade{opacity:0;animation:mkfade .5s ease forwards}
+.play .f1{animation-delay:.7s}.play .f2{animation-delay:1.1s}.play .f3{animation-delay:1.3s}.play .f4{animation-delay:1.5s}.play .f5{animation-delay:1.7s}
+.pulse2{opacity:.3;animation:mkpulse 2.4s ease-in-out infinite}
+@keyframes mkpulse{0%,100%{opacity:.12}50%{opacity:.55}}
+@keyframes mkdraw{to{stroke-dashoffset:0}}
+@keyframes mkfade{to{opacity:1}}
+@keyframes mkrise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.mk-tip{position:absolute;z-index:60;max-width:280px;background:#07161b;color:#dff3f1;border:1px solid rgba(63,227,208,.45);border-radius:11px;padding:9px 12px;font-size:12.5px;line-height:1.45;box-shadow:0 0 22px rgba(63,227,208,.25),0 10px 24px rgba(0,0,0,.35);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s}
+.mk-tip.on{opacity:1;transform:none}
+.mk-tip b{display:block;color:#fff;font-weight:600;margin-bottom:3px}
+[data-tip]{cursor:help}
+.newrow{animation:mknew 1.8s ease}
+@keyframes mknew{0%{background:rgba(63,227,208,.25)}100%{background:transparent}}
+.btn,[role=button]{cursor:pointer;user-select:none;transition:transform .12s,box-shadow .2s,opacity .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,[role=button]:focus-visible,.hz b:focus-visible{outline:2px solid #3fe3d0;outline-offset:2px}
+.btn.dis{opacity:.5;pointer-events:none}
+.hz b{cursor:pointer}
+.mk-undo{font:inherit;font-size:12px;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;opacity:.85;padding:0}
+.mk-ok{display:flex;gap:10px;align-items:flex-start;width:100%;padding:12px 13px;border-radius:12px;background:rgba(63,227,208,.13);border:1px solid rgba(63,227,208,.45);font-size:14px;line-height:1.4}
+.mk-ok svg{flex:none;margin-top:2px}
+.mk-ask{width:100%;display:grid;gap:8px}
+.mk-ask textarea{width:100%;border-radius:10px;padding:10px;font:inherit;font-size:14px;border:1px solid rgba(128,140,150,.5);background:rgba(255,255,255,.06);color:inherit;resize:vertical}
+.mk-ask .r{display:flex;gap:10px;align-items:center}
+.mk-ask small{font-size:11.5px;opacity:.75}
+@media (prefers-reduced-motion:reduce){.play *{animation:none!important}.play .draw{stroke-dashoffset:0!important;stroke-dasharray:none!important}.play .fade{opacity:1!important}}
+.play .bet{animation:mkrise .6s ease 1.9s both}.play .ledger{animation:mkrise .5s ease .25s both}
+#n2.held{opacity:.4}#n2.held .pulse2{animation:none;opacity:0}</style></template>
+<template id="owner-html">
+<div class="app">
+  <nav class="rail" aria-label="Main">
+    <div class="mark" aria-label="OptimisedWebsite Growth"><svg viewBox="0 0 24 24" fill="none" stroke="#38f2d9" stroke-width="2" stroke-linecap="round"><path d="M4 17h4V13h4V9h4V5h4"/></svg></div>
+    <a class="on" href="#" aria-label="Signal" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></a>
+    <a href="#" aria-label="Channels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg></a>
+    <a href="#" aria-label="Orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1 12H6L5 8zM9 8a3 3 0 016 0"/></svg></a>
+    <a href="#" aria-label="Money pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16"/></svg></a>
+    <a href="#" aria-label="Roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></a>
+    <a href="#" aria-label="Work log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></a>
+    <a href="#" aria-label="Data health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></a>
+    <div class="sp"></div>
+    <div class="av">SP</div>
+  </nav>
+
+  <main>
+    <section class="band">
+      <div class="top">
+        <div class="prop"><i>LT</i><b>Luxury Trex</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9cc" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+        <span class="chip"><span class="dot"></span>GA4 · snapshot 15 Dec</span>
+        <span class="chip"><span class="dot off"></span>Stripe · not connected</span>
+        <span class="chip"><span class="dot off"></span>Search Console · awaiting import</span>
+        <div class="grow"></div>
+        <div class="window"><b>18 Nov – 15 Dec 2026 · 28 complete days</b><span>compared per day with the 62 days before<br>window includes Black Friday and pre-Christmas trading</span></div>
+      </div>
+
+      <div class="headline">
+        <h1><em>71 visits from AI tools</em> in 28 days, against 32 in the 62 days before. Sales from them aren't proven yet.</h1>
+        <div class="legend">
+          <span><i style="background:var(--money);box-shadow:0 0 8px var(--money)"></i>Sessions a day</span>
+          <span><i style="background:var(--ai);box-shadow:0 0 8px var(--ai)"></i>AI referrals a day</span>
+          <span><i style="background:var(--work);box-shadow:0 0 8px var(--work);width:9px;height:9px;transform:rotate(45deg)"></i>Work logged</span>
+        </div>
+      </div>
+
+      <svg class="signal" width="100%" viewBox="0 0 1288 350" role="img" aria-label="Timeline from 20 September to December 2027. Sessions a day rose from 10.4 to 19.1 and AI referrals a day from 0.52 to 2.54 between the earlier 62 days and the latest 28 days. Today is 20 December. Planned roadmap steps follow.">
+        <defs>
+          <filter id="g" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="g2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+          <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(160,200,205,.22)" stroke-width="2"/></pattern>
+          <linearGradient id="fadeM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38f2d9" stop-opacity=".22"/><stop offset="1" stop-color="#38f2d9" stop-opacity="0"/></linearGradient>
+          <linearGradient id="fadeA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b48cff" stop-opacity=".26"/><stop offset="1" stop-color="#b48cff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="now" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38f2d9" stop-opacity="0"/><stop offset=".2" stop-color="#38f2d9"/><stop offset="1" stop-color="#38f2d9" stop-opacity=".9"/></linearGradient>
+        </defs>
+        <!-- lane labels -->
+        <g font-family="Geologica" font-size="11" fill="#6f9195">
+          <text x="0" y="14">Sessions a day · window averages, not daily data</text>
+          <text x="0" y="150">AI referrals a day · window averages</text><text x="415" y="134" text-anchor="middle" font-size="10" fill="#5f8286">window boundary</text>
+        </g>
+        <!-- past region -->
+        <!-- sessions lane: y=110-v/24*90 ; 10.4->71 ; 19.1->38 -->
+        <rect class="fade f1" x="0" y="71" width="415" height="44" fill="url(#fadeM)"/>
+        <rect class="fade f1" x="415" y="38" width="190" height="77" fill="url(#fadeM)"/>
+        <path d="M0 71H415V38H605" fill="none" stroke="#38f2d9" stroke-width="2.5" filter="url(#g)" pathLength="1" class="draw"/>
+        <!-- ai lane: y=232-v/3*70 ; .52->220 ; 2.54->173 -->
+        <rect class="fade f1" x="0" y="220" width="415" height="12" fill="url(#fadeA)"/>
+        <rect class="fade f1" x="415" y="173" width="190" height="59" fill="url(#fadeA)"/>
+        <path d="M0 220H415V173H605" fill="none" stroke="#b48cff" stroke-width="2.5" filter="url(#g)" pathLength="1" class="draw d2"/>
+        <line x1="0" y1="115.5" x2="640" y2="115.5" stroke="rgba(160,210,215,.14)"/>
+        <line x1="0" y1="232.5" x2="640" y2="232.5" stroke="rgba(160,210,215,.14)"/>
+        <!-- values -->
+        <g font-family="Martian Mono" font-size="12">
+          <text x="14" y="62" fill="#8fd9cf">10.4</text>
+          <text x="425" y="30" fill="#e8fffb">19.1</text>
+          <text x="470" y="30" fill="#38f2d9">1.8×</text>
+          <text x="14" y="211" fill="#c2adf0">0.52</text>
+          <text x="425" y="164" fill="#f3ecff">2.54</text>
+          <text x="470" y="164" fill="#b48cff">4.9×</text>
+        </g>
+        <g font-family="Geologica" font-size="11" fill="#6f9195">
+          <text x="14" y="98">20 Sep – 17 Nov · 62 days · 647 sessions</text>
+          <text x="425" y="98">28 days · 536 sessions</text>
+          <text x="14" y="252" fill="#7e74a0">32 AI referrals</text>
+          <text x="425" y="252" fill="#9d8fd0">71 · ChatGPT 66 · Gemini 5</text>
+        </g>
+        <rect x="0" y="22" width="605" height="93" fill="transparent" data-tip="<b>Sessions a day</b>10.4 in the 62 days to 17 Nov (647 sessions). 19.1 in the 28 days to 15 Dec (536). Window averages, not daily data. The recent window includes Black Friday."/>
+        <rect x="0" y="160" width="605" height="72" fill="transparent" data-tip="<b>AI referral visits a day</b>0.52 in the 62 days to 17 Nov (32 visits). 2.54 in the 28 days to 15 Dec (71: ChatGPT 66, Gemini 5). Visits, not citations, and not proof of sales."/>
+        <!-- not yet imported gap -->
+        <rect x="605" y="20" width="35" height="212" fill="url(#hatch)"/>
+        <text transform="translate(626 126) rotate(-90)" font-family="Geologica" font-size="10.5" fill="#86a5a8" text-anchor="middle">16–20 Dec not imported</text>
+        <!-- work markers -->
+        <g>
+          <line x1="563" y1="20" x2="563" y2="262" stroke="rgba(255,194,75,.28)" stroke-dasharray="2 4"/>
+          <line x1="584" y1="20" x2="584" y2="262" stroke="rgba(255,194,75,.28)" stroke-dasharray="2 4"/>
+          <rect x="557" y="262" width="12" height="12" transform="rotate(45 563 268)" fill="#ffc24b" filter="url(#g)"/><circle cx="563" cy="268" r="11" fill="transparent" data-tip="<b>9 Dec · Wash bag product page</b>Copy and delivery promise checked against the supplier sheet. Checked, not shipped. Nothing changed live, so there is no result to compare."/>
+          <rect x="578" y="262" width="12" height="12" transform="rotate(45 584 268)" fill="#ffc24b" filter="url(#g)"/><circle cx="586" cy="268" r="11" fill="transparent" data-tip="<b>12 Dec · Checkout tracking</b>Checkout-start events fire. Checked, not shipped."/>
+          <g font-family="Geologica" font-size="11.5">
+            <text x="548" y="300" text-anchor="end" fill="#ffd98a">9 Dec · Wash bag page reviewed</text>
+            <text x="548" y="316" text-anchor="end" fill="#ffd98a">12 Dec · Checkout tracking checked</text>
+            <text x="548" y="332" text-anchor="end" fill="#ffd98a">20 Dec · Dispatch fault found</text>
+            <text x="548" y="348" text-anchor="end" fill="#7f9599">checked or learned, nothing shipped · no causal claim</text>
+          </g>
+        </g>
+        <!-- NOW beam -->
+        <rect x="634" y="0" width="12" height="350" fill="#38f2d9" opacity=".18" filter="url(#g2)"/>
+        <line x1="640" y1="0" x2="640" y2="350" stroke="url(#now)" stroke-width="2"/>
+        <rect x="610" y="0" width="60" height="22" rx="11" fill="#38f2d9"/>
+        <text x="640" y="15" text-anchor="middle" font-family="Geologica" font-weight="500" font-size="11.5" fill="#03211d">Today</text>
+        <rect x="634" y="262" width="12" height="12" transform="rotate(45 640 268)" fill="#ffc24b" filter="url(#g)"/><circle cx="640" cy="268" r="11" fill="transparent" data-tip="<b>20 Dec · Dispatch handler test</b>Learned: label-only input sends an email and a replay sends it twice. The fix is #1 on the plan."/>
+        <!-- future plan track -->
+        <line x1="646" y1="132" x2="1288" y2="132" stroke="rgba(56,242,217,.35)" stroke-width="1.5" stroke-dasharray="3 6"/>
+        <g font-family="Geologica" font-size="11" fill="#6f9195">
+          <line x1="900" y1="40" x2="900" y2="300" stroke="rgba(160,210,215,.10)"/>
+          <line x1="1040" y1="40" x2="1040" y2="300" stroke="rgba(160,210,215,.10)"/>
+          <line x1="1160" y1="40" x2="1160" y2="300" stroke="rgba(160,210,215,.10)"/>
+          <text x="660" y="58">Next 30 days · to 19 Jan</text><text x="912" y="58">60 days · Feb</text><text x="1052" y="58">6 months · Jun</text><text x="1172" y="58">12 months · Dec 27</text>
+        </g>
+        <!-- nodes -->
+        <g font-family="Geologica" font-size="11.5">
+          <g class="fade f2" data-tip="<b>#1 · Dispatch emails</b>One branded email per genuine acceptance scan. Label-only sends nothing, and a replay never sends twice. Owner Astra · blocker.">
+            <circle cx="700" cy="140" r="30" fill="transparent"/>
+            <circle cx="700" cy="132" r="7" fill="#040d11" stroke="#ff7a66" stroke-width="2"/>
+            <text x="700" y="104" text-anchor="middle" fill="#ffb3a6" font-family="Martian Mono" font-size="11">#1</text>
+            <text x="700" y="160" text-anchor="middle" fill="#cfe">Dispatch</text><text x="700" y="174" text-anchor="middle" fill="#cfe">emails</text>
+            <text x="700" y="189" text-anchor="middle" fill="#8aa" font-size="10.5">blocker</text>
+          </g>
+          <g class="fade f3" id="n2" data-tip="<b>#2 · Map AI landing pages</b>Success: the top 5 AI landing URLs with visits, basket adds and orders. Owner Sunny · review 12 Jan.">
+            <circle cx="784" cy="140" r="32" fill="transparent"/>
+            <circle class="pulse2" cx="784" cy="132" r="15" fill="#38f2d9" filter="url(#g2)"/>
+            <circle cx="784" cy="132" r="8" fill="#38f2d9" filter="url(#g)"/>
+            <text id="n2r" x="784" y="104" text-anchor="middle" fill="#38f2d9" font-family="Martian Mono" font-size="11">#4→#2</text>
+            <text x="784" y="160" text-anchor="middle" fill="#fff">Map AI</text><text x="784" y="174" text-anchor="middle" fill="#fff">landing pages</text>
+            <text id="n2s" x="784" y="189" text-anchor="middle" fill="#38f2d9" font-size="10.5">suggested</text>
+          </g>
+          <g class="fade f3" data-tip="<b>12 Jan · Review</b>28 complete days after approval. Decide to scale, hold or stop, using the rule agreed in advance.">
+            <circle cx="848" cy="140" r="24" fill="transparent"/>
+            <rect x="836" y="126" width="12" height="12" transform="rotate(45 842 132)" fill="none" stroke="#cfe" stroke-width="1.5"/>
+            <text x="850" y="104" text-anchor="middle" fill="#cfe" font-family="Martian Mono" font-size="11">12 Jan</text>
+            <text x="850" y="160" text-anchor="middle" fill="#cfe">Review</text>
+          </g>
+          <g class="fade f4" data-tip="<b>60 days · Test one buying journey</b>On the top AI landing page. Test window and stop rule set before it starts. No lift declared on tiny counts.">
+            <circle cx="968" cy="145" r="34" fill="transparent"/>
+            <circle cx="968" cy="132" r="6" fill="#040d11" stroke="#9cc" stroke-width="1.5"/>
+            <text x="968" y="160" text-anchor="middle" fill="#cfe">Test one</text><text x="968" y="174" text-anchor="middle" fill="#cfe">buying journey</text>
+          </g>
+          <g class="fade f5" data-tip="<b>6 months · Expand what is proven</b>Only clusters with verified orders. Repeatable monthly operations.">
+            <circle cx="1100" cy="145" r="34" fill="transparent"/>
+            <circle cx="1100" cy="132" r="6" fill="#040d11" stroke="#6f9195" stroke-width="1.5"/>
+            <text x="1100" y="160" text-anchor="middle" fill="#9bb">Expand what</text><text x="1100" y="174" text-anchor="middle" fill="#9bb">is proven</text>
+          </g>
+          <g class="fade f5" data-tip="<b>12 months · Scale across properties</b>Fresh Air, Conference Oxford and Hummingbird. Reassess every bet.">
+            <circle cx="1224" cy="145" r="34" fill="transparent"/>
+            <circle cx="1224" cy="132" r="6" fill="#040d11" stroke="#6f9195" stroke-width="1.5"/>
+            <text x="1224" y="160" text-anchor="middle" fill="#9bb">Scale across</text><text x="1224" y="174" text-anchor="middle" fill="#9bb">properties</text>
+          </g>
+        </g>
+        <!-- connector to bet card -->
+        <path class="fade f5" d="M784 196 V214" stroke="#38f2d9" stroke-width="1.5" stroke-dasharray="2 4" opacity=".8"/>
+        <!-- axis -->
+        <g font-family="Martian Mono" font-size="10.5" fill="#5f8286">
+          <text x="0" y="276">20 Sep</text><text x="200" y="276">Oct</text><text x="300" y="276">Nov</text><text x="470" y="276">Dec</text>
+        </g>
+      </svg>
+      <div style="height:14px"></div>
+    </section>
+
+    <div class="below">
+      <div class="ledger" role="list" aria-label="Separate measures. They are never added together.">
+        <div class="led" role="listitem">
+          <h3><i style="background:var(--money-ink)"></i>Money</h3>
+          <div class="u"><span class="hatch"></span>Revenue unknown</div>
+          <p>Stripe not connected. Orders: <b style="color:var(--ink);font-weight:500">2 reported</b>; 1 verified order, £69.98 gross.</p>
+        </div>
+        <div class="led" role="listitem">
+          <h3><i style="background:var(--money)"></i>Traffic</h3>
+          <div class="v">536 <small>sessions</small></div>
+          <span class="up">19.1 a day · 1.8×</span>
+          <div class="src">GA4 · all channels</div>
+        </div>
+        <div class="led" role="listitem">
+          <h3><i style="background:var(--ai-ink)"></i>AI referrals</h3>
+          <div class="v">71 <small>visits</small></div>
+          <span class="upai">2.54 a day · 4.9×</span>
+          <div class="src">GA4 · visits, not citations</div>
+        </div>
+        <div class="led" role="listitem">
+          <h3><i style="background:#3c5157"></i>Search</h3>
+          <div class="u"><span class="hatch"></span>Awaiting import</div>
+          <p>Search Console and Bing join in phase 2.</p>
+        </div>
+        <div class="led" role="listitem">
+          <h3><i style="background:#8a6fd0"></i>AI visibility</h3>
+          <div class="u"><span class="hatch"></span>Not tracked yet</div>
+          <p>Citations in AI answers. Kept apart from referral visits.</p>
+        </div>
+        <div class="led" role="listitem">
+          <h3><i style="background:var(--warn)"></i>Data health</h3>
+          <div class="v">1<small> of 6 sources</small></div>
+          <p>GA4 only. Missing periods show as unknown, never zero.</p>
+        </div>
+      </div>
+
+      <article class="bet" id="bet" aria-labelledby="bet-h">
+        <div class="k" id="betk"><span class="pulse"></span>Next bet · roadmap change suggested after the 15 Dec import</div>
+        <h2 id="bet-h">Move "Map AI landing pages" from <span class="rk">#4</span> to <span class="rk new">#2</span></h2>
+        <p>Find which pages the 71 AI visitors land on, then test one buying journey. The dispatch email fix stays first: it blocks honest delivery promises.</p>
+        <div class="ev">
+          <div><small>AI referrals a day · GA4</small><b>2.54 vs 0.52</b></div>
+          <div><small>Confidence · traffic</small><div class="conf"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><em class="cw">Medium</em></div></div>
+          <div><small>Confidence · sales</small><div class="conf low"><i class="on"></i><i></i><i></i><i></i><i></i><em class="cw">Low</em></div></div>
+        </div>
+        <div class="actions">
+          <button class="btn go" id="approve">Approve change</button>
+          <button class="btn ghost" id="hold">Hold</button>
+          <span class="note">Owner Sunny · next check 12 Jan<br>Nothing is published without approval</span>
+        </div>
+      </article>
+
+      <section class="panel road" aria-labelledby="road-h">
+        <h3 id="road-h">Roadmap <span>adapts after each trusted import · never silently</span></h3>
+        <div class="hz"><b class="on" data-h="30">30 days</b><b data-h="60">60 days</b><b data-h="6m">6 months</b><b data-h="12m">12 months</b></div>
+        <div id="roadrows"><div class="row"><span class="n">#1</span><div><b>Dispatch emails: one per genuine scan</b><small>Label-only sends nothing. Replay sends nothing twice.</small></div><span class="tag t-block">Blocker</span><span class="own">Astra</span></div>
+        <div class="row moved"><span class="n">#2</span><div><b>Map AI landing pages</b><small>Success: top 5 landing URLs with visits, basket adds, orders</small></div><span class="tag t-up">Moved up from #4</span><span class="own">Sunny</span></div>
+        <div class="row"><span class="n">#3</span><div><b>Connect Stripe aggregates, read-only</b><small>Refunds, VAT and shipping basis reconciled</small></div><span class="tag t-need">Needs approval</span><span class="own">Sunny</span></div>
+        <div class="row"><span class="n">#4</span><div><b>Supplier-verify wash bag, slim wallet, blue throw</b><small>0 of 136 catalogue rows verified</small></div><span class="tag t-q">Queued</span><span class="own">Ops</span></div></div>
+      </section>
+
+      <section class="panel log-p" aria-labelledby="log-h">
+        <h3 id="log-h">Work log <span>append-only · planned, checked, previewed, shipped</span></h3>
+        <div id="logrows">        <div class="log"><time>20 Dec</time><div><b>Dispatch handler test</b><small>Learned: label-only input sends an email; a replay sends it twice</small></div><span class="state"><i class="lr"></i>Learned</span></div>
+        <div class="log"><time>12 Dec</time><div><b>Checkout tracking</b><small>Events fire on checkout start. Not shipped, nothing changed live</small></div><span class="state"><i class="on"></i><i class="on"></i><i></i><i></i>Checked</span></div>
+        <div class="log"><time>09 Dec</time><div><b>Wash bag product page</b><small>Copy and delivery promise reviewed against supplier sheet</small></div><span class="state"><i class="on"></i><i class="on"></i><i></i><i></i>Checked</span></div></div>
+        <h4 class="exh">Exceptions <span>3 open</span></h4>
+        <ul class="ex">
+          <li><i></i>Stripe not connected, so revenue shows as unknown</li>
+          <li><i></i>16–20 Dec not imported yet</li>
+          <li><i></i>0 of 136 catalogue rows supplier-verified</li>
+        </ul>
+      </section>
+    </div>
+    <p class="foot" style="padding:0 40px 28px">Design mockup, 20 Dec 2026. Figures: Luxury Trex GA4 baseline to 15 Dec 2026. Orders owner-reported; one verified privately. Referral visits are not proof that AI caused a sale.</p>
+  </main>
+</div>
+</template>
+<template id="brief-css"><style>
+.mk{--frame:#040d11;--frame-line:rgba(120,240,225,.10);--sheet:#edf2f3;--card:#fff;--ink:#0a1a1f;--ink-2:#3c5157;--ink-3:#6b7f85;--rule:#d9e3e5;
+--money:#38f2d9;--money-ink:#00756a;--ai:#b48cff;--ai-ink:#6a3fd6;--work:#ffc24b;--work-ink:#8a5a00;--warn:#c2412c;
+--display:'Unbounded',sans-serif;--ui:'Geologica',sans-serif;--data:'Martian Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+.mk{font-family:var(--ui);background:var(--sheet);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.top{background:radial-gradient(500px 360px at 50% 0%,#0b2a2f,var(--frame) 70%);color:#dff6f3;padding:16px 20px 0;position:relative;overflow:hidden}
+.top:before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--frame-line) 1px,transparent 1px),linear-gradient(90deg,var(--frame-line) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(#000 20%,transparent 95%)}
+.bar{display:flex;align-items:center;gap:10px;position:relative}
+.mark{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--money);display:grid;place-items:center;box-shadow:0 0 14px rgba(56,242,217,.45)}
+.bar b{font:500 13px var(--display);color:#fff;letter-spacing:-.01em}
+.bar span{font-size:12px;color:#86a5a8;margin-left:auto}
+.meta{position:relative;margin-top:18px;font-size:12.5px;color:#9dbdbf}
+.meta b{color:#fff;font-weight:500}
+h1{position:relative;font:500 23px/1.2 var(--display);letter-spacing:-.025em;color:#fff;margin:8px 0 12px}
+h1 em{font-style:normal;color:var(--ai);text-shadow:0 0 18px rgba(180,140,255,.6)}
+.mini{position:relative;display:block;width:100%}
+.decide{margin:22px 16px 0;position:relative;z-index:2;background:#06161a;border:1px solid rgba(56,242,217,.38);border-radius:18px;padding:16px 16px 14px;color:#dff6f3;box-shadow:0 0 30px rgba(56,242,217,.24),0 18px 36px rgba(4,13,17,.28)}
+.decide .k{font-size:12px;color:var(--money);display:flex;gap:8px;align-items:center}
+.decide .k i{width:8px;height:8px;border-radius:50%;background:var(--money);box-shadow:0 0 0 4px rgba(56,242,217,.18),0 0 12px var(--money)}
+.decide h2{font:500 17px/1.3 var(--display);letter-spacing:-.015em;color:#fff;margin:7px 0 6px}
+.decide p{font-size:13.5px;color:#a6c3c5}
+.decide .btns{display:flex;gap:8px;margin-top:12px}
+.btn{font:500 14px var(--ui);border-radius:12px;padding:11px 14px;border:0;flex:1;text-align:center}
+.btn.go{background:var(--money);color:#03211d;box-shadow:0 0 20px rgba(56,242,217,.5)}
+.btn.gh{background:transparent;color:#cfe;border:1px solid #2b4a4e}
+.decide small{display:block;margin-top:9px;font-size:11.5px;color:#7f9ea1}
+.sec{padding:22px 20px 0}
+.sec h3{font:500 15px var(--display);letter-spacing:-.015em;margin-bottom:10px;display:flex;align-items:baseline;gap:8px}
+.sec h3 span{font:400 12px var(--ui);color:var(--ink-3);letter-spacing:0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.m{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:13px 15px;border-top:1px solid var(--rule)}
+.m:first-child{border-top:0}
+.m b{font-weight:500}
+.m .v{font:500 17px var(--data);letter-spacing:-.02em;text-align:right}
+.m small{font-size:12px;color:var(--ink-3)}
+.m .d{font:500 12px var(--data);text-align:right}
+.unk{font:500 13px var(--ui);color:var(--ink-3);display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.hatch{width:18px;height:10px;border-radius:2px;background:repeating-linear-gradient(135deg,#c5d2d4 0 2px,transparent 2px 5px);border:1px solid #c5d2d4}
+.w{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:12px 15px;border-top:1px solid var(--rule)}
+.w:first-child{border-top:0}
+.w time{font:400 12px var(--data);color:var(--ink-3);padding-top:2px}
+.w b{font-weight:500;display:block}
+.w small{font-size:12.5px;color:var(--ink-3)}
+.st{display:inline-block;margin-top:5px;font:500 11px var(--ui);padding:2px 8px;border-radius:999px}
+.st.c{background:#fff3d9;color:#7a5200}.st.l{background:#efe8ff;color:#5530b8}
+.n{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:12px 15px;border-top:1px solid var(--rule)}
+.n:first-child{border-top:0}
+.n span{font:500 13px var(--data);color:var(--ink-3)}
+.n b{font-weight:500;display:block}
+.n small{font-size:12.5px;color:var(--ink-3)}
+.foot{padding:20px 20px 30px;font-size:12.5px;color:var(--ink-2)}
+
+.mk{position:relative;overflow:hidden}
+.play .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:mkdraw 1.1s cubic-bezier(.6,0,.2,1) .15s forwards}
+.play .draw.d2{animation-delay:.4s}
+.play .fade{opacity:0;animation:mkfade .5s ease forwards}
+.play .f1{animation-delay:.7s}.play .f2{animation-delay:1.1s}.play .f3{animation-delay:1.3s}.play .f4{animation-delay:1.5s}.play .f5{animation-delay:1.7s}
+.pulse2{opacity:.3;animation:mkpulse 2.4s ease-in-out infinite}
+@keyframes mkpulse{0%,100%{opacity:.12}50%{opacity:.55}}
+@keyframes mkdraw{to{stroke-dashoffset:0}}
+@keyframes mkfade{to{opacity:1}}
+@keyframes mkrise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.mk-tip{position:absolute;z-index:60;max-width:280px;background:#07161b;color:#dff3f1;border:1px solid rgba(63,227,208,.45);border-radius:11px;padding:9px 12px;font-size:12.5px;line-height:1.45;box-shadow:0 0 22px rgba(63,227,208,.25),0 10px 24px rgba(0,0,0,.35);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s}
+.mk-tip.on{opacity:1;transform:none}
+.mk-tip b{display:block;color:#fff;font-weight:600;margin-bottom:3px}
+[data-tip]{cursor:help}
+.newrow{animation:mknew 1.8s ease}
+@keyframes mknew{0%{background:rgba(63,227,208,.25)}100%{background:transparent}}
+.btn,[role=button]{cursor:pointer;user-select:none;transition:transform .12s,box-shadow .2s,opacity .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,[role=button]:focus-visible,.hz b:focus-visible{outline:2px solid #3fe3d0;outline-offset:2px}
+.btn.dis{opacity:.5;pointer-events:none}
+.hz b{cursor:pointer}
+.mk-undo{font:inherit;font-size:12px;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;opacity:.85;padding:0}
+.mk-ok{display:flex;gap:10px;align-items:flex-start;width:100%;padding:12px 13px;border-radius:12px;background:rgba(63,227,208,.13);border:1px solid rgba(63,227,208,.45);font-size:14px;line-height:1.4}
+.mk-ok svg{flex:none;margin-top:2px}
+.mk-ask{width:100%;display:grid;gap:8px}
+.mk-ask textarea{width:100%;border-radius:10px;padding:10px;font:inherit;font-size:14px;border:1px solid rgba(128,140,150,.5);background:rgba(255,255,255,.06);color:inherit;resize:vertical}
+.mk-ask .r{display:flex;gap:10px;align-items:center}
+.mk-ask small{font-size:11.5px;opacity:.75}
+@media (prefers-reduced-motion:reduce){.play *{animation:none!important}.play .draw{stroke-dashoffset:0!important;stroke-dasharray:none!important}.play .fade{opacity:1!important}}
+.play .decide{animation:mkrise .6s ease .5s both}</style></template>
+<template id="brief-html">
+<header class="top">
+  <div class="bar">
+    <div class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38f2d9" stroke-width="2.2" stroke-linecap="round"><path d="M4 17h4V13h4V9h4V5h4"/></svg></div>
+    <b>Luxury Trex</b><span>Monthly brief</span>
+  </div>
+  <p class="meta"><b>December</b> · 18 Nov – 15 Dec · frozen 15 Dec 2026<br>Includes Black Friday and pre-Christmas trading</p>
+  <h1><em>71 visits from AI tools</em> in 28 days, up from 32. Sales from them aren't proven yet.</h1>
+  <svg class="mini" viewBox="0 0 350 150" role="img" aria-label="Sessions a day rose from 10.4 to 19.1. AI referrals a day rose from 0.52 to 2.54. Today, then a review on 12 January.">
+    <defs><filter id="g" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="fm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38f2d9" stop-opacity=".22"/><stop offset="1" stop-color="#38f2d9" stop-opacity="0"/></linearGradient>
+    <linearGradient id="fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b48cff" stop-opacity=".28"/><stop offset="1" stop-color="#b48cff" stop-opacity="0"/></linearGradient></defs>
+    <rect x="0" y="44" width="150" height="20" fill="url(#fm)"/><rect x="150" y="18" width="70" height="46" fill="url(#fm)"/>
+    <path d="M0 44H150V18H220" fill="none" stroke="#38f2d9" stroke-width="2.2" filter="url(#g)" pathLength="1" class="draw"/>
+    <rect x="0" y="100" width="150" height="8" fill="url(#fa)"/><rect x="150" y="74" width="70" height="34" fill="url(#fa)"/>
+    <path d="M0 100H150V74H220" fill="none" stroke="#b48cff" stroke-width="2.2" filter="url(#g)" pathLength="1" class="draw d2"/>
+    <g font-family="Martian Mono" font-size="10.5"><text x="6" y="38" fill="#8fd9cf">10.4/day</text><text x="154" y="12" fill="#e8fffb">19.1</text><text x="6" y="94" fill="#c2adf0">0.52</text><text x="154" y="68" fill="#f3ecff">2.54</text></g>
+    <g font-family="Geologica" font-size="10" fill="#6f9195"><text x="6" y="124">sessions · AI referrals, per day</text></g>
+    <line x1="236" y1="4" x2="236" y2="130" stroke="#38f2d9" stroke-width="1.6" filter="url(#g)"/>
+    <text x="242" y="14" font-family="Geologica" font-size="10" fill="#38f2d9">Today</text>
+    <line x1="240" y1="64" x2="350" y2="64" stroke="rgba(56,242,217,.4)" stroke-dasharray="3 5"/>
+    <circle cx="280" cy="64" r="6" fill="#38f2d9" filter="url(#g)"/>
+    <text x="280" y="86" font-family="Geologica" font-size="10" fill="#fff" text-anchor="middle">Map AI</text><text x="280" y="98" font-family="Geologica" font-size="10" fill="#fff" text-anchor="middle">pages</text>
+    <rect x="322" y="59" width="9" height="9" transform="rotate(45 326.5 63.5)" fill="none" stroke="#cfe" stroke-width="1.4"/>
+    <text x="326" y="86" font-family="Martian Mono" font-size="9.5" fill="#cfe" text-anchor="middle">12 Jan</text>
+  </svg>
+  <div style="height:14px"></div>
+</header>
+
+
+
+<section class="sec" aria-labelledby="c">
+  <h3 id="c">What changed <span>per day vs the 62 days before</span></h3>
+  <div class="card">
+    <div class="m"><b>Sessions</b><span class="v">536</span><small>all channels · GA4</small><span class="d" style="color:var(--money-ink)">19.1/day · was 10.4</span></div>
+    <div class="m"><b>AI referral visits</b><span class="v">71</span><small>ChatGPT 66 · Gemini 5</small><span class="d" style="color:var(--ai-ink)">2.54/day · was 0.52</span></div>
+    <div class="m"><b>Orders</b><span class="v">2</span><small>owner-reported · 1 verified, £69.98</small><span class="d" style="color:var(--ink-3);font-family:var(--ui)">too few to call</span></div>
+    <div class="m"><b>Revenue</b><span class="unk"><span class="hatch"></span>Unknown</span><small>Stripe not connected yet</small><span></span></div>
+  </div>
+</section>
+<section class="decide" aria-labelledby="dh">
+  <div class="k"><i></i>One decision this month</div>
+  <h2 id="dh">Move the AI landing-page test up to #2 on the plan</h2>
+  <p>We find where AI visitors land, then test one buying journey. Fixing dispatch emails stays first.</p>
+  <div class="btns"><span class="btn go">Approve</span><span class="btn gh">Ask a question</span></div>
+  <small>Next check 12 Jan · nothing changes on your site without your yes</small>
+</section>
+
+<section class="sec" aria-labelledby="dn">
+  <h3 id="dn">What we did</h3>
+  <div class="card">
+    <div class="w"><time>20 Dec</time><div><b>Found a dispatch email fault in testing</b><small>Label-only orders sent an email; replays sent two</small><br><span class="st l">Learned</span></div></div>
+    <div class="w"><time>12 Dec</time><div><b>Checked checkout tracking</b><small>Nothing changed on the live site</small><br><span class="st c">Checked</span></div></div>
+    <div class="w"><time>09 Dec</time><div><b>Reviewed the wash bag page</b><small>Against the supplier sheet</small><br><span class="st c">Checked</span></div></div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="nx">
+  <h3 id="nx">What's next</h3>
+  <div class="card">
+    <div class="n"><span>1</span><div><b>One email per genuine dispatch scan</b><small>Blocks honest delivery promises</small></div></div>
+    <div class="n"><span>2</span><div><b>Map where AI visitors land</b><small>Waiting on your decision above</small></div></div>
+    <div class="n"><span>3</span><div><b>Connect sales data, read-only</b><small>So revenue stops being unknown</small></div></div>
+  </div>
+</section>
+<p class="foot">Sources: GA4 to 15 Dec 2026. Visits from AI tools are not proof that AI caused a sale. Frozen copy: figures will not change after you read them.</p>
+</template>
+<script>
+
+function mkTips(root, mk, W){
+  const tip=document.createElement('div'); tip.className='mk-tip'; mk.appendChild(tip);
+  function place(e){const r=mk.getBoundingClientRect(), z=r.width/W; let x=(e.clientX-r.left)/z+16, y=(e.clientY-r.top)/z+16; const tw=tip.offsetWidth, th=tip.offsetHeight; if(x+tw>W-8) x=x-tw-32; if(y+th>mk.offsetHeight-8) y=y-th-32; tip.style.left=x+'px'; tip.style.top=y+'px';}
+  root.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]'); if(!t) return; tip.innerHTML=t.getAttribute('data-tip'); tip.classList.add('on'); place(e);});
+  root.addEventListener('mousemove',e=>{if(tip.classList.contains('on')) place(e);});
+  root.addEventListener('mouseout',e=>{const t=e.target.closest&&e.target.closest('[data-tip]'); if(t && !(e.relatedTarget && t.contains(e.relatedTarget))) tip.classList.remove('on');});
+}
+function mkPress(el, fn){ el.addEventListener('click', fn); el.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fn(); } }); }
+function mkHorizons(root, render){
+  const tabs=[...root.querySelectorAll('.hz b[data-h]')];
+  tabs.forEach(b=>{ b.setAttribute('role','tab'); b.tabIndex=0; mkPress(b, ()=>{ tabs.forEach(x=>x.classList.toggle('on', x===b)); render(b.dataset.h); }); });
+  return ()=>{ const on=tabs.find(x=>x.classList.contains('on')); return on?on.dataset.h:'30'; };
+}
+function mkDecision(root, o){
+  const A=root.getElementById('approve'), H=root.getElementById('hold'); const aLabel=A.textContent; let state='open'; const added=[];
+  const snap=(o.snap||[]).map(id=>[id, root.getElementById(id).innerHTML]);
+  function log(html){ const box=root.getElementById('logrows'); const t=document.createElement('div'); t.innerHTML=html; const n=t.firstElementChild; box.prepend(n); added.push(n); }
+  function reset(){ snap.forEach(([id,h])=>root.getElementById(id).innerHTML=h); added.splice(0).forEach(n=>n.remove()); state='open'; A.textContent=aLabel; A.classList.remove('dis'); H.textContent='Hold'; o.reset&&o.reset(); o.state&&o.state(state); }
+  mkPress(A, ()=>{ if(state!=='open') return; state='approved'; o.approve(log); A.textContent='Approved'; A.classList.add('dis'); H.textContent='Undo'; o.state&&o.state(state); });
+  mkPress(H, ()=>{ if(state==='open'){ state='held'; o.hold(log); A.classList.add('dis'); H.textContent='Undo'; o.state&&o.state(state); } else reset(); });
+}
+const CHECK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3fe3d0" stroke-width="2.4" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function initBrief(root, mk){
+  const btns=root.querySelector('.btns'); const orig=btns.innerHTML;
+  function wire(){ btns.querySelectorAll('.btn').forEach(b=>{b.setAttribute('role','button'); b.tabIndex=0;});
+    const go=btns.querySelector('.btn.go'), gh=btns.querySelector('.btn.gh');
+    mkPress(go, ()=>{ btns.innerHTML='<div class="mk-ok">'+CHECK+'<div>Approved. Thank you. Work starts on 21 Dec and the next check is 12 Jan. <button class="mk-undo">Undo</button></div></div>'; btns.querySelector('.mk-undo').onclick=()=>{btns.innerHTML=orig; wire();}; });
+    mkPress(gh, ()=>{ btns.innerHTML='<div class="mk-ask"><textarea rows="3" placeholder="Type your question for Sunny"></textarea><div class="r"><span class="btn go" role="button" tabindex="0">Send</span><button class="mk-undo">Cancel</button></div><small>Preview only: nothing is sent.</small></div>';
+      btns.querySelector('textarea').focus();
+      mkPress(btns.querySelector('.btn.go'), ()=>{ btns.innerHTML='<div class="mk-ok">'+CHECK+'<div>In the real portal this would go to Sunny by email. Preview only: nothing was sent. <button class="mk-undo">Back</button></div></div>'; btns.querySelector('.mk-undo').onclick=()=>{btns.innerHTML=orig; wire();}; });
+      btns.querySelector('.mk-undo').onclick=()=>{btns.innerHTML=orig; wire();}; });
+  }
+  wire();
+}
+
+
+function initOwner(root, mk){
+  mkTips(root, mk, 1440);
+  let state='open';
+  const row=(n,t,s,tc,tt,o,mv)=>`<div class="row${mv?' moved':''}"><span class="n">${n}</span><div><b>${t}</b><small>${s}</small></div><span class="tag ${tc}">${tt}</span><span class="own">${o}</span></div>`;
+  const D=['Dispatch emails: one per genuine scan','Label-only sends nothing. Replay sends nothing twice.','t-block','Blocker','Astra'];
+  const S=['Connect Stripe aggregates, read-only','Refunds, VAT and shipping basis reconciled','t-need','Needs approval','Sunny'];
+  const V=['Supplier-verify wash bag, slim wallet, blue throw','0 of 136 catalogue rows verified','t-q','Queued','Ops'];
+  const M=['Map AI landing pages','Success: top 5 landing URLs with visits, basket adds, orders'];
+  const H={
+    '60':[['Test one buying journey','On the top AI landing page. Stop rule agreed first','t-q','Planned','Sunny'],['One delivery promise across page, checkout, schema and feed','Supplier-backed. No invented handling or transit split','t-need','Needs approval','Astra'],['Connect Bing and Merchant Center, read-only','Provider permissions checked one by one','t-q','Queued','Ops']],
+    '6m':[['Expand what is proven','Only clusters with verified orders','t-q','Planned','Sunny'],['Repeatable monthly operations','Imports every 12 to 24 hours, last good snapshot kept','t-q','Planned','Ops'],['Fresh Air brief beside the PDF','Retire the PDF only after one parallel month passes','t-need','Needs approval','Sunny']],
+    '12m':[['Scale across properties','Fresh Air, Conference Oxford, Hummingbird','t-q','Planned','Sunny'],['Reassess every bet','Keep what earned orders, drop what did not','t-q','Planned','Sunny'],['Offer the 30-day growth sprint','With an approved, anonymised experiment story','t-need','Needs approval','Sunny']]};
+  function render(h){
+    const box=root.getElementById('roadrows'); let html='';
+    if(h==='30'){
+      if(state==='held') html=row('#1',...D)+row('#2',...S)+row('#3',...V)+row('#4',M[0],'Held at #4 until the 12 Jan review','t-q','Held','Sunny');
+      else html=row('#1',...D)+row('#2',M[0],M[1],'t-up',state==='approved'?'Approved 20 Dec':'Moved up from #4','Sunny',true)+row('#3',...S)+row('#4',...V);
+    } else html=H[h].map((r,i)=>row('#'+(i+1),...r)).join('');
+    box.innerHTML=html;
+  }
+  const cur=mkHorizons(root, render);
+  const n2=root.getElementById('n2');
+  mkDecision(root,{snap:['betk','n2s','n2r'],
+    state:s=>{state=s; render(cur());},
+    approve:log=>{ root.getElementById('betk').innerHTML='<span class="pulse"></span>Approved by you · logged in the work log just now'; root.getElementById('n2s').textContent='approved'; root.getElementById('n2r').textContent='#2';
+      log('<div class="log newrow"><time>20 Dec</time><div><b>Roadmap change approved</b><small>Map AI landing pages moved #4 to #2 · approved by Sunny · next check 12 Jan</small></div><span class="state"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>Approved</span></div>'); },
+    hold:log=>{ root.getElementById('betk').innerHTML='<span class="pulse" style="background:#ffc24b;box-shadow:0 0 0 4px rgba(255,194,75,.18),0 0 12px #ffc24b"></span>Held · stays #4 until the 12 Jan review'; root.getElementById('n2s').textContent='held'; root.getElementById('n2r').textContent='#4'; n2.classList.add('held');
+      log('<div class="log newrow"><time>20 Dec</time><div><b>Roadmap change held</b><small>Map AI landing pages stays #4 · revisit at the 12 Jan review</small></div><span class="state"><i class="on"></i><i></i><i></i><i></i>Held</span></div>'); },
+    reset:()=>n2.classList.remove('held')});
+}
+const W={owner:1440, brief:390}; let view='owner', actual=false, host=null;
+const stage=document.getElementById('lv-stage');
+function fit(){ if(!host) return; if(view==='brief'){ host.style.zoom=''; return; } const avail=stage.clientWidth-28; host.style.zoom = actual ? '' : String(Math.min(1, avail/1440)); host.style.width='1440px'; }
+function mount(play){
+  stage.innerHTML=''; host=document.createElement('div'); host.className='lv-host';
+  let frame=host; if(view==='brief'){ frame=document.createElement('div'); frame.className='lv-phone'; frame.appendChild(host); host.style.borderRadius='0'; host.style.boxShadow='none'; }
+  stage.appendChild(frame);
+  const root=host.attachShadow({mode:'open'});
+  root.appendChild(document.getElementById(view+'-css').content.cloneNode(true));
+  const mk=document.createElement('div'); mk.className='mk'+(play?' play':''); mk.style.width=W[view]+'px';
+  mk.appendChild(document.getElementById(view+'-html').content.cloneNode(true)); root.appendChild(mk);
+  fit();
+  if(view==='owner') initOwner(root, mk); else initBrief(root, mk);
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{ view=b.dataset.v; document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-selected', String(x===b))); document.getElementById('lv-size').style.visibility = view==='owner'?'visible':'hidden'; mount(true); }));
+document.getElementById('lv-replay').addEventListener('click',()=>mount(true));
+document.getElementById('lv-size').addEventListener('click',e=>{ actual=!actual; e.target.textContent = actual?'Fit to width':'Actual size'; fit(); });
+window.addEventListener('resize', fit);
+mount(true);
+</script>
+</body></html>

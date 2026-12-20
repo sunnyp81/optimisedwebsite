@@ -1,0 +1,59 @@
+/* Self-hosted (site CSP blocks Google Fonts). Latin subset, variable fonts, SIL OFL. */
+@font-face {
+  font-family: 'Unbounded';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(Unbounded.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Geologica';
+  font-style: normal;
+  font-weight: 300 600;
+  font-display: swap;
+  src: url(Geologica.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 400 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(MartianMono.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Mona Sans';
+  font-style: normal;
+  font-weight: 300 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src: url(MonaSans.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Azeret Mono';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(AzeretMono.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Funnel Display';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(FunnelDisplay.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Funnel Sans';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(FunnelSans.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Red Hat Mono';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(RedHatMono.woff2) format('woff2');
+}
