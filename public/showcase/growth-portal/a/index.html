@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth portal · Direction A · Glass Grid</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* ---------- preview toolbar (not part of the design) ---------- */
+html,body{margin:0}
+body{background:var(--background,#05070b);color:var(--foreground,#e8edf3);font-family:var(--font-sans,'Geist',system-ui,sans-serif)}
+.tb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px 6px}
+.tb strong{font-size:14px;margin-right:6px}
+.tb button{font:inherit;font-size:13px;padding:6px 11px;border-radius:8px;border:1px solid var(--border,#2a3140);background:var(--card,#0d1118);color:var(--card-foreground,#e8edf3);cursor:pointer}
+.tb button.on{background:var(--primary,#e8edf3);color:var(--primary-foreground,#0b0e14);border-color:transparent}
+.tb button:hover:not(.on){background:var(--accent,#1a2130);color:var(--accent-foreground,#fff)}
+.tb .sp{flex:1}
+.tb a.back{font-size:13px;padding:6px 11px;border-radius:8px;border:1px solid var(--border,#2a3140);color:inherit;text-decoration:none;margin-right:4px}
+.tb a.back:hover{background:var(--accent,#1a2130)}
+.tb .lk{font-size:13px;margin:0 2px 0 10px;color:var(--muted-foreground,#9aa3b2)}
+.tb-note{margin:0;padding:0 14px 12px;font-size:13px;line-height:1.5;color:var(--muted-foreground,#9aa3b2)}
+.clean .tb,.clean .tb-note{display:none}
+#stage{padding:0 14px 20px}
+.clean #stage{padding:0}
+.v-brief #owner{display:none}
+.v-owner #brief{display:none}
+.v-brief #stage{display:flex;justify-content:center}
+
+/* ---------- Direction A tokens ---------- */
+.ga{--g0:#05070b;--g1:#0a0d13;--line:rgba(var(--fg-rgb),.075);--line2:rgba(var(--fg-rgb),.12);
+  --t1:#eef2f7;--t2:#a9b3c2;--t3:#8e98a9;
+  --tq-rgb:46,230,214;--vi-rgb:167,139,250;--am-rgb:251,191,36;--fg-rgb:255,255,255;--well:rgba(0,0,0,.25);--tq2:#7cf3e8;--vi2:#c9b8ff;--am2:#fcd56b;--on-tq:#04211f;--btn-a:#5ff0e2;--btn-b:#22d3c3;--tipbg:rgba(12,15,22,.96);
+  --fs:'Geist',system-ui,sans-serif;--fm:'Geist Mono',ui-monospace,monospace;--r:16px;
+  --tq:#2ee6d6;--tq2:#7cf3e8;--vi:#a78bfa;--am:#fbbf24;--co:#ff7a8a;--ok:#4ade9f;
+  font-family:var(--fs);color:var(--t1);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"ss01" 1}
+.ga *{box-sizing:border-box}
+.ga .mono{font-family:var(--fm);font-feature-settings:"tnum" 1}
+.ga button{font:inherit;color:inherit;cursor:pointer}
+.ga :focus-visible{outline:2px solid var(--tq);outline-offset:2px;border-radius:8px}
+
+/* ---------- owner app 1440 ---------- */
+#owner{width:1440px;box-sizing:border-box;transform-origin:0 0;border-radius:18px;overflow:hidden;position:relative;
+  background:
+    radial-gradient(900px 420px at 26% -8%,rgba(var(--tq-rgb),.10),transparent 70%),
+    radial-gradient(700px 380px at 92% -6%,rgba(var(--vi-rgb),.12),transparent 70%),
+    var(--g0);
+  border:1px solid rgba(var(--fg-rgb),.06)}
+#owner::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(var(--fg-rgb),.022) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--fg-rgb),.022) 1px,transparent 1px);
+  background-size:48px 48px;mask-image:linear-gradient(180deg,#000,transparent 520px)}
+.shell{display:grid;grid-template-columns:240px 1fr;position:relative}
+/* sidebar */
+.side{min-height:100%;border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:18px;background:linear-gradient(180deg,rgba(var(--fg-rgb),.02),transparent)}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 4px;font-weight:600;font-size:15px;letter-spacing:-.02em}
+.prop{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(var(--fg-rgb),.03)}
+.prop .lt{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:600;background:linear-gradient(135deg,#123b3a,#0d2224);color:var(--tq2);border:1px solid rgba(var(--tq-rgb),.25)}
+.prop b{display:block;font-size:14px;font-weight:550}
+.prop small{display:block;font-size:12px;color:var(--t3)}
+.prop svg{margin-left:auto;color:var(--t3)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav h6{margin:10px 8px 6px;font-size:12px;font-weight:500;color:var(--t3)}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:var(--t2);font-size:14px;text-decoration:none}
+.nav a svg{width:17px;height:17px;flex:none;opacity:.85}
+.nav a:hover{background:rgba(var(--fg-rgb),.04);color:var(--t1)}
+.nav a.on{background:linear-gradient(90deg,rgba(var(--tq-rgb),.14),rgba(var(--tq-rgb),.04));color:var(--t1);box-shadow:inset 0 0 0 1px rgba(var(--tq-rgb),.22)}
+.nav a.on svg{color:var(--tq)}
+.nav .ct{margin-left:auto;font-size:11px;padding:1px 7px;border-radius:20px;background:rgba(var(--am-rgb),.16);color:var(--am)}
+.side-foot{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(var(--fg-rgb),.025)}
+.side-foot p{margin:0 0 8px;font-size:12px;color:var(--t2);display:flex;justify-content:space-between}
+.seg6{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.seg6 i{height:5px;border-radius:3px;background:rgba(var(--fg-rgb),.08)}
+.seg6 i.on{background:var(--tq);box-shadow:0 0 10px rgba(var(--tq-rgb),.6)}
+.who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--t2);padding:4px 6px}
+.who span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--fg-rgb),.07);color:var(--t1);font-size:12px;border:1px solid var(--line2)}
+
+/* main */
+.main{padding:22px 36px 40px;min-width:0}
+.top{display:flex;align-items:center;gap:12px;height:40px}
+.crumb{font-size:13px;color:var(--t3)} .crumb b{color:var(--t2);font-weight:500}
+.top .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.03);font-size:13px;color:var(--t2)}
+.chip b{color:var(--t1);font-weight:500}
+.ga .btn{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:rgba(var(--fg-rgb),.04);font-size:13px;font-weight:500}
+.ga .btn:hover{background:rgba(var(--fg-rgb),.08)}
+.head{display:flex;align-items:flex-end;gap:24px;margin:26px 0 22px}
+.head h1{margin:0;font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.035em}
+.head p{margin:8px 0 0;font-size:15px;color:var(--t2)}
+.head .src{margin-left:auto;display:flex;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:30px;border:1px solid var(--line);font-size:12.5px;color:var(--t2);background:rgba(var(--fg-rgb),.025)}
+.dot{width:7px;height:7px;border-radius:50%;background:transparent;border:1.5px solid var(--t3)}
+.dot.live{background:var(--tq);border-color:var(--tq);box-shadow:0 0 0 3px rgba(var(--tq-rgb),.15),0 0 10px var(--tq)}
+.dot.amb{border-color:var(--am)}
+
+/* panels */
+.pn{position:relative;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(var(--fg-rgb),.045),rgba(var(--fg-rgb),.015));
+  box-shadow:inset 0 1px 0 rgba(var(--fg-rgb),.05),0 24px 48px -28px rgba(0,0,0,.8);padding:20px 22px}
+.pn h3{margin:0;font-size:15px;font-weight:550;letter-spacing:-.01em}
+.pn .sub{font-size:12.5px;color:var(--t3);margin-top:3px}
+.ph{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.ph .r{margin-left:auto}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi{padding:18px 20px 16px}
+.kpi .lab{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2)}
+.kpi .lab i{width:8px;height:8px;border-radius:2px}
+.kpi .big{display:flex;align-items:baseline;gap:10px;margin:12px 0 4px}
+.kpi .n{font-size:40px;font-weight:400;letter-spacing:-.04em;line-height:1}
+.kpi .u{font-size:14px;color:var(--t3)}
+.delta{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:3px 8px;border-radius:20px;font-weight:500}
+.delta.tq{background:rgba(var(--tq-rgb),.12);color:var(--tq2)}
+.delta.vi{background:rgba(var(--vi-rgb),.14);color:var(--vi2)}
+.delta.am{background:rgba(var(--am-rgb),.13);color:var(--am2)}
+.delta.mu{background:rgba(var(--fg-rgb),.06);color:var(--t2)}
+.kpi .meta{font-size:12.5px;color:var(--t3);margin-top:10px;line-height:1.45}
+.mini{display:grid;gap:5px;margin-top:12px}
+.mini div{display:grid;grid-template-columns:46px 1fr 38px;align-items:center;gap:8px;font-size:11.5px;color:var(--t3)}
+.mini span.b{height:6px;border-radius:4px;background:rgba(var(--fg-rgb),.07);position:relative;overflow:hidden}
+.mini span.b em{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.mini div:last-child{color:var(--t2)}
+.hatch{background:repeating-linear-gradient(135deg,rgba(var(--fg-rgb),.10) 0 2px,transparent 2px 7px)}
+.unk{display:inline-flex;align-items:center;gap:8px;font-size:22px;color:var(--t2);font-weight:400;letter-spacing:-.02em}
+.unk i{width:34px;height:18px;border-radius:5px;border:1px solid var(--line2)}
+
+/* row 2 */
+.r2{display:grid;grid-template-columns:1fr 380px;gap:16px;margin-top:16px}
+.segc{display:inline-flex;padding:3px;border-radius:10px;border:1px solid var(--line);background:var(--well)}
+.segc button{border:0;background:transparent;padding:6px 12px;border-radius:7px;font-size:12.5px;color:var(--t2)}
+.segc button.on{background:rgba(var(--fg-rgb),.09);color:var(--t1);box-shadow:inset 0 0 0 1px rgba(var(--fg-rgb),.08)}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ax{fill:var(--t3);font-size:11px;font-family:var(--fm)}
+.chart .gl{stroke:rgba(var(--fg-rgb),.06)}
+.chart .lab{fill:var(--t1);font-size:14px;font-weight:500;font-family:var(--fs)}
+.chart .lab2{fill:var(--t3);font-size:11px;font-family:var(--fs)}
+.tip{position:absolute;pointer-events:none;opacity:0;transform:translate(-50%,-110%);transition:opacity .15s;
+  background:var(--tipbg);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.45;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.5);z-index:5}
+.tip b{font-weight:550}
+.tip small{color:var(--t3);font-size:11.5px}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);margin-top:14px;border-top:1px solid var(--line)}
+.strip div{padding:14px 16px 2px;border-left:1px solid var(--line)}
+.strip div:first-child{border-left:0;padding-left:0}
+.strip small{display:block;font-size:12px;color:var(--t3)}
+.strip b{display:block;font-size:22px;font-weight:400;letter-spacing:-.02em;margin:6px 0 2px;color:var(--t1)}
+.strip span{font-size:12px;color:var(--t3)}
+.cnote{display:flex;gap:18px;margin-top:10px;font-size:12px;color:var(--t3)}
+.cnote span{display:inline-flex;align-items:center;gap:6px}
+.leg{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--t2)}
+.leg i{width:14px;height:3px;border-radius:2px}
+
+/* recommendation */
+.rec{padding:20px 22px;border-color:rgba(var(--tq-rgb),.28);
+  background:radial-gradient(120% 70% at 100% 0%,rgba(var(--tq-rgb),.12),transparent 60%),linear-gradient(180deg,rgba(var(--fg-rgb),.05),rgba(var(--fg-rgb),.015));
+  box-shadow:inset 0 1px 0 rgba(var(--fg-rgb),.06),0 0 0 1px rgba(var(--tq-rgb),.05),0 30px 60px -30px rgba(var(--tq-rgb),.25)}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--tq2);padding:4px 9px;border-radius:20px;background:rgba(var(--tq-rgb),.1);border:1px solid rgba(var(--tq-rgb),.2)}
+.rec h2{margin:14px 0 6px;font-size:22px;line-height:1.2;font-weight:600;letter-spacing:-.03em}
+.rec .lede{margin:0;font-size:13.5px;line-height:1.5;color:var(--t2)}
+.move{display:flex;align-items:center;gap:10px;margin:16px 0;padding:12px;border-radius:12px;background:var(--well);border:1px solid var(--line)}
+.rk{font-family:var(--fm);font-size:13px;padding:4px 9px;border-radius:7px;border:1px solid var(--line2);color:var(--t2)}
+.rk.to{color:var(--on-tq);background:var(--tq);border-color:var(--tq);box-shadow:0 0 14px rgba(var(--tq-rgb),.55)}
+.move small{margin-left:auto;font-size:12px;color:var(--t3);text-align:right}
+.why{display:grid;gap:10px;margin:0 0 16px;padding:0;list-style:none}
+.why li{display:grid;grid-template-columns:112px 1fr;gap:10px;font-size:12.5px;color:var(--t3);align-items:baseline}
+.why li b{font-weight:550;color:var(--t1);font-size:14.5px;white-space:nowrap}
+.conf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.conf > div{padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:12px;color:var(--t3)}
+.conf .bars{display:flex;gap:3px;margin:8px 0 5px}
+.conf .bars i{flex:1;height:4px;border-radius:2px;background:rgba(var(--fg-rgb),.08)}
+.conf .bars.tq i.on{background:var(--tq);box-shadow:0 0 8px rgba(var(--tq-rgb),.5)}
+.conf .bars.am i.on{background:var(--am);box-shadow:0 0 8px rgba(var(--am-rgb),.45)}
+.conf b{color:var(--t1);font-weight:500}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.acts button{white-space:nowrap}
+.ga .primary{height:40px;padding:0 18px;border-radius:11px;border:0;background:linear-gradient(180deg,var(--btn-a),var(--btn-b));color:var(--on-tq);font-weight:600;font-size:14px;box-shadow:0 0 0 1px rgba(var(--tq-rgb),.35),0 6px 16px -8px rgba(var(--tq-rgb),.45),inset 0 1px 0 rgba(var(--fg-rgb),.45)}
+.ga .primary:hover{filter:brightness(1.06)}
+.ga .ghost{height:40px;padding:0 16px;border-radius:11px;border:1px solid var(--line2);background:rgba(var(--fg-rgb),.03);font-size:14px;font-weight:500}
+.ga .ghost:hover{background:rgba(var(--fg-rgb),.07)}
+.acts small{flex-basis:100%;font-size:12px;color:var(--t3);line-height:1.4;margin-top:6px}
+.state{display:none;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;font-size:13.5px}
+.state.ok{background:rgba(var(--tq-rgb),.1);border:1px solid rgba(var(--tq-rgb),.3);color:var(--tq2)}
+.state.hold{background:rgba(var(--am-rgb),.08);border:1px solid rgba(var(--am-rgb),.3);color:var(--am2)}
+.state button{margin-left:auto;border:0;background:transparent;text-decoration:underline;font-size:13px;color:var(--t2)}
+.rec[data-s="approved"] .acts,.rec[data-s="held"] .acts{display:none}
+.rec[data-s="approved"] .state.ok,.rec[data-s="held"] .state.hold{display:flex}
+
+/* row 3 */
+.r3{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:16px;margin-top:16px}
+.donut{display:flex;align-items:center;gap:22px}
+.donut svg{flex:none}
+.dl{flex:1;display:grid;gap:12px}
+.dl div{display:grid;grid-template-columns:10px 1fr auto auto;gap:10px;align-items:center;font-size:13.5px;color:var(--t2)}
+.dl div i{width:10px;height:10px;border-radius:3px}
+.dl div b{font-family:var(--fm);font-weight:500;color:var(--t1)}
+.dl div small{font-family:var(--fm);color:var(--t3);font-size:12px;width:34px;text-align:right}
+.dl p{margin:2px 0 0;font-size:12px;color:var(--t3)}
+.share{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--t3)}
+.share .bar{height:8px;border-radius:5px;background:rgba(var(--fg-rgb),.07);margin:8px 0 6px;overflow:hidden;display:flex}
+.share .bar em{display:block;height:100%;background:var(--vi);box-shadow:0 0 12px rgba(var(--vi-rgb),.7)}
+.fun{display:grid;gap:9px}
+.fun div{display:grid;grid-template-columns:118px 1fr 116px;gap:12px;align-items:center;font-size:13px;color:var(--t2)}
+.fun .b{height:22px;border-radius:6px;background:rgba(var(--fg-rgb),.04);position:relative;overflow:hidden}
+.fun .b em{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.fun .b em.f{background:linear-gradient(90deg,rgba(var(--tq-rgb),.55),rgba(var(--tq-rgb),.25));box-shadow:0 0 16px rgba(var(--tq-rgb),.35)}
+.fun .b em.o{background:var(--am);box-shadow:0 0 12px rgba(var(--am-rgb),.6)}
+.fun .b.hatch{border:1px dashed rgba(var(--fg-rgb),.1);background-color:transparent}
+.fun span.v{font-size:13px;font-weight:500;color:var(--t1);text-align:right}
+.fun span.v.m{color:var(--t3);font-family:var(--fs)}
+.fun .osrc{font-size:12px;color:var(--t3);padding-left:2px}
+.fnote{margin-top:12px;font-size:12px;color:var(--t3);line-height:1.5}
+.srcs{display:grid;gap:2px}
+.srcs div{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.srcs div:last-child{border-bottom:0}
+.srcs small{font-size:12px;color:var(--t3)}
+.srcs small.g{color:var(--tq2)}
+
+/* row 4 */
+.r4{display:grid;grid-template-columns:1fr 400px;gap:16px;margin-top:16px}
+.tabs{display:inline-flex;gap:4px}
+.tabs button{border:1px solid transparent;background:transparent;padding:6px 11px;border-radius:8px;font-size:12.5px;color:var(--t2)}
+.tabs button.on{border-color:var(--line2);background:rgba(var(--fg-rgb),.06);color:var(--t1)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{font-weight:500;font-size:12px;color:var(--t3);text-align:left;padding:0 10px 10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.n{font-family:var(--fm);color:var(--t3);width:44px}
+.tbl td small{display:block;color:var(--t3);font-size:12px;margin-top:2px}
+.tbl tr.hl td{background:rgba(var(--tq-rgb),.05)}
+.tbl tr.hl td:first-child{box-shadow:inset 2px 0 0 transparent}
+.tag{display:inline-flex;font-size:11.5px;padding:3px 8px;border-radius:6px;border:1px solid var(--line2);color:var(--t2);white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--t2);white-space:nowrap}
+.st i{width:7px;height:7px;border-radius:50%}
+.log{display:grid}
+.log div{display:grid;grid-template-columns:52px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.log div:last-child{border-bottom:0}
+.log time{font-family:var(--fm);font-size:12px;color:var(--t3);padding-top:2px}
+.log b{display:block;font-size:13.5px;font-weight:500}
+.log small{display:block;font-size:12px;color:var(--t3);margin-top:2px;line-height:1.4}
+.log .tag.lr{color:var(--vi2);border-color:rgba(var(--vi-rgb),.35)}
+.log .tag.ck{color:var(--tq2);border-color:rgba(var(--tq-rgb),.3)}
+.log .tag.ap{color:var(--on-tq);background:var(--tq);border-color:var(--tq)}
+.log div.new{animation:flash 1.6s ease}
+@keyframes flash{0%{background:rgba(var(--tq-rgb),.18)}100%{background:transparent}}
+.foot{margin-top:22px;font-size:12.5px;color:var(--t3);display:flex;gap:18px}
+
+/* toast */
+.toast{position:absolute;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;transition:.25s;background:var(--tipbg);border:1px solid var(--line2);border-radius:12px;padding:11px 16px;font-size:13.5px;box-shadow:0 18px 40px rgba(0,0,0,.6);z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* motion */
+.play .rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.play .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.3s .35s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.play .fadein{animation:fi 1s .6s both}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.play .grow{animation:grow 1s .4s cubic-bezier(.2,.7,.2,1) both;transform-origin:0 50%}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.play .rise,.play .draw,.play .fadein,.play .grow{animation:none;stroke-dashoffset:0}}
+
+
+/* ---------- Look 2 · Neon HUD ---------- */
+body[data-look="2"] .ga{--g0:#010306;--line:rgba(0,234,255,.14);--line2:rgba(0,234,255,.28);
+  --t1:#eafcff;--t2:#a3c3cb;--t3:#85a2ab;
+  --tq:#00eaff;--tq-rgb:0,234,255;--tq2:#a6f7ff;--vi:#ff4fd8;--vi-rgb:255,79,216;--vi2:#ffb8ef;--am:#ffd43b;--am-rgb:255,212,59;--am2:#ffe27a;--co:#ff5c7a;
+  --btn-a:#7ff7ff;--btn-b:#00cfe6;--on-tq:#001519;--tipbg:rgba(0,10,14,.96);
+  --fs:'Saira',system-ui,sans-serif;--fm:'IBM Plex Mono',ui-monospace,monospace}
+body[data-look="2"] #owner{border-color:rgba(0,234,255,.2)}
+body[data-look="2"] #owner::before{opacity:1;mask-image:none;-webkit-mask-image:none;
+  background-image:linear-gradient(rgba(0,234,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,234,255,.045) 1px,transparent 1px),repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0 1px,transparent 1px 3px);
+  background-size:40px 40px,40px 40px,auto}
+body[data-look="2"] .ga .pn{border-radius:6px;background:linear-gradient(180deg,rgba(0,234,255,.055),rgba(0,234,255,.012));
+  box-shadow:inset 0 0 0 1px rgba(0,234,255,.03),inset 0 0 40px rgba(0,234,255,.035),0 0 34px -20px rgba(0,234,255,.55)}
+body[data-look="2"] .ga .pn::after{content:"";position:absolute;inset:-1px;pointer-events:none;border-radius:6px;opacity:.9;filter:drop-shadow(0 0 4px var(--tq));
+  background:linear-gradient(var(--tq),var(--tq)) 0 0/16px 1.5px no-repeat,linear-gradient(var(--tq),var(--tq)) 0 0/1.5px 16px no-repeat,
+  linear-gradient(var(--tq),var(--tq)) 100% 0/16px 1.5px no-repeat,linear-gradient(var(--tq),var(--tq)) 100% 0/1.5px 16px no-repeat,
+  linear-gradient(var(--tq),var(--tq)) 0 100%/16px 1.5px no-repeat,linear-gradient(var(--tq),var(--tq)) 0 100%/1.5px 16px no-repeat,
+  linear-gradient(var(--tq),var(--tq)) 100% 100%/16px 1.5px no-repeat,linear-gradient(var(--tq),var(--tq)) 100% 100%/1.5px 16px no-repeat}
+body[data-look="2"] .ga .rec{background:radial-gradient(120% 70% at 100% 0%,rgba(0,234,255,.16),transparent 60%),linear-gradient(180deg,rgba(0,234,255,.07),rgba(0,234,255,.015))}
+body[data-look="2"] .ga :is(.chip,.btn,.pill,.segc,.segc button,.tabs button,.tag,.rk,.primary,.ghost,.move,.conf>div,.prop,.nav a,.side-foot,.badge,.delta,.state,.toast,.tip,.bs){border-radius:4px}
+body[data-look="2"] .ga :is(h1,h2,h3,h4,h5){letter-spacing:0}
+body[data-look="2"] .ga .head h1{font-weight:500;font-size:36px}
+body[data-look="2"] .ga .pn h3{font-family:var(--fm);font-weight:500;font-size:14px}
+body[data-look="2"] .ga .kpi .n{font-weight:300;letter-spacing:-.01em;text-shadow:0 0 22px rgba(0,234,255,.4)}
+body[data-look="2"] .ga .bbig{letter-spacing:0;font-weight:500}
+body[data-look="2"] .ga .primary{text-transform:none;letter-spacing:.01em}
+
+/* ---------- Look 3 · Daylight (light sheet, dark frame) ---------- */
+body[data-look="3"] .ga{--g0:#eef2f5;--fg-rgb:12,22,34;--line:rgba(12,22,34,.09);--line2:rgba(12,22,34,.15);
+  --t1:#0b1220;--t2:#455064;--t3:#5a6679;
+  --tq:#10bfb0;--tq-rgb:16,191,176;--tq2:#00766d;--vi:#7957f2;--vi-rgb:121,87,242;--vi2:#5536cf;--am:#efa500;--am-rgb:239,165,0;--am2:#865600;--co:#d93a52;
+  --well:rgba(12,22,34,.04);--tipbg:#ffffff;--on-tq:#022a26;--btn-a:#4ff0df;--btn-b:#14cbb9}
+body[data-look="3"] .ga .side,body[data-look="3"] .ga .rec{--g0:#05070b;--fg-rgb:255,255,255;--line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.12);
+  --t1:#eef2f7;--t2:#a9b3c2;--t3:#8e98a9;--tq:#2ee6d6;--tq-rgb:46,230,214;--tq2:#7cf3e8;--vi:#a78bfa;--vi-rgb:167,139,250;--vi2:#c9b8ff;
+  --am:#fbbf24;--am-rgb:251,191,36;--am2:#fcd56b;--co:#ff7a8a;--well:rgba(0,0,0,.25);--on-tq:#04211f;--btn-a:#5ff0e2;--btn-b:#22d3c3;color:var(--t1)}
+body[data-look="3"] .ga .side{background:radial-gradient(420px 320px at 0 0,rgba(46,230,214,.13),transparent 70%),#06090e;border-right-color:transparent}
+body[data-look="3"] .ga .rec{background:radial-gradient(120% 70% at 100% 0%,rgba(46,230,214,.17),transparent 60%),linear-gradient(180deg,#0e131b,#070a0f);
+  border-color:rgba(46,230,214,.35);box-shadow:0 30px 60px -26px rgba(12,110,100,.5),0 0 0 1px rgba(46,230,214,.08)}
+body[data-look="3"] .ga .pn:not(.rec){background:linear-gradient(180deg,#ffffff,rgba(255,255,255,.9));
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(12,22,34,.05),0 18px 40px -26px rgba(12,22,34,.28)}
+body[data-look="3"] #owner{border-color:rgba(12,22,34,.08)}
+body[data-look="3"] #owner::before{opacity:.7}
+body[data-look="3"] .ga .chart .lab{font-weight:600}
+body[data-look="3"] .ga .tip{box-shadow:0 12px 30px rgba(12,22,34,.18)}
+body[data-look="3"] .ga .toast{box-shadow:0 18px 40px rgba(12,22,34,.2)}
+body[data-look="3"] .ga .kpi .lab i,body[data-look="3"] .ga .dot.live{box-shadow:0 0 6px rgba(var(--tq-rgb),.6)}
+
+/* ---------- client brief phone 390 ---------- */
+#brief{width:390px;border-radius:30px;overflow:hidden;position:relative;
+  background:radial-gradient(420px 300px at 20% -5%,rgba(var(--tq-rgb),.14),transparent 70%),radial-gradient(380px 280px at 100% 0%,rgba(var(--vi-rgb),.14),transparent 70%),var(--g0);
+  border:1px solid rgba(var(--fg-rgb),.08)}
+.clean #brief{border-radius:0;border:0}
+.bwrap{padding:20px 18px 28px}
+.bt{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:550}
+.bt small{margin-left:auto;font-weight:400;color:var(--t3);font-size:12px}
+.bh{margin:22px 0 6px;font-size:13px;color:var(--t2)}
+.bbig{font-size:30px;line-height:1.12;font-weight:600;letter-spacing:-.035em;margin:0}
+.bbig em{font-style:normal;color:var(--vi2);text-shadow:0 0 22px rgba(var(--vi-rgb),.55)}
+.bcap{margin:10px 0 0;font-size:13px;color:var(--t2);line-height:1.5}
+.bk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.bk .pn{padding:14px;border-radius:14px}
+.bk .l{font-size:12px;color:var(--t2)}
+.bk .n{font-size:28px;letter-spacing:-.04em;margin:6px 0 2px}
+.bk .m{font-size:11.5px;color:var(--t3)}
+.btr{margin-top:16px;padding:14px 16px;border-radius:14px}
+.btr .l{font-size:12px;color:var(--t2);margin-bottom:8px}
+.trow{display:grid;grid-template-columns:48px 1fr 40px;gap:10px;align-items:center;font-size:12px;color:var(--t3);margin-top:6px}
+.trow .b{height:8px;border-radius:5px;background:rgba(var(--fg-rgb),.07);position:relative;overflow:hidden}
+.trow .b em{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.trow b{font-weight:500;color:var(--t1);text-align:right;font-size:13px}
+.bsec{margin-top:22px}
+.bsec h4{margin:0 0 10px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.blist{display:grid;gap:0}
+.blist div{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.45;color:var(--t2)}
+.blist div:last-child{border-bottom:0}
+.blist b{color:var(--t1);font-weight:500}
+.bs{font-size:11.5px;padding:2px 0;height:fit-content;margin-top:2px;border-radius:6px;border:1px solid var(--line2);text-align:center}
+.bs.lr{color:var(--vi2);border-color:rgba(var(--vi-rgb),.35)}
+.bs.ck{color:var(--tq2);border-color:rgba(var(--tq-rgb),.3)}
+.bdec{margin-top:12px;padding:16px;border-radius:16px}
+.bdec h5{margin:10px 0 6px;font-size:17px;line-height:1.25;font-weight:600;letter-spacing:-.02em}
+.bdec p{margin:0 0 14px;font-size:13px;color:var(--t2);line-height:1.5}
+.bdec .acts{flex-wrap:wrap}
+.bdec .primary,.bdec .ghost{flex:1}
+.bfoot{margin-top:18px;font-size:12.5px;color:var(--t3);line-height:1.5}
+</style>
+</head>
+<body class="v-owner">
+<div class="tb">
+  <a class="back" href="../">All designs</a>
+  <strong>Direction A · Glass Grid</strong>
+  <button data-v="owner" class="on">Owner · desktop</button>
+  <button data-v="brief">Client brief · phone</button>
+  <span class="lk">Look</span>
+  <button data-look="1" class="on">1 · Original</button>
+  <button data-look="2">2 · Neon HUD</button>
+  <button data-look="3">3 · Daylight</button>
+  <span class="sp"></span>
+  <button id="replay">Replay animation</button>
+  <button id="actual">Actual size</button>
+</div>
+<p class="tb-note">Design preview of the OptimisedWebsite growth portal, not a working product. Switch between the three looks. Hover the chart, switch Sessions and AI referrals, change the plan tabs, and try Approve, Hold and Undo. Nothing is saved or sent. Figures: Luxury Trex GA4 to 15 Dec 2026.</p>
+
+<div id="stage">
+<!-- =================== OWNER =================== -->
+<div id="owner" class="ga play">
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="6" fill="#fbbf24"/><polyline points="7,19 12,14 16,16 21,9" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      OptimisedWebsite
+    </div>
+    <div class="prop"><span class="lt">LT</span><div><b>Luxury Trex</b><small>luxurytrex.com</small></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg></div>
+    <nav class="nav" aria-label="Portal">
+      <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Overview</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Traffic</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.2 5.6L20 9.3l-4.4 3.9 1.3 5.8L12 16l-4.9 3 1.3-5.8L4 9.3l5.8-.7z"/></svg>AI visibility</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Orders</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Products</a>
+      <h6>Plan</h6>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>Roadmap<span class="ct">1</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Work log</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>Client briefs</a>
+      <h6>Data</h6>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Sources</a>
+    </nav>
+    <div class="side-foot">
+      <p><span>Data health</span><b class="mono">1 of 6</b></p>
+      <div class="seg6"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="who"><span>O</span>Owner view</div>
+  </aside>
+
+  <main class="main">
+    <div class="top rise">
+      <span class="crumb">Luxury Trex / <b>Overview</b></span>
+      <span class="sp"></span>
+      <span class="chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>18 Nov – 15 Dec 2026</b> vs the 62 days before</span>
+      <button class="btn">Share client brief</button>
+    </div>
+
+    <div class="head rise" style="animation-delay:.05s">
+      <div>
+        <h1>Overview</h1>
+        <p>AI referral visits rose to 71 in 28 days. Sales are too few to call yet.</p>
+      </div>
+      <div class="src">
+        <span class="pill"><i class="dot live"></i>GA4 · 15 Dec</span>
+        <span class="pill"><i class="dot"></i>Stripe · not connected</span>
+        <span class="pill"><i class="dot"></i>Search Console · awaiting import</span>
+      </div>
+    </div>
+
+    <section class="kpis">
+      <div class="pn kpi rise" style="animation-delay:.1s">
+        <div class="lab"><i style="background:var(--tq);box-shadow:0 0 8px var(--tq)"></i>Sessions</div>
+        <div class="big"><span class="n" data-count="536">536</span><span class="delta tq">1.8× a day</span></div>
+        <div class="mini">
+          <div><span>Before</span><span class="b"><em class="grow" style="width:54.6%;background:rgba(var(--tq-rgb),.35)"></em></span><span class="mono">10.4</span></div>
+          <div><span>Now</span><span class="b"><em class="grow" style="width:100%;background:var(--tq);box-shadow:0 0 10px var(--tq)"></em></span><span class="mono">19.1</span></div>
+        </div>
+        <div class="meta">Average a day · GA4, all channels. The 28 days include Black Friday.</div>
+      </div>
+      <div class="pn kpi rise" style="animation-delay:.15s">
+        <div class="lab"><i style="background:var(--vi);box-shadow:0 0 8px var(--vi)"></i>AI referral visits</div>
+        <div class="big"><span class="n" data-count="71">71</span><span class="delta vi">4.9× a day</span></div>
+        <div class="mini">
+          <div><span>Before</span><span class="b"><em class="grow" style="width:20.5%;background:rgba(var(--vi-rgb),.4)"></em></span><span class="mono">0.52</span></div>
+          <div><span>Now</span><span class="b"><em class="grow" style="width:100%;background:var(--vi);box-shadow:0 0 10px var(--vi)"></em></span><span class="mono">2.54</span></div>
+        </div>
+        <div class="meta">Small base: 32 visits in the 62 days before. Visits, not citations.</div>
+      </div>
+      <div class="pn kpi rise" style="animation-delay:.2s">
+        <div class="lab"><i style="background:var(--am);box-shadow:0 0 8px var(--am)"></i>Orders</div>
+        <div class="big"><span class="n" data-count="2">2</span><span class="u">reported</span><span class="delta am">1 verified</span></div>
+        <div class="meta" style="margin-top:14px">Verified order £69.98 gross.<br>Too few orders to judge a trend, and no link to AI visits is claimed.</div>
+      </div>
+      <div class="pn kpi rise" style="animation-delay:.25s">
+        <div class="lab"><i class="hatch" style="border:1px solid var(--line2)"></i>Revenue</div>
+        <div class="big"><span class="unk"><i class="hatch"></i>Unknown</span></div>
+        <div class="meta" style="margin-top:14px">Stripe is not connected. Shown as unknown, never as zero.</div>
+        <button class="btn" style="margin-top:12px;height:32px;font-size:12.5px">Connect Stripe, read-only</button>
+      </div>
+    </section>
+
+    <section class="r2">
+      <div class="pn rise" style="animation-delay:.3s">
+        <div class="ph">
+          <div><h3>Traffic a day</h3><div class="sub">Average for each period · 17 Sep to 15 Dec</div></div>
+          <div class="r" style="display:flex;gap:14px;align-items:center">
+            <div class="segc" role="tablist" aria-label="Measure">
+              <button class="on" data-m="s" role="tab" aria-selected="true">Sessions</button>
+              <button data-m="a" role="tab" aria-selected="false">AI referrals</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart" id="chartA">
+          <svg viewBox="0 0 720 300" role="img" aria-label="Sessions a day averaged 10.4 from 17 September to 17 November and 19.1 from 18 November to 15 December. AI referral visits averaged 0.52 and then 2.54 a day.">
+            <defs>
+              <linearGradient id="fTq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--tq)" stop-opacity=".32"/><stop offset="1" style="stop-color:var(--tq)" stop-opacity="0"/></linearGradient>
+              <linearGradient id="fVi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--vi)" stop-opacity=".34"/><stop offset="1" style="stop-color:var(--vi)" stop-opacity="0"/></linearGradient>
+              <filter id="glow" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <pattern id="hz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" style="fill:rgba(var(--fg-rgb),.07)"/></pattern>
+            </defs>
+            <!-- grid sessions -->
+            <g class="gS">
+              <g class="gl"><line x1="44" x2="704" y1="260" y2="260"/><line x1="44" x2="704" y1="211.2" y2="211.2"/><line x1="44" x2="704" y1="162.4" y2="162.4"/><line x1="44" x2="704" y1="113.6" y2="113.6"/><line x1="44" x2="704" y1="64.8" y2="64.8"/><line x1="44" x2="704" y1="16" y2="16"/></g>
+              <g class="ax" text-anchor="end"><text x="34" y="264">0</text><text x="34" y="215">5</text><text x="34" y="166">10</text><text x="34" y="118">15</text><text x="34" y="69">20</text><text x="34" y="20">25</text></g>
+            </g>
+            <g class="gA" style="display:none">
+              <g class="gl"><line x1="44" x2="704" y1="260" y2="260"/><line x1="44" x2="704" y1="178.7" y2="178.7"/><line x1="44" x2="704" y1="97.3" y2="97.3"/><line x1="44" x2="704" y1="16" y2="16"/></g>
+              <g class="ax" text-anchor="end"><text x="34" y="264">0</text><text x="34" y="183">1</text><text x="34" y="101">2</text><text x="34" y="20">3</text></g>
+            </g>
+            <rect x="568" y="16" width="7.3" height="244" fill="url(#hz)"/>
+            <line x1="495" x2="495" y1="10" y2="260" style="stroke:rgba(var(--fg-rgb),.22)" stroke-dasharray="3 4"/>
+            <text class="lab2" x="501" y="28">18 Nov · period change</text>
+            <text class="lab2" x="580" y="252">Black Friday</text>
+            <g class="sS">
+              <path d="M44 260 V158.5 H491 V260 Z M499 260 V73.6 H704 V260 Z" fill="url(#fTq)" class="fadein"/>
+              <path d="M44 158.5 H491 M499 73.6 H704" fill="none" stroke-linecap="round" style="stroke:var(--tq)" stroke-width="2.5" filter="url(#glow)" pathLength="1" class="draw"/>
+              <text class="lab" x="56" y="147">10.4 a day</text><text class="lab2" x="56" y="178">Average · 647 sessions in 62 days</text>
+              <text class="lab" x="510" y="62" style="fill:var(--tq2)">19.1 a day</text><text class="lab2" x="510" y="94">Average · 536 sessions in 28 days</text>
+            </g>
+            <g class="sA" style="display:none">
+              <path d="M44 260 V217.7 H491 V260 Z M499 260 V53.4 H704 V260 Z" fill="url(#fVi)"/>
+              <path d="M44 217.7 H491 M499 53.4 H704" fill="none" stroke-linecap="round" style="stroke:var(--vi)" stroke-width="2.5" filter="url(#glow)"/>
+              <text class="lab" x="56" y="206">0.52 a day</text><text class="lab2" x="56" y="238">Average · 32 visits in 62 days</text>
+              <text class="lab" x="510" y="42" style="fill:var(--vi2)">2.54 a day</text><text class="lab2" x="510" y="74">71 visits · ChatGPT 66, Gemini 5</text>
+            </g>
+            <g class="ax"><text x="44" y="284">17 Sep</text><text x="146" y="284">1 Oct</text><text x="248" y="284">15 Oct</text><text x="372" y="284">1 Nov</text><text x="476" y="284">18 Nov</text><text x="590" y="284">1 Dec</text><text x="704" y="284" text-anchor="end">15 Dec</text></g>
+            <rect class="hz" data-z="0" x="44" y="10" width="451" height="250" fill="transparent"/>
+            <rect class="hz" data-z="1" x="495" y="10" width="209" height="250" fill="transparent"/>
+            <circle id="hdot" r="5" style="fill:var(--g0);stroke:var(--tq);display:none" stroke-width="2"/>
+          </svg>
+          <div class="tip" id="tipA"></div>
+        </div>
+        <div class="strip">
+          <div><small>Last 90 days</small><b class="mono">1,183</b><span>sessions</span></div>
+          <div><small>Last 90 days</small><b class="mono">103</b><span>AI referral visits</span></div>
+          <div><small>AI share, last 28 days</small><b class="mono">13%</b><span>of all sessions</span></div>
+          <div><small>Daily detail</small><b style="font-size:15px;font-weight:500;color:var(--t2)">Next GA4 import</b><span>each period shows its average</span></div>
+        </div>
+      </div>
+
+      <aside class="pn rec rise" id="recA" data-s="open" style="animation-delay:.35s">
+        <span class="badge"><i class="dot live" style="width:6px;height:6px"></i>Suggested after the 15 Dec import</span>
+        <h2>Map the AI landing pages</h2>
+        <p class="lede">Find which pages the 71 AI visitors land on, then test one buying journey. The dispatch email fix stays first, because it blocks honest delivery promises.</p>
+        <div class="move"><span class="rk">#4</span>
+          <svg width="22" height="12" viewBox="0 0 22 12" fill="none" style="stroke:var(--tq2)" stroke-width="1.8"><path d="M1 6h18M14 1l5 5-5 5"/></svg>
+          <span class="rk to">#2</span><small>on your 30-day plan</small></div>
+        <ul class="why">
+          <li><b>2.54 vs 0.52</b>AI referral visits a day, now vs the 62 days before</li>
+          <li><b>1 verified</b>order so far, so the effect on sales is unknown</li>
+        </ul>
+        <div class="conf">
+          <div>Confidence · traffic<div class="bars tq"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><b>Medium</b></div>
+          <div>Confidence · sales<div class="bars am"><i class="on"></i><i></i><i></i><i></i><i></i></div><b>Low</b></div>
+        </div>
+        <div class="acts">
+          <button class="primary" data-act="approve">Approve change</button>
+          <button class="ghost" data-act="hold">Hold</button>
+          <small>Nothing changes until you approve. Review on 12 Jan.</small>
+        </div>
+        <div class="state ok">Approved. Now #2 on the plan. <button data-act="undo">Undo</button></div>
+        <div class="state hold">Held. Stays #4 until the 12 Jan review. <button data-act="undo">Undo</button></div>
+      </aside>
+    </section>
+
+    <section class="r3">
+      <div class="pn rise" style="animation-delay:.4s">
+        <div class="ph"><div><h3>AI referrals by source</h3><div class="sub">Last 28 days · GA4</div></div></div>
+        <div class="donut">
+          <svg width="128" height="128" viewBox="0 0 128 128" aria-hidden="true">
+            <circle cx="64" cy="64" r="52" fill="none" style="stroke:rgba(var(--fg-rgb),.06)" stroke-width="12"/>
+            <circle cx="64" cy="64" r="52" fill="none" stroke-width="12" stroke-dasharray="299.7 326.7" stroke-dashoffset="-2" transform="rotate(-90 64 64)" style="stroke:var(--vi);filter:drop-shadow(0 0 6px rgba(var(--vi-rgb),.7))"/>
+            <circle cx="64" cy="64" r="52" fill="none" stroke-width="12" stroke-dasharray="19 326.7" stroke-dashoffset="-305.7" transform="rotate(-90 64 64)" style="stroke:var(--tq);filter:drop-shadow(0 0 5px rgba(var(--tq-rgb),.7))"/>
+            <text x="64" y="64" text-anchor="middle" style="fill:var(--t1);font-family:var(--fs)" font-size="28" font-weight="400" letter-spacing="-1">71</text>
+            <text x="64" y="82" text-anchor="middle" style="fill:var(--t3);font-family:var(--fs)" font-size="11">visits</text>
+          </svg>
+          <div class="dl">
+            <div><i style="background:var(--vi)"></i>ChatGPT<b>66</b><small>93%</small></div>
+            <div><i style="background:var(--tq)"></i>Gemini<b>5</b><small>7%</small></div>
+            <p>No visits identified from other AI tools.</p>
+          </div>
+        </div>
+        <div class="share">AI tools sent 13% of all sessions
+          <div class="bar"><em class="grow" style="width:13.2%"></em></div>
+          <span class="mono">71 of 536</span></div>
+      </div>
+
+      <div class="pn rise" style="animation-delay:.45s">
+        <div class="ph"><div><h3>Buying journey</h3><div class="sub">Last 28 days · where measurement stops</div></div></div>
+        <div class="fun">
+          <div><span>Sessions</span><span class="b"><em class="f grow" style="width:100%"></em></span><span class="v">536</span></div>
+          <div><span>Product views</span><span class="b hatch"></span><span class="v m">Not imported</span></div>
+          <div><span>Added to basket</span><span class="b hatch"></span><span class="v m">Not imported</span></div>
+          <div><span>Checkout started</span><span class="b hatch"></span><span class="v m">Not imported</span></div>
+          <div><span>Orders</span><span class="osrc">Owner-reported, not on this scale</span><span class="v">2 · 1 verified</span></div>
+        </div>
+        <p class="fnote">Checkout events were confirmed working on 12 Dec. Their counts arrive with the GA4 landing-page import.</p>
+      </div>
+
+      <div class="pn rise" style="animation-delay:.5s">
+        <div class="ph"><div><h3>Data sources</h3><div class="sub">What this view can and can't see</div></div></div>
+        <div class="srcs">
+          <div><i class="dot live"></i>Google Analytics 4<small class="g">Snapshot 15 Dec</small></div>
+          <div><i class="dot"></i>Stripe<small>Not connected</small></div>
+          <div><i class="dot amb"></i>Search Console<small>Awaiting import</small></div>
+          <div><i class="dot amb"></i>Bing Webmaster<small>Awaiting import</small></div>
+          <div><i class="dot"></i>AI citations<small>Not tracked yet</small></div>
+          <div><i class="dot amb"></i>Catalogue<small class="mono">0 of 136 supplier-verified</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="r4">
+      <div class="pn rise" style="animation-delay:.55s">
+        <div class="ph"><div><h3>Roadmap</h3><div class="sub">Re-ranked after each trusted import, never silently</div></div>
+          <div class="r tabs" role="tablist" aria-label="Horizon">
+            <button class="on" data-h="30">30 days</button><button data-h="60">60 days</button><button data-h="6">6 months</button><button data-h="12">12 months</button>
+          </div></div>
+        <table class="tbl" id="roadA">
+          <thead><tr><th>#</th><th>Task</th><th>Area</th><th>Owner</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="pn rise" style="animation-delay:.6s">
+        <div class="ph"><div><h3>Work log</h3><div class="sub">Append-only · checked, learned, shipped</div></div></div>
+        <div class="log" id="logA">
+          <div><time>20 Dec</time><span><b>Dispatch email test</b><small>A label-only send triggers an email; a replay sends two.</small></span><span class="tag lr">Learned</span></div>
+          <div><time>12 Dec</time><span><b>Checkout tracking</b><small>Events fire on checkout start. Nothing live changed.</small></span><span class="tag ck">Checked</span></div>
+          <div><time>9 Dec</time><span><b>Wash bag product page</b><small>Reviewed against the supplier sheet.</small></span><span class="tag ck">Checked</span></div>
+        </div>
+      </div>
+    </section>
+    <div class="foot"><span>Window includes Black Friday and pre-Christmas trading.</span><span>Different sources are never added together.</span></div>
+  </main>
+</div>
+<div class="toast" id="toastA"></div>
+</div>
+
+<!-- =================== CLIENT BRIEF =================== -->
+<div id="brief" class="ga play">
+  <div class="bwrap">
+    <div class="bt rise">
+      <svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="6" fill="#fbbf24"/><polyline points="7,19 12,14 16,16 21,9" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      Luxury Trex<small>December brief</small>
+    </div>
+    <p class="bh rise">18 Nov – 15 Dec 2026 · 28 days</p>
+    <h1 class="bbig rise"><em>71 visits</em> from AI tools in 28 days</h1>
+    <p class="bcap rise">About 2.5 a day, up from 0.5 a day before (32 visits in the previous 62 days). The numbers are small and the period includes Black Friday, so treat this as a signal, not proof of sales.</p>
+    <div class="pn rise btr">
+      <div class="l">AI visits a day</div>
+      <div class="trow"><span>Now</span><span class="b"><em class="grow" style="width:100%;background:var(--vi);box-shadow:0 0 12px var(--vi)"></em></span><b class="mono">2.54</b></div>
+      <div class="trow"><span>Before</span><span class="b"><em class="grow" style="width:20.5%;background:rgba(var(--vi-rgb),.4)"></em></span><b class="mono">0.52</b></div>
+    </div>
+    <div class="bk">
+      <div class="pn rise"><div class="l">Sessions</div><div class="n">536</div><div class="m">19.1 a day, was 10.4</div></div>
+      <div class="pn rise"><div class="l">Orders</div><div class="n">2</div><div class="m">1 verified · £69.98</div></div>
+    </div>
+    <div class="bsec rise">
+      <h4>What we did</h4>
+      <div class="blist">
+        <div><span class="bs lr">Found</span><span><b>A fault in the order dispatch emails.</b> A repeat send can email a customer twice. Fixing it comes first.</span></div>
+        <div><span class="bs ck">Checked</span><span><b>Checkout tracking works.</b> Nothing on the live site changed.</span></div>
+        <div><span class="bs ck">Checked</span><span><b>The wash bag page</b> against the supplier's product sheet.</span></div>
+      </div>
+    </div>
+    <div class="bsec rise">
+      <h4>One decision for you</h4>
+      <div class="pn rec bdec" id="recB" data-s="open">
+        <span class="badge">Suggested</span>
+        <h5>Find where AI visitors land, then test one buying journey</h5>
+        <p>If you approve, this becomes our second job this month, after the dispatch email fix. Evidence from traffic is medium, from sales low, so we check it again on 12 Jan. Nothing on your site changes without a separate yes.</p>
+        <div class="acts"><button class="primary" data-act="approve">Approve</button><button class="ghost" data-act="hold">Not yet</button></div>
+        <div class="state ok">Approved. We'll start this week. <button data-act="undo">Undo</button></div>
+        <div class="state hold">Held until 12 Jan. <button data-act="undo">Undo</button></div>
+      </div>
+    </div>
+    <p class="bfoot">Figures from Google Analytics to 15 Dec. Revenue shows once Stripe is connected. Nothing on your site changes without your approval.</p>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+  const q=new URLSearchParams(location.search);
+  const body=document.body;
+  if(q.has('clean')) body.classList.add('clean');
+  let view=q.get('view')||'owner', actual=false;
+  const owner=document.getElementById('owner'), stage=document.getElementById('stage');
+  function setView(v){view=v;body.classList.toggle('v-owner',v==='owner');body.classList.toggle('v-brief',v==='brief');
+    document.querySelectorAll('.tb [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));fit();}
+  function zf(){return parseFloat(owner.style.zoom||1)||1}
+  function fit(){ if(view!=='owner'){return;} const avail=(stage.clientWidth||window.innerWidth)-(body.classList.contains('clean')?0:28); owner.style.zoom=actual?'':String(Math.min(1,avail/1440)); }
+  document.querySelectorAll('.tb [data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+  document.getElementById('actual').onclick=e=>{actual=!actual;e.target.classList.toggle('on',actual);fit();};
+  document.getElementById('replay').onclick=()=>{document.querySelectorAll('.ga').forEach(el=>{el.classList.remove('play');void el.offsetWidth;el.classList.add('play');});counts();};
+  window.addEventListener('resize',fit); setView(view);
+  function setLook(l){body.dataset.look=l;document.querySelectorAll('.tb [data-look]').forEach(b=>b.classList.toggle('on',b.dataset.look===l));}
+  document.querySelectorAll('.tb [data-look]').forEach(b=>b.onclick=()=>setLook(b.dataset.look));
+  setLook(q.get('look')||'1');
+
+  // count-up
+  function counts(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('[data-count]').forEach(el=>{const t=+el.dataset.count;const t0=performance.now();
+      (function f(n){const p=Math.min(1,(n-t0)/1100);el.textContent=Math.round(t*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f);})(t0);});}
+  counts();
+
+  // chart switch + tooltip
+  const ch=document.getElementById('chartA'), svg=ch.querySelector('svg'), tip=document.getElementById('tipA'), hdot=document.getElementById('hdot');
+  let m='s';
+  const Z={s:[{t:'17 Sep – 17 Nov · 62 days',v:'10.4 sessions a day',s:'647 sessions in total',x:270,y:158.5},{t:'18 Nov – 15 Dec · 28 days',v:'19.1 sessions a day',s:'536 sessions · includes Black Friday',x:600,y:73.6}],
+           a:[{t:'17 Sep – 17 Nov · 62 days',v:'0.52 AI visits a day',s:'32 visits in total',x:270,y:217.7},{t:'18 Nov – 15 Dec · 28 days',v:'2.54 AI visits a day',s:'71 visits · ChatGPT 66, Gemini 5',x:600,y:53.4}]};
+  ch.closest('.pn').querySelectorAll('.segc button').forEach(b=>b.addEventListener('click',()=>{m=b.dataset.m;ch.closest('.pn').querySelectorAll('.segc button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});
+    ['gS','sS'].forEach(c=>svg.querySelector('.'+c).style.display=m==='s'?'':'none');['gA','sA'].forEach(c=>svg.querySelector('.'+c).style.display=m==='a'?'':'none');
+    hdot.style.stroke=m==='s'?'var(--tq)':'var(--vi)';}));
+  svg.querySelectorAll('.hz').forEach(r=>{
+    r.addEventListener('mousemove',e=>{const d=Z[m][+r.dataset.z];const sr=svg.getBoundingClientRect(), cr=ch.getBoundingClientRect();const k=sr.width/720, z=zf();
+      hdot.style.display='';hdot.setAttribute('cx',d.x);hdot.setAttribute('cy',d.y);
+      tip.innerHTML='<small>'+d.t+'</small><br><b>'+d.v+'</b><br><small>'+d.s+'</small>';
+      const below=d.y<120;tip.style.transform=below?'translate(-50%,14px)':'translate(-50%,-110%)';tip.style.left=((sr.left-cr.left)+d.x*k)/z+'px';tip.style.top=((sr.top-cr.top)+d.y*k)/z+(below?0:-8)+'px';tip.style.opacity=1;});
+    r.addEventListener('mouseleave',()=>{tip.style.opacity=0;hdot.style.display='none';});});
+
+  // roadmap
+  const R={30:[['1','Fix dispatch emails','A replay sends two emails. Blocks honest delivery promises.','Orders','Owner','In progress','var(--co)'],
+              ['2','Map AI landing pages','Suggested move up from #4','AI','Owner','Suggested','var(--tq)','hl'],
+              ['3','Connect Stripe, read-only','So revenue stops showing as unknown','Data','Owner','Needs approval','var(--am)'],
+              ['4','Supplier-verify 3 lead products','Wash bag, slim wallet, blue throw','Catalogue','Owner','Planned','var(--t3)'],
+              ['5','Import Search Console','Rankings and clicks for money pages','Data','Owner','Planned','var(--t3)']],
+           60:[['1','Test one buying journey','Scale, hold and stop rules agreed before it starts','Conversion','Owner','Planned','var(--t3)'],
+               ['2','Fix what the journey test finds','Only if the test shows a clear break','Conversion','Owner','Depends on #1','var(--t3)']],
+           6:[['1','Expand what is proven','Grow the page groups that show verified sales','SEO + AI','Owner','Later','var(--t3)'],
+              ['2','Make the monthly routine repeatable','Imports, checks and the client brief on a schedule','Operations','Owner','Later','var(--t3)']],
+           12:[['1','Scale across your other sites','Use the same method where the data supports it','Portfolio','Owner','Later','var(--t3)'],
+               ['2','Reassess the bets','Keep, change or stop each one on its evidence','Strategy','Owner','Later','var(--t3)']]};
+  let hz='30', recState='open';
+  function road(){const tb=document.querySelector('#roadA tbody');let rows=R[hz].map(r=>r.slice());
+    if(hz==='30'){ if(recState==='held'){rows=[rows[0],rows[2],rows[3],rows[1],rows[4]];rows.forEach((r,i)=>r[0]=String(i+1));rows[3][2]='Held until the 12 Jan review';rows[3][5]='Held';rows[3][6]='var(--am)';}
+      if(recState==='approved'){rows[1][2]='Moved up from #4 · approved today';rows[1][5]='Approved';rows[1][6]='var(--tq)';rows[2][0]='3';} }
+    tb.innerHTML=rows.map(r=>'<tr class="'+(r[7]&&recState!=='held'?'hl':'')+'"><td class="n">#'+r[0]+'</td><td>'+r[1]+'<small>'+r[2]+'</small></td><td><span class="tag">'+r[3]+'</span></td><td style="color:var(--t2)">'+r[4]+'</td><td><span class="st"><i style="background:'+r[6]+';box-shadow:0 0 8px '+r[6]+'"></i>'+r[5]+'</span></td></tr>').join('');}
+  document.querySelectorAll('#owner .tabs button').forEach(b=>b.onclick=()=>{hz=b.dataset.h;document.querySelectorAll('#owner .tabs button').forEach(x=>x.classList.toggle('on',x===b));road();});
+  road();
+
+  // approve / hold
+  const toast=document.getElementById('toastA'); let tt;
+  function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2200);}
+  function setRec(s){recState=s;document.querySelectorAll('.rec').forEach(r=>r.dataset.s=s);road();
+    const log=document.getElementById('logA');const old=log.querySelector('.new');if(old)old.remove();
+    if(s!=='open'){const d=document.createElement('div');d.className='new';
+      d.innerHTML=s==='approved'?'<time>Today</time><span><b>Plan change approved</b><small>Map AI landing pages moved from #4 to #2. Review 12 Jan.</small></span><span class="tag ap">Approved</span>'
+        :'<time>Today</time><span><b>Plan change held</b><small>Map AI landing pages stays #4 until 12 Jan.</small></span><span class="tag" style="color:var(--am2);border-color:rgba(var(--am-rgb),.35)">Held</span>';
+      log.prepend(d);}
+    if(s==='approved')say('Approved · roadmap and work log updated');if(s==='held')say('Held · nothing changed on the plan');if(s==='open')say('Undone');}
+  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>setRec({approve:'approved',hold:'held',undo:'open'}[b.dataset.act]));
+})();
+</script>
+</body>
+</html>

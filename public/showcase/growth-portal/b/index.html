@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth portal · Direction B · Hero Ledger</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* ---------- preview toolbar (not part of the design) ---------- */
+html,body{margin:0}
+body{background:var(--background,#08080a);color:var(--foreground,#ececef);font-family:var(--font-sans,'Onest',system-ui,sans-serif)}
+.tb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px 6px}
+.tb strong{font-size:14px;margin-right:6px}
+.tb button{font:inherit;font-size:13px;padding:6px 11px;border-radius:8px;border:1px solid var(--border,#2c2c33);background:var(--card,#111114);color:var(--card-foreground,#ececef);cursor:pointer}
+.tb button.on{background:var(--primary,#ececef);color:var(--primary-foreground,#0b0b0d);border-color:transparent}
+.tb button:hover:not(.on){background:var(--accent,#1c1c22);color:var(--accent-foreground,#fff)}
+.tb .sp{flex:1}
+.tb a.back{font-size:13px;padding:6px 11px;border-radius:8px;border:1px solid var(--border,#2a3140);color:inherit;text-decoration:none;margin-right:4px}
+.tb a.back:hover{background:var(--accent,#1a2130)}
+.tb .lk{font-size:13px;margin:0 2px 0 10px;color:var(--muted-foreground,#9b9ba5)}
+.tb-note{margin:0;padding:0 14px 12px;font-size:13px;line-height:1.5;color:var(--muted-foreground,#9b9ba5)}
+.clean .tb,.clean .tb-note{display:none}
+#stage{padding:0 14px 20px}
+.clean #stage{padding:0}
+.v-brief #owner{display:none}
+.v-owner #brief{display:none}
+.v-brief #stage{display:flex;justify-content:center}
+
+/* ---------- Direction B tokens ---------- */
+.hb{--g0:#09090b;--line:rgba(var(--fg-rgb),.07);--line2:rgba(var(--fg-rgb),.12);
+  --t1:#f4f4f6;--t2:#b0b0ba;--t3:#93939e;
+  --tq:#3ee8d2;--tq2:#8ef4e6;--vi:#b69cff;--vi2:#d9ccff;--au:#f2c66d;--co:#ff8a8a;
+  --tq-rgb:62,232,210;--vi-rgb:182,156,255;--au-rgb:242,198,109;--fg-rgb:255,255,255;--vi3:#cbbaff;--vi-d:#8f74f0;--au2:#f6d58f;
+  --card-a:#19181f;--card-b:#0f0f12;--btn-a:#7ff3e4;--btn-b:#2fd8c3;--on-tq:#032521;--tipbg:#121216;--fd:'Sora',system-ui,sans-serif;--fb:'Onest',system-ui,sans-serif;
+  font-family:var(--fb);color:var(--t1);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+.hb *{box-sizing:border-box}
+.hb .d{font-family:var(--fd)}
+.hb button{font:inherit;color:inherit;cursor:pointer}
+.hb :focus-visible{outline:2px solid var(--tq);outline-offset:2px;border-radius:10px}
+
+/* ---------- owner 1440 ---------- */
+#owner{width:1440px;box-sizing:border-box;transform-origin:0 0;border-radius:20px;overflow:hidden;position:relative;border:1px solid rgba(var(--fg-rgb),.06);
+  background:
+    radial-gradient(760px 520px at 20% 6%,rgba(var(--vi-rgb),.2),transparent 70%),
+    radial-gradient(640px 460px at 80% 12%,rgba(var(--tq-rgb),.14),transparent 70%),
+    radial-gradient(1200px 600px at 50% 120%,rgba(var(--tq-rgb),.05),transparent 70%),
+    var(--g0)}
+#owner::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.bar{display:flex;align-items:center;height:76px;padding:0 40px;border-bottom:1px solid var(--line);position:relative;z-index:1}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-.02em;width:280px}
+.tabsN{display:flex;gap:4px;margin:0 auto;padding:4px;border-radius:14px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.025)}
+.tabsN a{padding:8px 15px;border-radius:10px;font-size:14px;color:var(--t2);text-decoration:none}
+.tabsN a:hover{color:var(--t1)}
+.tabsN a.on{background:rgba(var(--fg-rgb),.08);color:var(--t1);box-shadow:inset 0 1px 0 rgba(var(--fg-rgb),.08)}
+.tabsN .ct{display:inline-block;margin-left:6px;font-size:11px;padding:0 6px;border-radius:10px;background:rgba(var(--au-rgb),.18);color:var(--au)}
+.right{width:280px;display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.prop{display:flex;align-items:center;gap:9px;height:40px;padding:0 12px 0 6px;border-radius:12px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.03);font-size:14px}
+.prop .lt{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:11.5px;font-weight:600;background:linear-gradient(135deg,#2b2440,#16131f);color:var(--vi2);border:1px solid rgba(var(--vi-rgb),.3)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);font-size:13px;color:var(--t2)}
+.wrap{width:1240px;margin:0 auto;padding:44px 0 48px;position:relative;z-index:1}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 448px;gap:48px;align-items:start}
+.ctx{font-size:14px;color:var(--t2);display:flex;align-items:center;gap:10px}
+.live{width:7px;height:7px;border-radius:50%;background:var(--tq);box-shadow:0 0 0 4px rgba(var(--tq-rgb),.14),0 0 12px var(--tq)}
+.hl{margin:30px 0 0;font-size:15px;color:var(--t2)}
+.giant{display:flex;align-items:flex-end;gap:18px;margin:6px 0 0}
+.giant .n{font-family:var(--fd);font-size:148px;line-height:.86;font-weight:250;letter-spacing:-.06em;
+  background:linear-gradient(180deg,#ffffff 20%,var(--vi3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 34px rgba(var(--vi-rgb),.55))}
+.giant .u{font-family:var(--fd);font-size:24px;font-weight:300;letter-spacing:-.02em;color:var(--t1);padding-bottom:10px;line-height:1.25}
+.giant .u small{display:block;font-family:var(--fb);font-size:14px;color:var(--t2);letter-spacing:0;margin-top:4px}
+.trend{margin-top:30px;max-width:600px}
+.trend .tl{font-size:13px;color:var(--t2);margin-bottom:12px;display:flex;justify-content:space-between}
+.trend .tl b{color:var(--vi2);font-weight:500}
+.tr{display:grid;grid-template-columns:70px 1fr 86px;gap:14px;align-items:center;margin-top:10px;font-size:13px;color:var(--t3)}
+.tr .b{height:12px;border-radius:8px;background:rgba(var(--fg-rgb),.05);position:relative;overflow:hidden}
+.tr .b em{position:absolute;inset:0 auto 0 0;border-radius:8px}
+.tr b{font-family:var(--fd);font-weight:400;font-size:15px;color:var(--t1);text-align:right}
+.tr b small{font-family:var(--fb);font-size:11.5px;color:var(--t3);font-weight:400}
+.cav{margin:14px 0 0;font-size:13px;color:var(--t2);display:flex;gap:8px;align-items:center}
+.cav::before{content:"";width:14px;height:14px;flex:none;border-radius:50%;border:1.5px solid var(--au);box-shadow:0 0 8px rgba(var(--au-rgb),.5)}
+.side3{display:grid;grid-template-columns:repeat(3,1fr);margin-top:34px;border-top:1px solid var(--line);max-width:680px}
+.side3 div{padding:18px 20px 0;border-left:1px solid var(--line)}
+.side3 div:first-child{border-left:0;padding-left:0}
+.side3 small{display:block;font-size:12.5px;color:var(--t2)}
+.side3 b{display:block;font-family:var(--fd);font-weight:300;font-size:30px;letter-spacing:-.04em;margin:8px 0 4px}
+.side3 span{font-size:12.5px;color:var(--t3)}
+.unk{display:inline-flex;align-items:center;gap:10px}
+.side3 b.unk{display:flex}
+.unk i{width:30px;height:16px;border-radius:5px;border:1px solid var(--line2);background:repeating-linear-gradient(135deg,rgba(var(--fg-rgb),.12) 0 2px,transparent 2px 7px)}
+
+/* next move card */
+.move{position:relative;border-radius:24px;padding:26px 26px 22px;
+  background:linear-gradient(180deg,var(--card-a),var(--card-b)) padding-box,
+             linear-gradient(140deg,rgba(var(--tq-rgb),.7),rgba(var(--vi-rgb),.55) 45%,rgba(var(--fg-rgb),.06) 80%) border-box;
+  border:1px solid transparent;box-shadow:0 0 60px -18px rgba(var(--tq-rgb),.45),0 40px 80px -40px rgba(var(--tq-rgb),.4),0 30px 60px -30px rgba(0,0,0,.8);backdrop-filter:blur(10px)}
+.move .k{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tq2)}
+.move h2{font-family:var(--fd);font-weight:400;font-size:27px;line-height:1.18;letter-spacing:-.035em;margin:16px 0 10px}
+.move p{margin:0;font-size:14px;line-height:1.55;color:var(--t2)}
+.rank{display:flex;align-items:center;gap:12px;margin:20px 0;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.rank .r{font-family:var(--fd);font-size:15px;width:44px;height:36px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line2);color:var(--t2)}
+.rank .r.to{background:var(--tq);color:var(--on-tq);border-color:var(--tq);box-shadow:0 0 22px rgba(var(--tq-rgb),.55)}
+.rank small{margin-left:auto;font-size:12.5px;color:var(--t3);text-align:right;line-height:1.4}
+.ev{display:grid;gap:12px;margin:0 0 18px}
+.ev div{display:flex;justify-content:space-between;gap:14px;font-size:13px;color:var(--t3);padding-bottom:12px;border-bottom:1px solid var(--line)}
+.ev div:last-child{border-bottom:0;padding-bottom:0}
+.ev b{font-weight:500;color:var(--t1);white-space:nowrap}
+.cf{display:flex;align-items:center;gap:10px}
+.cf i{display:inline-flex;gap:3px}
+.cf i span{width:16px;height:5px;border-radius:3px;background:rgba(var(--fg-rgb),.1)}
+.cf i.tq span.on{background:var(--tq);box-shadow:0 0 8px rgba(var(--tq-rgb),.6)}
+.cf i.au span.on{background:var(--au);box-shadow:0 0 8px rgba(var(--au-rgb),.55)}
+.acts{display:flex;gap:10px}
+.hb .pri{flex:1.4;height:46px;border-radius:14px;border:0;background:linear-gradient(180deg,var(--btn-a),var(--btn-b));color:var(--on-tq);font-weight:600;font-size:15px;
+  box-shadow:0 0 0 1px rgba(var(--tq-rgb),.45),0 10px 30px -8px rgba(var(--tq-rgb),.6),inset 0 1px 0 rgba(var(--fg-rgb),.55);white-space:nowrap}
+.hb .pri:hover{filter:brightness(1.06)}
+.hb .sec{flex:1;height:46px;border-radius:14px;border:1px solid var(--line2);background:rgba(var(--fg-rgb),.04);font-size:15px;font-weight:500;white-space:nowrap}
+.hb .sec:hover{background:rgba(var(--fg-rgb),.08)}
+.move .fine{margin:12px 0 0;font-size:12px;color:var(--t3);text-align:center}
+.st{display:none;align-items:center;gap:10px;padding:13px 14px;border-radius:14px;font-size:14px}
+.st.ok{background:rgba(var(--tq-rgb),.1);border:1px solid rgba(var(--tq-rgb),.32);color:var(--tq2)}
+.st.hold{background:rgba(var(--au-rgb),.08);border:1px solid rgba(var(--au-rgb),.32);color:var(--au2)}
+.st button{margin-left:auto;border:0;background:transparent;text-decoration:underline;font-size:13px;color:var(--t2)}
+[data-s="approved"] .acts,[data-s="held"] .acts,[data-s="approved"] .fine,[data-s="held"] .fine{display:none}
+[data-s="approved"] .st.ok,[data-s="held"] .st.hold{display:flex}
+
+/* sections */
+.sec-h{display:flex;align-items:flex-end;gap:16px;margin:56px 0 18px}
+.sec-h h3{margin:0;font-family:var(--fd);font-weight:400;font-size:24px;letter-spacing:-.03em}
+.sec-h p{margin:0;font-size:13.5px;color:var(--t3)}
+.sec-h .r{margin-left:auto}
+.card{border-radius:22px;border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(var(--fg-rgb),.05),0 0 0 1px rgba(0,0,0,.2);background:linear-gradient(180deg,rgba(var(--fg-rgb),.04),rgba(var(--fg-rgb),.012));box-shadow:inset 0 1px 0 rgba(var(--fg-rgb),.04)}
+
+/* ledger */
+.led{width:100%;border-collapse:collapse}
+.led th{font-weight:400;font-size:12.5px;color:var(--t3);text-align:left;padding:18px 24px 12px;border-bottom:1px solid var(--line)}
+.led th.num,.led td.num{text-align:right}
+.led td{padding:16px 24px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+.led tr:last-child td{border-bottom:0}
+.led tbody tr{transition:background .15s}
+.led tbody tr:hover{background:rgba(var(--fg-rgb),.025)}
+.led .m{display:flex;align-items:center;gap:12px}
+.led .m i{width:10px;height:10px;border-radius:3px;flex:none}
+.led .m small{display:block;font-size:12px;color:var(--t3);margin-top:2px}
+.led .big{font-family:var(--fd);font-weight:300;font-size:22px;letter-spacing:-.03em}
+.led .sm{font-size:13px;color:var(--t2)}
+.chg{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:4px 10px;border-radius:20px}
+.chg.tq{background:rgba(var(--tq-rgb),.12);color:var(--tq2);box-shadow:0 0 14px -2px rgba(var(--tq-rgb),.35)}
+.chg.vi{background:rgba(var(--vi-rgb),.14);color:var(--vi2);box-shadow:0 0 14px -2px rgba(var(--vi-rgb),.4)}
+.chg.mu{color:var(--t3);padding-left:0;padding-right:0}
+.bd{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--t2);white-space:nowrap}
+.bd i{width:7px;height:7px;border-radius:50%}
+.bd.v i{background:var(--tq);box-shadow:0 0 8px var(--tq)}
+.bd.p i{background:var(--au);box-shadow:0 0 8px rgba(var(--au-rgb),.7)}
+.bd.u i{border:1.5px solid var(--t3)}
+.spark{display:inline-block;vertical-align:middle}
+
+/* two-up */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.two .card{padding:24px 26px}
+.two h4{margin:0;font-family:var(--fd);font-weight:400;font-size:17px;letter-spacing:-.02em}
+.two .s{font-size:12.5px;color:var(--t3);margin:4px 0 20px}
+.stack{display:flex;height:16px;border-radius:9px;overflow:hidden;gap:3px}
+.stack em{display:block;height:100%}
+.srcrow{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px}
+.srcrow div{padding-left:16px;border-left:1px solid var(--line)}
+.srcrow div:first-child{padding-left:0;border-left:0}
+.srcrow small{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--t2)}
+.srcrow small i{width:8px;height:8px;border-radius:2px}
+.srcrow b{display:block;font-family:var(--fd);font-weight:300;font-size:32px;letter-spacing:-.04em;margin-top:6px}
+.srcrow span{font-size:12px;color:var(--t3)}
+.aish{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:10px}
+.aish > div{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--t2)}
+.aish b{font-family:var(--fd);font-weight:400;font-size:16px}
+.aish b small{font-family:var(--fb);font-size:12px;color:var(--t3);font-weight:400;margin-left:4px}
+.aish .sb{display:block;height:8px;border-radius:5px;background:rgba(var(--fg-rgb),.06);overflow:hidden}
+.aish .sb em{display:block;height:100%;background:var(--vi);box-shadow:0 0 12px rgba(var(--vi-rgb),.7);border-radius:5px}
+.steps{display:grid;gap:0;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:grid;grid-template-columns:28px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.steps li:last-child{border-bottom:0}
+.steps li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--t3);border:1px solid var(--line2)}
+.steps li.k::before{background:rgba(var(--tq-rgb),.12);border-color:rgba(var(--tq-rgb),.4);color:var(--tq2)}
+.steps li.o::before{background:rgba(var(--au-rgb),.12);border-color:rgba(var(--au-rgb),.45);color:var(--au)}
+.steps b{font-family:var(--fd);font-weight:400;font-size:16px}
+.steps .gap{font-size:12.5px;color:var(--t3);display:inline-flex;align-items:center;gap:8px}
+.steps .gap i{width:22px;height:12px;border-radius:4px;border:1px dashed rgba(var(--fg-rgb),.18)}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start}
+.col{border-radius:20px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.018);padding:16px 16px 18px}
+.col h5{margin:0 0 4px;font-family:var(--fd);font-weight:400;font-size:15px;display:flex;justify-content:space-between}
+.col h5 span{font-family:var(--fb);font-size:12px;color:var(--t3)}
+.col > p{margin:0 0 14px;font-size:12.5px;color:var(--t3)}
+.tk{border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(var(--fg-rgb),.05),rgba(var(--fg-rgb),.02));padding:13px 14px;margin-top:10px;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.tk .top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t3)}
+.tk .top .no{font-family:var(--fd);color:var(--t2)}
+.tk .top .tg{margin-left:auto;padding:2px 8px;border-radius:6px;border:1px solid var(--line2);font-size:11.5px}
+.tk b{display:block;font-weight:500;font-size:14px;margin:8px 0 4px;line-height:1.35}
+.tk small{display:block;font-size:12px;color:var(--t3);line-height:1.45}
+.tk.hot{border-color:rgba(var(--tq-rgb),.45);background:linear-gradient(180deg,rgba(var(--tq-rgb),.12),rgba(var(--tq-rgb),.03));box-shadow:0 0 30px -10px rgba(var(--tq-rgb),.5)}
+.tk.hot .tg{color:var(--tq2);border-color:rgba(var(--tq-rgb),.4)}
+.tk.blk .tg{color:var(--co);border-color:rgba(255,138,138,.4)}
+.tk.held{border-color:rgba(var(--au-rgb),.4)}
+.tk.held .tg{color:var(--au);border-color:rgba(var(--au-rgb),.4)}
+
+/* done */
+.done{display:grid;grid-template-columns:repeat(3,1fr) 1.1fr;gap:16px}
+.done .card{padding:18px 20px}
+.done time{font-size:12.5px;color:var(--t3)}
+.done b{display:block;font-family:var(--fd);font-weight:400;font-size:15.5px;margin:10px 0 6px;letter-spacing:-.01em}
+.done small{display:block;font-size:12.5px;color:var(--t2);line-height:1.5}
+.done .pill{display:inline-flex;margin-top:12px;font-size:11.5px;padding:3px 9px;border-radius:20px;border:1px solid var(--line2);color:var(--t2)}
+.done .pill.lr{color:var(--vi2);border-color:rgba(var(--vi-rgb),.38)}
+.done .pill.ck{color:var(--tq2);border-color:rgba(var(--tq-rgb),.35)}
+.done .pill.ap{color:var(--on-tq);background:var(--tq);border-color:var(--tq)}
+.done .card.new{animation:fl 1.6s ease}
+@keyframes fl{0%{box-shadow:0 0 0 2px rgba(var(--tq-rgb),.6)}100%{box-shadow:none}}
+.srcs{padding:18px 20px}
+.srcs h6{margin:0 0 10px;font-size:13px;font-weight:500;color:var(--t2)}
+.srcs div{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;color:var(--t2)}
+.srcs div span:last-child{color:var(--t3)}
+.srcs div span.g{color:var(--tq2)}
+.foot{margin-top:28px;display:flex;gap:22px;font-size:12px;color:var(--t3)}
+
+.toast{position:absolute;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;transition:.25s;z-index:9;background:var(--tipbg);border:1px solid var(--line2);border-radius:14px;padding:12px 18px;font-size:14px;box-shadow:0 20px 40px rgba(0,0,0,.6)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* motion */
+.play .rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.play .grow{animation:grow 1.1s .45s cubic-bezier(.2,.7,.2,1) both;transform-origin:0 50%}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.play .glowin{animation:gi 1.6s .2s ease both}
+@keyframes gi{from{opacity:0;filter:blur(12px) drop-shadow(0 0 0 transparent)}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.play .rise,.play .grow,.play .glowin{animation:none}}
+
+
+/* ---------- Look 2 · Aurora ---------- */
+body[data-look="2"] .hb{--g0:#050811;--line:rgba(160,200,255,.10);--line2:rgba(160,200,255,.18);--t2:#b4bed0;--t3:#909bb0;
+  --tq:#7aa8ff;--tq-rgb:122,168,255;--tq2:#bcd2ff;--vi:#4ff5d2;--vi-rgb:79,245,210;--vi2:#b4fff0;--vi3:#9dfbe7;--vi-d:#1fc4a3;
+  --au:#ffd27a;--au-rgb:255,210,122;--au2:#ffe2a6;--btn-a:#a6fff0;--btn-b:#3fe6c6;--on-tq:#00211b;
+  --card-a:rgba(16,22,38,.82);--card-b:rgba(8,12,22,.82);--tipbg:#0c1220}
+body[data-look="2"] #owner{border-color:rgba(160,200,255,.12);background:
+  radial-gradient(900px 600px at 12% 10%,rgba(79,245,210,.22),transparent 68%),
+  radial-gradient(860px 560px at 52% -2%,rgba(88,118,255,.28),transparent 70%),
+  radial-gradient(760px 520px at 96% 16%,rgba(176,116,255,.22),transparent 70%),
+  radial-gradient(1200px 620px at 50% 118%,rgba(79,245,210,.09),transparent 70%),var(--g0)}
+body[data-look="2"] #brief{background:radial-gradient(340px 300px at 0% 0%,rgba(79,245,210,.26),transparent 70%),radial-gradient(320px 280px at 70% -10%,rgba(88,118,255,.3),transparent 70%),radial-gradient(260px 240px at 110% 10%,rgba(176,116,255,.2),transparent 70%),var(--g0)}
+body[data-look="2"] .hb :is(.card,.col,.prows){background:linear-gradient(180deg,rgba(150,190,255,.07),rgba(150,190,255,.02));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body[data-look="2"] .hb .tk{background:linear-gradient(180deg,rgba(150,190,255,.09),rgba(150,190,255,.03))}
+body[data-look="2"] .hb .tk.hot{background:linear-gradient(180deg,rgba(122,168,255,.16),rgba(122,168,255,.04))}
+body[data-look="2"] .hb .move{backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 0 80px -18px rgba(79,245,210,.5),0 40px 80px -40px rgba(88,118,255,.5),0 30px 60px -30px rgba(0,0,0,.8)}
+body[data-look="2"] .hb .giant .n{filter:drop-shadow(0 0 40px rgba(79,245,210,.6))}
+
+/* ---------- Look 3 · Noir Gold ---------- */
+body[data-look="3"] .hb{--g0:#050505;--line:rgba(233,199,123,.11);--line2:rgba(233,199,123,.21);
+  --t1:#f6f1e7;--t2:#bfb7a8;--t3:#9c947f;
+  --vi:#e6c27a;--vi-rgb:230,194,122;--vi2:#f4e0b0;--vi3:#e2c27e;--vi-d:#a8823f;
+  --tq:#9fd4c4;--tq-rgb:159,212,196;--tq2:#d2efe6;--au:#e6c27a;--au-rgb:230,194,122;--au2:#f4e0b0;
+  --btn-a:#f4dfa8;--btn-b:#c79f50;--on-tq:#1d1406;--card-a:#15130f;--card-b:#0a0908;--tipbg:#15130f;
+  --fd:'Jost',system-ui,sans-serif}
+body[data-look="3"] #owner{border-color:rgba(233,199,123,.14);background:
+  radial-gradient(900px 520px at 16% -10%,rgba(230,194,122,.15),transparent 70%),
+  radial-gradient(700px 420px at 92% 0%,rgba(159,212,196,.06),transparent 70%),
+  radial-gradient(1400px 700px at 50% 120%,rgba(230,194,122,.05),transparent 70%),var(--g0)}
+body[data-look="3"] #brief{background:radial-gradient(360px 300px at 0% 0%,rgba(230,194,122,.17),transparent 70%),var(--g0)}
+body[data-look="3"] #owner::after{opacity:.22}
+body[data-look="3"] .hb .giant .n,body[data-look="3"] .hb .pg .n{font-weight:200;letter-spacing:-.035em;background:linear-gradient(180deg,#fffaf0 10%,#d9b46a 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 30px rgba(230,194,122,.35))}
+body[data-look="3"] .hb :is(.giant .u,.move h2,.sec-h h3,.two h4,.done b,.col h5,.pg .u,.ph4){font-weight:300;letter-spacing:-.005em}
+body[data-look="3"] .hb :is(.side3 b,.led .big,.srcrow b,.prows b,.tr b){font-weight:300;letter-spacing:-.01em}
+body[data-look="3"] .hb :is(.card,.col){border-radius:16px}
+body[data-look="3"] .hb .move{border-radius:20px;background:linear-gradient(180deg,var(--card-a),var(--card-b)) padding-box,linear-gradient(150deg,rgba(244,223,168,.75),rgba(230,194,122,.25) 40%,rgba(255,255,255,.05) 80%) border-box;box-shadow:0 0 60px -22px rgba(230,194,122,.45),0 40px 80px -40px rgba(0,0,0,.9)}
+body[data-look="3"] .hb :is(.pri,.sec,.tk,.rank,.rank .r,.prop,.tabsN,.tabsN a){border-radius:10px}
+body[data-look="3"] .hb .prop .lt{background:linear-gradient(135deg,#3a2f1a,#17130b);color:var(--vi2);border-color:rgba(230,194,122,.35)}
+body[data-look="3"] .hb .tabsN a.on{background:rgba(230,194,122,.12);color:var(--vi2)}
+
+/* ---------- phone 390 ---------- */
+#brief{width:390px;border-radius:32px;overflow:hidden;position:relative;border:1px solid rgba(var(--fg-rgb),.08);
+  background:radial-gradient(360px 320px at 10% 0%,rgba(var(--vi-rgb),.17),transparent 70%),radial-gradient(300px 260px at 100% 8%,rgba(var(--tq-rgb),.1),transparent 70%),var(--g0)}
+.clean #brief{border-radius:0;border:0}
+.pw{padding:20px 20px 30px}
+.pt{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600}
+.pt small{margin-left:auto;font-weight:400;font-size:12.5px;color:var(--t3)}
+.pctx{margin:26px 0 0;font-size:13px;color:var(--t2)}
+.pg{display:flex;align-items:flex-end;gap:12px;margin-top:4px}
+.pg .n{font-family:var(--fd);font-size:96px;line-height:.86;font-weight:250;letter-spacing:-.06em;background:linear-gradient(180deg,#fff 25%,var(--vi3));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(var(--vi-rgb),.35))}
+.pg .u{font-family:var(--fd);font-weight:300;font-size:18px;line-height:1.25;padding-bottom:6px}
+.pcap{margin:14px 0 0;font-size:14px;line-height:1.55;color:var(--t2)}
+.ptr{margin-top:18px}
+.ptr .tr{grid-template-columns:54px 1fr 50px;gap:10px}
+.prows{margin-top:22px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(var(--fg-rgb),.04),rgba(var(--fg-rgb),.012))}
+.prows div{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.prows div:last-child{border-bottom:0}
+.prows small{display:block;font-size:12px;color:var(--t3);margin-top:2px}
+.prows b{font-family:var(--fd);font-weight:300;font-size:22px;letter-spacing:-.03em;text-align:right}
+.ph4{margin:26px 0 10px;font-family:var(--fd);font-weight:400;font-size:18px;letter-spacing:-.02em}
+.pdone{display:grid;gap:0}
+.pdone div{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--t2)}
+.pdone div:last-child{border-bottom:0}
+.pdone b{color:var(--t1);font-weight:500}
+.pmove{padding:20px;border-radius:22px}
+.pmove h2{font-size:21px;margin:12px 0 8px}
+.pmove p{font-size:13.5px}
+.pmove .acts{margin-top:16px}
+.pfoot{margin-top:20px;font-size:12px;color:var(--t3);line-height:1.55}
+</style>
+</head>
+<body class="v-owner">
+<div class="tb">
+  <a class="back" href="../">All designs</a>
+  <strong>Direction B · Hero Ledger</strong>
+  <button data-v="owner" class="on">Owner · desktop</button>
+  <button data-v="brief">Client brief · phone</button>
+  <span class="lk">Look</span>
+  <button data-look="1" class="on">1 · Original</button>
+  <button data-look="2">2 · Aurora</button>
+  <button data-look="3">3 · Noir Gold</button>
+  <span class="sp"></span>
+  <button id="replay">Replay animation</button>
+  <button id="actual">Actual size</button>
+</div>
+<p class="tb-note">Design preview of the OptimisedWebsite growth portal, not a working product. Switch between the three looks. Try Approve, Hold and Undo: the card, the plan board and the work log all update. Hover the table rows. Nothing is saved or sent. Figures: Luxury Trex GA4 to 15 Dec 2026.</p>
+
+<div id="stage">
+<!-- =================== OWNER =================== -->
+<div id="owner" class="hb play">
+  <header class="bar">
+    <div class="logo">
+      <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="6" fill="#fbbf24"/><polyline points="7,19 12,14 16,16 21,9" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      OptimisedWebsite
+    </div>
+    <nav class="tabsN" aria-label="Portal">
+      <a class="on" href="#">Overview</a><a href="#">Traffic</a><a href="#">Search &amp; AI</a><a href="#">Orders</a><a href="#">Plan<span class="ct">1</span></a><a href="#">Reports</a>
+    </nav>
+    <div class="right">
+      <span class="prop"><span class="lt">LT</span>Luxury Trex<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--t3)"><path d="m7 10 5 5 5-5"/></svg></span>
+      <span class="av" title="Owner view">O</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <div class="ctx rise"><i class="live"></i>GA4 checked to 15 Dec · last 28 days, compared with the 62 days before</div>
+        <p class="hl rise" style="animation-delay:.05s">AI referral visits</p>
+        <div class="giant glowin"><span class="n" data-count="71">71</span><span class="u">visits from AI tools in 28 days<small>2.54 a day, up from 0.52 in the 62 days before</small></span></div>
+        <div class="trend rise" style="animation-delay:.2s">
+          <div class="tl"><span>Average a day</span><b>4.9× the earlier rate</b></div>
+          <div class="tr"><span>Now</span><span class="b"><em class="grow" style="width:100%;background:linear-gradient(90deg,rgba(var(--vi-rgb),.55),var(--vi));box-shadow:0 0 16px rgba(var(--vi-rgb),.7)"></em></span><b>2.54 <small>a day</small></b></div>
+          <div class="tr"><span>Before</span><span class="b"><em class="grow" style="width:20.5%;background:rgba(var(--vi-rgb),.32)"></em></span><b>0.52 <small>a day</small></b></div>
+          <p class="cav">Small base of 32 visits before, and the 28 days include Black Friday. A signal, not proof of sales.</p>
+        </div>
+        <div class="side3 rise" style="animation-delay:.3s">
+          <div><small>Sessions</small><b data-count="536">536</b><span>19.1 a day, was 10.4</span></div>
+          <div><small>Orders</small><b>2 <span style="font-family:var(--fb);font-size:14px;letter-spacing:0;color:var(--t2)">reported</span></b><span>1 verified · £69.98 gross</span></div>
+          <div><small>Revenue</small><b class="unk" style="font-size:24px;color:var(--t2)"><i></i>Unknown</b><span>Stripe not connected</span></div>
+        </div>
+      </div>
+
+      <aside class="move rise" id="mv" data-s="open" style="animation-delay:.25s">
+        <div class="k"><i class="live" style="width:6px;height:6px"></i>Your next move · suggested after the 15 Dec import</div>
+        <h2>Map the pages AI visitors land on, then test one buying journey</h2>
+        <p>The dispatch email fix stays first, because it blocks honest delivery promises.</p>
+        <div class="rank"><span class="r">#4</span>
+          <svg width="26" height="12" viewBox="0 0 26 12" fill="none" style="stroke:var(--tq2)" stroke-width="1.8"><path d="M1 6h22M18 1l5 5-5 5"/></svg>
+          <span class="r to">#2</span><small>on the 30-day plan<br>review 12 Jan</small></div>
+        <div class="ev">
+          <div><span>AI referral visits a day</span><b>2.54 vs 0.52</b></div>
+          <div><span>Confidence in traffic</span><span class="cf"><i class="tq"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></i><b>Medium</b></span></div>
+          <div><span>Confidence in sales</span><span class="cf"><i class="au"><span class="on"></span><span></span><span></span><span></span><span></span></i><b>Low · 1 verified order</b></span></div>
+        </div>
+        <div class="acts"><button class="pri" data-act="approve">Approve change</button><button class="sec" data-act="hold">Hold</button></div>
+        <p class="fine">Nothing on the plan or the site changes until you approve.</p>
+        <div class="st ok">Approved. It's now #2 on the plan. <button data-act="undo">Undo</button></div>
+        <div class="st hold">Held. It stays #4 until 12 Jan. <button data-act="undo">Undo</button></div>
+      </aside>
+    </section>
+
+    <div class="sec-h rise" style="animation-delay:.35s"><h3>This period at a glance</h3><p>18 Nov – 15 Dec · each source in its own units, never added together</p></div>
+    <div class="card rise" style="animation-delay:.4s">
+      <table class="led">
+        <thead><tr><th>Measure</th><th class="num">This period</th><th class="num">A day</th><th class="num">A day before</th><th class="num">Change</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><div class="m"><i style="background:var(--tq);box-shadow:0 0 8px var(--tq)"></i><div>Sessions<small>GA4 · all channels</small></div></div></td><td class="num big">536</td><td class="num sm">19.1</td><td class="num sm">10.4</td><td class="num"><span class="chg tq">1.8×</span></td><td><span class="bd v"><i></i>Measured · GA4</span></td></tr>
+          <tr><td><div class="m"><i style="background:var(--vi);box-shadow:0 0 8px var(--vi)"></i><div>AI referral visits<small>GA4 · ChatGPT 66, Gemini 5 · visits, not citations</small></div></div></td><td class="num big">71</td><td class="num sm">2.54</td><td class="num sm">0.52</td><td class="num"><span class="chg vi">4.9×</span></td><td><span class="bd v"><i></i>Measured · small base</span></td></tr>
+          <tr><td><div class="m"><i style="background:var(--au);box-shadow:0 0 8px var(--au)"></i><div>Orders<small>Owner-reported, checked privately</small></div></div></td><td class="num big">2</td><td class="num sm">—</td><td class="num sm">—</td><td class="num"><span class="chg mu">Too few to call</span></td><td><span class="bd p"><i></i>1 of 2 verified</span></td></tr>
+          <tr><td><div class="m"><i style="border:1px solid var(--line2)" class="unk"></i><div>Revenue<small>Stripe</small></div></div></td><td class="num" colspan="4"><span class="unk sm"><i></i>Unknown until Stripe is connected, read-only</span></td><td><span class="bd u"><i></i>Not connected</span></td></tr>
+          <tr><td><div class="m"><i style="border:1px solid var(--line2)"></i><div>Search clicks and rankings<small>Google Search Console, Bing</small></div></div></td><td class="num" colspan="4"><span class="unk sm"><i></i>Arrives with the first import</span></td><td><span class="bd u"><i></i>Awaiting import</span></td></tr>
+          <tr><td><div class="m"><i style="border:1px solid var(--line2)"></i><div>Mentions in AI answers<small>Citations, kept apart from visits</small></div></div></td><td class="num" colspan="4"><span class="unk sm"><i></i>Not tracked yet</span></td><td><span class="bd u"><i></i>Not tracked</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two">
+      <div class="card rise" style="animation-delay:.45s">
+        <h4>Where AI visits come from</h4>
+        <p class="s">Last 28 days · 71 visits · 13% of all sessions</p>
+        <div class="stack"><em class="grow" style="width:93%;background:linear-gradient(90deg,var(--vi-d),var(--vi));box-shadow:0 0 14px rgba(var(--vi-rgb),.6)"></em><em class="grow" style="width:7%;background:var(--tq);box-shadow:0 0 12px rgba(var(--tq-rgb),.6)"></em></div>
+        <div class="srcrow">
+          <div><small><i style="background:var(--vi)"></i>ChatGPT</small><b>66</b><span>93% of AI visits</span></div>
+          <div><small><i style="background:var(--tq)"></i>Gemini</small><b>5</b><span>7% of AI visits</span></div>
+          <div><small><i style="border:1px solid var(--line2)"></i>Others</small><b style="color:var(--t3);font-size:22px;padding:8px 0 3px">Not seen</b><span>none detected so far</span></div>
+        </div>
+        <div class="aish">
+          <div><span>Share of all sessions</span><b>13% <small>71 of 536</small></b></div>
+          <div class="sb"><em class="grow" style="width:13.2%"></em></div>
+          <div><span>Last 90 days</span><b>103 <small>AI visits · 1,183 sessions</small></b></div>
+        </div>
+      </div>
+      <div class="card rise" style="animation-delay:.5s">
+        <h4>Buying journey</h4>
+        <p class="s">Last 28 days · we can see the first and last step so far</p>
+        <ol class="steps">
+          <li class="k"><span>Sessions</span><b>536</b></li>
+          <li><span>Product views</span><span class="gap"><i></i>Not imported yet</span></li>
+          <li><span>Added to basket</span><span class="gap"><i></i>Not imported yet</span></li>
+          <li><span>Checkout started</span><span class="gap"><i></i>Tracking confirmed 12 Dec</span></li>
+          <li class="o"><span>Orders</span><b>2 <span style="font-family:var(--fb);font-size:13px;color:var(--t3)">· 1 verified</span></b></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="sec-h rise"><h3>Your plan</h3><p>Re-ranked after each trusted import, and only with your approval</p></div>
+    <div class="board" id="board"></div>
+
+    <div class="sec-h"><h3>Done recently</h3><p>From the work log · append-only</p></div>
+    <div class="done" id="done">
+      <div class="card"><time>20 Dec</time><b>Dispatch email test</b><small>A label-only send triggers an email, and a replay sends two.</small><span class="pill lr">Learned</span></div>
+      <div class="card"><time>12 Dec</time><b>Checkout tracking</b><small>Events fire on checkout start. Nothing live changed.</small><span class="pill ck">Checked</span></div>
+      <div class="card"><time>9 Dec</time><b>Wash bag product page</b><small>Reviewed against the supplier sheet.</small><span class="pill ck">Checked</span></div>
+      <div class="card srcs"><h6>Data sources</h6>
+        <div><span>Google Analytics 4</span><span class="g">15 Dec</span></div>
+        <div><span>Stripe</span><span>Not connected</span></div>
+        <div><span>Search Console, Bing</span><span>Awaiting</span></div>
+        <div><span>Catalogue checked</span><span>0 of 136</span></div>
+      </div>
+    </div>
+    <div class="foot"><span>The 28 days include Black Friday and pre-Christmas trading.</span><span>Missing data shows as unknown, never as zero.</span></div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- =================== CLIENT BRIEF =================== -->
+<div id="brief" class="hb play">
+  <div class="pw">
+    <div class="pt rise"><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="6" fill="#fbbf24"/><polyline points="7,19 12,14 16,16 21,9" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Luxury Trex<small>December brief</small></div>
+    <p class="pctx rise">18 Nov – 15 Dec · 28 days</p>
+    <div class="pg glowin"><span class="n">71</span><span class="u">visits from<br>AI tools in 28 days</span></div>
+    <p class="pcap rise">About 2.5 a day, up from 0.5 a day before (32 visits in the previous 62 days). The numbers are small and Black Friday is in the period, so treat this as a signal, not proof of sales.</p>
+    <div class="trend ptr rise">
+      <div class="tl" style="margin:0 0 4px"><span>AI visits a day</span></div>
+      <div class="tr"><span>Now</span><span class="b"><em class="grow" style="width:100%;background:linear-gradient(90deg,rgba(var(--vi-rgb),.55),var(--vi));box-shadow:0 0 14px rgba(var(--vi-rgb),.7)"></em></span><b>2.54</b></div>
+      <div class="tr"><span>Before</span><span class="b"><em class="grow" style="width:20.5%;background:rgba(var(--vi-rgb),.32)"></em></span><b>0.52</b></div>
+    </div>
+    <div class="prows rise">
+      <div><span>Sessions<small>19.1 a day, was 10.4</small></span><b>536</b></div>
+      <div><span>Orders<small>1 verified · £69.98</small></span><b>2</b></div>
+      <div><span>Revenue<small>Shows once Stripe is connected</small></span><b class="unk" style="font-size:15px;color:var(--t2)"><i></i>Unknown</b></div>
+    </div>
+    <h4 class="ph4">What we did</h4>
+    <div class="pdone">
+      <div><b>Found a fault in the order dispatch emails.</b> A repeat send can email a customer twice. Fixing it comes first.</div>
+      <div><b>Checked checkout tracking.</b> It works, and nothing on the live site changed.</div>
+      <div><b>Checked the wash bag page</b> against the supplier's product sheet.</div>
+    </div>
+    <h4 class="ph4">One decision for you</h4>
+    <div class="move pmove" id="mv2" data-s="open">
+      <div class="k">Suggested</div>
+      <h2>Find where AI visitors land, then test one buying journey</h2>
+      <p>If you approve, this becomes our second job this month, after the dispatch email fix. Evidence from traffic is medium, from sales low, so we check it again on 12 Jan. Nothing on your site changes without a separate yes.</p>
+      <div class="acts"><button class="pri" data-act="approve">Approve</button><button class="sec" data-act="hold">Not yet</button></div>
+      <div class="st ok">Approved. We'll start this week. <button data-act="undo">Undo</button></div>
+      <div class="st hold">Held until 12 Jan. <button data-act="undo">Undo</button></div>
+    </div>
+    <p class="pfoot">Figures from Google Analytics to 15 Dec. Nothing on your site changes without your approval.</p>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+  const q=new URLSearchParams(location.search), body=document.body;
+  if(q.has('clean')) body.classList.add('clean');
+  let view=q.get('view')||'owner', actual=false;
+  const owner=document.getElementById('owner'), stage=document.getElementById('stage');
+  function setView(v){view=v;body.classList.toggle('v-owner',v==='owner');body.classList.toggle('v-brief',v==='brief');
+    document.querySelectorAll('.tb [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));fit();}
+  function fit(){ if(view!=='owner') return; const avail=(stage.clientWidth||innerWidth)-(body.classList.contains('clean')?0:28); owner.style.zoom=actual?'':String(Math.min(1,avail/1440)); }
+  document.querySelectorAll('.tb [data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+  document.getElementById('actual').onclick=e=>{actual=!actual;e.target.classList.toggle('on',actual);fit();};
+  document.getElementById('replay').onclick=()=>{document.querySelectorAll('.hb').forEach(el=>{el.classList.remove('play');void el.offsetWidth;el.classList.add('play');});counts();};
+  addEventListener('resize',fit); setView(view);
+  function setLook(l){body.dataset.look=l;document.querySelectorAll('.tb [data-look]').forEach(b=>b.classList.toggle('on',b.dataset.look===l));}
+  document.querySelectorAll('.tb [data-look]').forEach(b=>b.onclick=()=>setLook(b.dataset.look));
+  setLook(q.get('look')||'1');
+
+  function counts(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('[data-count]').forEach(el=>{const t=+el.dataset.count,t0=performance.now();
+      (function f(n){const p=Math.min(1,(n-t0)/1200);el.textContent=Math.round(t*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f);})(t0);});}
+  counts();
+
+  // plan board
+  const COLS=[['Next 30 days','Access and measurement first'],['60 days','One focused experiment'],['6 months','Expand what is proven'],['12 months','Scale and reassess']];
+  let rec='open';
+  function board(){
+    const c30=[{n:1,t:'Fix dispatch emails',s:'A replay sends two emails. Blocks honest delivery promises.',g:'Blocker',k:'blk'},
+               {n:4,t:'Map AI landing pages',s:'Awaiting your approval',g:'Suggested',k:'hot',id:'mv'},
+               {n:2,t:'Connect Stripe, read-only',s:'So revenue stops showing as unknown',g:'Needs approval'},
+               {n:3,t:'Supplier-verify 3 lead products',s:'Wash bag, slim wallet, blue throw',g:'Catalogue'},
+               {n:5,t:'Import Search Console',s:'Clicks and rankings for money pages',g:'Data'}];
+    let list;
+    if(rec==='open'){ list=[c30[0],c30[1],c30[2],c30[3],c30[4]]; list[1].n='2 · was #4'; list[2].n=3; list[3].n=4; }
+    else if(rec==='approved'){ list=[c30[0],Object.assign({},c30[1],{n:'2 · was #4',s:'Approved today',g:'Approved'}),Object.assign({},c30[2],{n:3}),Object.assign({},c30[3],{n:4}),c30[4]]; }
+    else { list=[c30[0],Object.assign({},c30[2],{n:2}),Object.assign({},c30[3],{n:3}),Object.assign({},c30[1],{n:4,s:'Held until the 12 Jan review',g:'Held',k:'held'}),c30[4]]; }
+    const other=[[{n:1,t:'Test one buying journey',s:'Scale, hold and stop rules agreed before it starts',g:'Conversion'},{n:2,t:'Fix what the test finds',s:'Only if the test shows a clear break',g:'Conversion'}],
+                 [{n:1,t:'Grow the pages that sell',s:'Page groups with verified sales get more work',g:'SEO + AI'},{n:2,t:'Make the monthly routine repeatable',s:'Imports, checks and the client brief on a schedule',g:'Operations'}],
+                 [{n:1,t:'Use the method on your other sites',s:'Only where the data supports it',g:'Portfolio'},{n:2,t:'Reassess every bet',s:'Keep, change or stop each one on its evidence',g:'Strategy'}]];
+    const cols=[list].concat(other);
+    document.getElementById('board').innerHTML=cols.map((items,i)=>'<div class="col rise" style="animation-delay:'+(.55+i*.05)+'s"><h5>'+COLS[i][0]+'<span>'+items.length+'</span></h5><p>'+COLS[i][1]+'</p>'+
+      items.map(it=>'<div class="tk '+(it.k||'')+'"><div class="top"><span class="no">#'+it.n+'</span><span class="tg">'+it.g+'</span></div><b>'+it.t+'</b><small>'+it.s+'</small></div>').join('')+'</div>').join('');
+  }
+  board();
+
+  const toast=document.getElementById('toast'); let tt;
+  function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2200);}
+  function setRec(s){rec=s;document.querySelectorAll('[data-s]').forEach(el=>el.dataset.s=s);board();
+    document.querySelectorAll('#board .rise').forEach(el=>el.classList.remove('rise'));
+    const done=document.getElementById('done'), old=done.querySelector('.new'); if(old) old.remove();
+    if(s!=='open'){const d=document.createElement('div');d.className='card new';
+      d.innerHTML=s==='approved'?'<time>Today</time><b>Plan change approved</b><small>Map AI landing pages moved from #4 to #2. Review 12 Jan.</small><span class="pill ap">Approved</span>'
+        :'<time>Today</time><b>Plan change held</b><small>Map AI landing pages stays #4 until 12 Jan.</small><span class="pill" style="color:var(--au2);border-color:rgba(var(--au-rgb),.4)">Held</span>';
+      done.prepend(d); done.style.gridTemplateColumns='repeat(4,1fr) 1.1fr';} else done.style.gridTemplateColumns='';
+    say(s==='approved'?'Approved · plan board and work log updated':s==='held'?'Held · nothing changed on the plan':'Undone');}
+  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>setRec({approve:'approved',hold:'held',undo:'open'}[b.dataset.act]));
+})();
+</script>
+</body>
+</html>
