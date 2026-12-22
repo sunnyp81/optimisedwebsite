@@ -63,8 +63,8 @@
   const note=(ic,html)=>html?`<div class="note">${ic}<span>${html}</span></div>`:'';
   function kpi(o,click){ const tag=click?'button':'div';
     const val=o.na?`<span class="tv na">${o.na}</span>`:`<span class="tv tn"><span data-n="${Number(o.n)}" data-dec="${Number(o.dec)||0}" data-pre="${esc(o.pre||'')}">${o.v}</span>${o.of?`<small>${o.of}</small>`:''}</span>`;
-    const flat=o.dir==='dnflat'||o.dir==='upflat';
-    const bd=o.bd?`<span class="bd ${flat?'flat dn':o.dir||''}">${o.dir==='down'||o.dir==='dnflat'?IC.dn:o.dir==='flat'?'':IC.up}${esc(o.bd)}</span>`:'';
+    const zero=String(o.bd||'').startsWith('±'), flat=o.dir==='dnflat'||o.dir==='upflat';
+    const bd=o.bd?`<span class="bd ${zero?'flat':flat?'flat dn':o.dir||''}">${zero||o.dir==='flat'?'':o.dir==='down'||o.dir==='dnflat'?IC.dn:IC.up}${esc(o.bd)}</span>`:'';
     return `<${tag} class="kpi" ${click?`type="button" data-m="${o.k}" aria-pressed="${o.k===metric}"`:''}><span class="kh">${o.ic.replace('<svg','<svg class="ki"')}${o.label}${click?`<span class="arr" aria-hidden="true">${IC.arr}</span>`:''}</span><span class="kv">${val}${bd}</span><span class="ks"><span class="w">${o.w||''}</span>${o.l2?`<span>${o.l2}</span>`:''}${o.cau?`<span class="cau">${IC.al}${o.cau}</span>`:''}</span></${tag}>`; }
   const bars=(rows,max,o={})=>`<ul class="bl">${rows.map(r=>`<li class="${r.ctx?'ctx':''}"><span class="nm">${r.n}${r.tag?`<em>${r.tag}</em>`:''}</span><span class="vl tn">${r.vt||num(r.v)}${r.vs?`<small>${r.vs}</small>`:''}</span><span class="bt">${(r.parts||[[r.v,'']]).map(p=>`<i class="${p[1]}" style="width:${Math.max(1.5,p[0]/(max||1)*100)}%"></i>`).join('')}</span>${r.sm?`<span class="sm">${r.sm}</span>`:''}</li>`).join('')}</ul>`;
   const arr=x=>Array.isArray(x)?x:[];
@@ -92,7 +92,7 @@
       parts.push(r>=2?`Search clicks more than doubled to ${num(k.clk.v)} in 28 days`:r>=1.2?`Search clicks rose to ${num(k.clk.v)} in 28 days, from ${num(k.clk.prior)}`:r<=.8?`Search clicks fell to ${num(k.clk.v)} in 28 days, from ${num(k.clk.prior)}`:`Search clicks held at about ${num(k.clk.v)} in 28 days`); }
     else if(k.clk.v!=null) parts.push(`Search clicks: ${num(k.clk.v)} in 28 days`);
     else if(k.clk.pct!=null){ const p=k.clk.pct, a=Math.abs(Math.round(p));
-      parts.push(p>=20?`Search clicks rose ${a}% on the 28 days before`:p<=-20?`Search clicks fell ${a}% on the 28 days before`:`Search clicks held steady over 28 days (${p>0?'+':p<0?'−':'±'}${a}%)`); }
+      parts.push(p>=20?`Search clicks were up ${a}% on the previous 28 days`:p<=-20?`Search clicks were down ${a}% on the previous 28 days`:`Search clicks held steady on the previous 28 days (${p>0?'+':p<0?'−':'±'}${a}%)`); }
     let s=parts.join('');
     if(k.ai.v!=null) s+=(s?', and ':'')+`AI tools sent ${num(k.ai.v)} visits`;
     s=s?`<b>${s}.</b>`:'<b>No collector runs yet.</b>';
