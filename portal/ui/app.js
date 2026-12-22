@@ -66,7 +66,7 @@
     const zero=String(o.bd||'').startsWith('±'), flat=o.dir==='dnflat'||o.dir==='upflat';
     const bd=o.bd?`<span class="bd ${zero?'flat':flat?'flat dn':o.dir||''}">${zero||o.dir==='flat'?'':o.dir==='down'||o.dir==='dnflat'?IC.dn:IC.up}${esc(o.bd)}</span>`:'';
     return `<${tag} class="kpi" ${click?`type="button" data-m="${o.k}" aria-pressed="${o.k===metric}"`:''}><span class="kh">${o.ic.replace('<svg','<svg class="ki"')}${o.label}${click?`<span class="arr" aria-hidden="true">${IC.arr}</span>`:''}</span><span class="kv">${val}${bd}</span><span class="ks"><span class="w">${o.w||''}</span>${o.l2?`<span>${o.l2}</span>`:''}${o.cau?`<span class="cau">${IC.al}${o.cau}</span>`:''}</span></${tag}>`; }
-  const bars=(rows,max,o={})=>`<ul class="bl">${rows.map(r=>`<li class="${r.ctx?'ctx':''}"><span class="nm">${r.n}${r.tag?`<em>${r.tag}</em>`:''}</span><span class="vl tn">${r.vt||num(r.v)}${r.vs?`<small>${r.vs}</small>`:''}</span><span class="bt">${(r.parts||[[r.v,'']]).map(p=>`<i class="${p[1]}" style="width:${Math.max(1.5,p[0]/(max||1)*100)}%"></i>`).join('')}</span>${r.sm?`<span class="sm">${r.sm}</span>`:''}</li>`).join('')}</ul>`;
+  const bars=(rows,max,o={})=>`<ul class="bl">${rows.map(r=>`<li class="${r.ctx?'ctx':''}"><span class="nm"><span class="nt">${r.n}</span>${r.tag?`<em>${r.tag}</em>`:''}</span><span class="vl tn">${r.vt||num(r.v)}${r.vs?`<small>${r.vs}</small>`:''}</span><span class="bt">${(r.parts||[[r.v,'']]).map(p=>`<i class="${p[1]}" style="width:${Math.max(1.5,p[0]/(max||1)*100)}%"></i>`).join('')}</span>${r.sm?`<span class="sm">${r.sm}</span>`:''}</li>`).join('')}</ul>`;
   const arr=x=>Array.isArray(x)?x:[];
   const toast=(t)=>{ const el=$('toast'); el.textContent=t; el.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>el.hidden=true,4200); };
 
@@ -230,18 +230,20 @@
   function scrAi(){
     const P=R.panel, groups=P?arr(P.groups):[], T=R.aiTools;
     const gcount=g=>{ const all=arr(g.rows).join(''); const live=all.replace(/x/g,''); return [ (live.match(/y/g)||[]).length, live.length ]; };
-    const buyer=groups.find(g=>g.id==='buyer'), prod=groups.find(g=>g.id==='product');
+    // Luxury Trex names its groups buyer and product; other panels fall back to their own first two groups (brand checks last).
+    const pool=groups.filter(g=>g.id!=='brand').concat(groups.filter(g=>g.id==='brand'));
+    const buyer=groups.find(g=>g.id==='buyer')||pool[0], prod=groups.find(g=>g.id==='product')||pool.find(g=>g!==buyer);
     const tt=T?arr(T.rows):[], ttot=tt.reduce((a,r)=>a+r[1],0);
     const ks=[kAi(),
       tt.length?{label:'From '+esc(tt[0][0]),ic:KI.ai,v:num(tt[0][1]),n:tt[0][1],of:'of '+num(ttot),w:esc(T.window),l2:tt.slice(1).map(r=>esc(r[0])+' '+num(r[1])).join(' · ')}:{label:'Which AI tools',ic:KI.ai,na:'Not recorded',w:'Google Analytics'},
-      buyer?(c=>({label:'Buyer questions',ic:KI.q,v:num(c[0]),n:c[0],of:'of '+c[1],bd:buyer.change||'',dir:'flat',w:'answers that name '+esc(V.property.name),l2:esc(buyer.when||P.date||'')}))(gcount(buyer)):{label:'Buyer questions',ic:KI.q,na:'Not measured',w:'AI answer panel'},
-      prod?(c=>({label:'Product questions',ic:KI.q,v:num(c[0]),n:c[0],of:'of '+c[1],w:'answers that name '+esc(V.property.name),l2:esc(prod.when||P.date||'')}))(gcount(prod)):{label:'Product questions',ic:KI.q,na:'Not measured',w:'AI answer panel'}];
+      buyer?(c=>({label:buyer.id==='buyer'?'Buyer questions':esc(buyer.name||'Panel questions'),ic:KI.q,v:num(c[0]),n:c[0],of:'of '+c[1],bd:buyer.change&&buyer.change.length<=18?buyer.change:'',dir:'flat',w:'answers that name '+esc(V.property.name),l2:buyer.change&&buyer.change.length>18?esc(buyer.change):esc(buyer.when||P.date||'')}))(gcount(buyer)):{label:'Buyer questions',ic:KI.q,na:'Not measured',w:'AI answer panel'},
+      prod?(c=>({label:prod.id==='product'?'Product questions':esc(prod.name||'Panel questions'),ic:KI.q,v:num(c[0]),n:c[0],of:'of '+c[1],w:'answers that name '+esc(V.property.name),l2:esc(prod.when||P.date||'')}))(gcount(prod)):{label:'Product questions',ic:KI.q,na:'Not measured',w:'AI answer panel'}];
     const A=R.aim, am=A?arr(A.rows):[], mxv=Math.max(1,...am.map(r=>r[1]||0));
     const vb=am.map(([m,v])=>v==null?`<div class="col nd"><span class="v">No data</span><div class="bar"></div><span class="m">${esc(m)}</span></div>`:`<div class="col"><span class="v tn">${num(v)}</span><div class="bar ${v===0?'z':''}" style="height:${Math.max(1.5,v/mxv*150)}px"></div><span class="m">${esc(m)}</span></div>`).join('');
     const L=R.land, land=L?arr(L.rows).map(r=>({n:esc(r[0]),v:r[1]+(r[2]||0),parts:r[2]?[[r[1],''],[r[2],'c2']]:null,vt:num(r[1]+(r[2]||0)),vs:r[2]?`${esc(L.a||'First')} ${num(r[1])} · ${esc(L.b||'Second')} ${num(r[2])}`:'',tag:r[3]?esc(r[3]):''})):[];
     const eng=P?arr(P.engines):[];
     const mx=groups.map(g=>`<div class="blk"><h4>${esc(g.name)} <span>· ${esc(g.sub||'')}</span></h4>${eng.map((e,ei)=>{const row=String(arr(g.rows)[ei]||'').split(''), y=row.filter(c=>c==='y').length, v=row.filter(c=>c!=='x').length;
-        return `<div class="row"><span class="en">${esc(e)}</span>${row.map((c,pi)=>`<span class="d ${c==='n'?'':esc(c)}" title="${esc(arr(g.qs)[pi]||'')} · ${esc(e)}: ${{y:'named',r:'own page used, not named',n:'not named',x:'no answer'}[c]||''}"></span>`).join('')}<span class="ct tn">${y}<small> of ${v}</small></span></div>`;}).join('')}</div>`).join('');
+        return `<div class="row"><span class="en">${esc(e)}</span><span class="ds" style="--n:${Math.max(1,row.length)}">${row.map((c,pi)=>`<span class="d ${c==='n'?'':esc(c)}" title="${esc(arr(g.qs)[pi]||'')} · ${esc(e)}: ${{y:'named',r:'own page used, not named',n:'not named',x:'no answer'}[c]||''}"></span>`).join('')}</span><span class="ct tn">${y}<small> of ${v}</small></span></div>`;}).join('')}</div>`).join('');
     const C=R.cite, crow=C?arr(C.rows):[], cmax=Math.max(1,...crow.map(c=>c[1]));
     return `<div class="grid">
       <div class="kpis">${ks.map(o=>kpi(o)).join('')}</div>

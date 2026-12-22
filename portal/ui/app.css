@@ -228,8 +228,9 @@ button.kpi:hover{border-color:var(--line2)}
 /* bar lists */
 .bl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:11px}
 .bl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;font-size:13.5px}
-.bl .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
-.bl .nm em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--pill-warn-ink);background:var(--pill-warn);padding:2px 7px;border-radius:99px;margin-left:6px}
+.bl .nm{min-width:0;overflow:hidden;display:flex;align-items:center;gap:6px;color:var(--ink)}
+.bl .nm .nt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl .nm em{flex:none;font-style:normal;font-size:11.5px;font-weight:600;color:var(--pill-warn-ink);background:var(--pill-warn);padding:2px 7px;border-radius:99px}
 .bl .vl{color:var(--ink);font-weight:550}
 .bl .vl small{color:var(--ink3);font-weight:400;margin-left:4px}
 .bl .bt{grid-column:1/-1;height:8px;border-radius:99px;background:var(--seg-off);overflow:hidden;display:flex;gap:2px}
@@ -260,7 +261,11 @@ h4.mini{margin:18px 0 0;font-size:13px;font-weight:550;color:var(--ink2)}
 .mx{display:flex;flex-wrap:wrap;gap:20px 30px;margin-top:16px}
 .mx .blk h4{margin:0 0 8px;font-size:12.5px;font-weight:550;color:var(--ink2);height:18px}
 .mx .blk h4 span{color:var(--ink3);font-weight:400}
-.mx .row{display:flex;align-items:center;gap:6px;height:26px}
+.mx .blk{min-width:0;max-width:100%}
+.mx .row{display:flex;align-items:center;gap:6px;height:26px;min-width:0}
+/* one column per question; dots shrink to fit when a panel has many questions */
+.mx .ds{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,16px));gap:6px;align-items:center;min-width:0}
+.mx .ds .d{width:100%;height:auto;aspect-ratio:1}
 .mx .en{width:88px;font-size:12.5px;color:var(--ink2);flex:none}
 .mx .blk:not(:first-child) .en{display:none}
 .mx .d,.mxl .d{width:16px;height:16px;border-radius:99px;background:var(--seg-off);flex:none;cursor:default}
@@ -496,7 +501,8 @@ h4.mini{margin:18px 0 0;font-size:13px;font-weight:550;color:var(--ink2)}
   .grid{grid-template-columns:1fr;gap:12px}
   .grid>*{grid-column:1/-1!important}
   .ov #next{order:-2}.ov .kpis{order:-1}
-  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi .bd{white-space:normal}
   .kpi{min-height:136px;padding:14px;border-radius:18px}
   .kpi .kh{font-size:13px;min-height:28px}.kpi .kh svg.ki{display:none}.kpi .arr{width:28px;height:28px}
   .kpi .tv{font-size:30px}.kpi .tv.na{font-size:18px}.kpi .tv small{font-size:14px}
@@ -513,6 +519,8 @@ h4.mini{margin:18px 0 0;font-size:13px;font-weight:550;color:var(--ink2)}
   .mx .blk:not(:first-child) .en{display:block}
   .mx .en{width:74px}
   .mx .d{width:13px;height:13px}
+  .mx .blk{width:100%}.mx .blk h4{height:auto}
+  .mx .ds{grid-template-columns:repeat(var(--n,1),minmax(0,13px));gap:3px}
   .mx .row{gap:4px}
   .gantt{display:none}
   .rmlist{display:block}
