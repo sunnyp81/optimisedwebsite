@@ -64,3 +64,11 @@ The pages live in `portal/ui`. After editing, run `node portal/scripts/build-ui.
 ## Checks
 
 `node portal/test/access.mjs <base-url>` runs the signed-out access checks against a deployment.
+
+## Rebuilt days
+
+When the collector's daily runs are lost, Harness `bin/growth-backfill.py` can rebuild them from the sources' own history into
+`memory/growth/<site>/backfill-<id>.json`. `push-feed.mjs` sends those files too (with `--latest`, only ones committed in the last
+3 days). Each file also rebuilds a few control days that do have a real run. If those don't agree with what was saved on the day,
+the site is reported as `HELD` and nothing is sent for it. The portal marks these days as "rebuilt later", and a run saved on the
+day always wins over a rebuilt one.

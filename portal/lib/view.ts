@@ -52,22 +52,41 @@ const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 export async function buildView(db: D1Database, propertyId: string) {
   const prop = await db.prepare('SELECT id, name, initials FROM property WHERE id = ?').bind(propertyId).first<{ id: string; name: string; initials: string }>();
   if (!prop) return null;
-  const [obs, diag, rec, evs, nDiag] = await db.batch([
-    db.prepare('SELECT metric, as_of, value, status FROM observation WHERE property_id = ? ORDER BY as_of, run_id').bind(propertyId),
+  const [obs, diag, rec, evs, nDiag, reb] = await db.batch([
+    db.prepare('SELECT run_id, metric, as_of, value, status FROM observation WHERE property_id = ? ORDER BY as_of, run_id').bind(propertyId),
     db.prepare(LATEST_DIAGNOSIS).bind(propertyId),
     db.prepare("SELECT generated_at, received_at, payload FROM import_run WHERE property_id = ? AND kind = 'records' ORDER BY received_at DESC, id DESC LIMIT 1").bind(propertyId),
     db.prepare('SELECT decision_key, action, at FROM decision_event WHERE property_id = ? ORDER BY id').bind(propertyId),
     db.prepare("SELECT COUNT(*) AS n FROM import_run WHERE property_id = ? AND kind = 'diagnosis'").bind(propertyId),
+    db.prepare("SELECT id FROM import_run WHERE property_id = ? AND kind = 'diagnosis' AND external_id LIKE 'rebuilt-%'").bind(propertyId),
   ]);
 
   // One point per collection date; a later run on the same date replaces an earlier one.
+  // Days rebuilt after a missed run are marked, and never replace a run saved on the day.
+  const rebuiltRuns = new Set((reb.results as { id: number }[]).map((r) => r.id));
   const byDate = new Map<string, Point>();
+  const rebuiltPts = new Map<string, Point>();
   const status: Record<string, string> = {};
-  for (const o of obs.results as { metric: string; as_of: string; value: number; status: string }[]) {
+  for (const o of obs.results as { run_id: number; metric: string; as_of: string; value: number; status: string }[]) {
+    if (rebuiltRuns.has(o.run_id)) {
+      const r = rebuiltPts.get(o.as_of) || ({ d: o.as_of } as Point);
+      r[o.metric] = o.value;
+      rebuiltPts.set(o.as_of, r);
+      continue;
+    }
     const p = byDate.get(o.as_of) || ({ d: o.as_of } as Point);
     p[o.metric] = o.value;
     byDate.set(o.as_of, p);
     status[o.metric] = o.status;
+  }
+  const rebuiltDays: string[] = [];
+  for (const [day, p] of rebuiltPts) if (!byDate.has(day)) { byDate.set(day, p); rebuiltDays.push(day); }
+  rebuiltDays.sort();
+  const rebuilt: [string, string][] = [];
+  for (const day of rebuiltDays) {
+    const r = rebuilt[rebuilt.length - 1];
+    if (r && t(day) - t(r[1]) === DAY) r[1] = day;
+    else rebuilt.push([day, day]);
   }
   const series = [...byDate.values()].sort((a, b) => (a.d < b.d ? -1 : 1));
   const gaps: [string, string][] = [];
@@ -161,6 +180,7 @@ export async function buildView(db: D1Database, propertyId: string) {
       clkWin,
       series: series.map((p) => ({ d: p.d, clk: (clkWin === 28 ? p.clk28 : p.clk7) ?? null, ai: p.ai28 ?? null, imp: p.imp7 ?? null, org: p.org28 ?? null })),
       gaps,
+      rebuilt,
       sources: isObj(d.sources) ? d.sources : {},
       state: typeof d.state === 'string' ? d.state : null,
     },
