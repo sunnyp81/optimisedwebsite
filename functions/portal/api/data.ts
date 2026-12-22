@@ -6,7 +6,8 @@ export const onRequestGet = async ({ request, env }: Ctx) => {
   const db = env.PORTAL_DB!;
   const props = await listProperties(db);
   if (!props.length) return json({ v: 1, empty: true, properties: [] });
-  const want = new URL(request.url).searchParams.get('p') || props[0].id;
+  // With no site named, open the first one that has owner records, else the first in the list.
+  const want = new URL(request.url).searchParams.get('p') || (props.find((p) => Number(p.rec) === 1) || props[0]).id;
   if (!props.some((p) => p.id === want)) return json({ error: 'not_found' }, 404);
   const view = await buildView(db, want);
   if (!view) return json({ error: 'not_found' }, 404);

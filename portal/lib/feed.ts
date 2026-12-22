@@ -79,6 +79,8 @@ export function observationsFrom(p: Record<string, unknown>): Observation[] {
   const lowVol = trend?.low_volume ? 'low_volume' : undefined;
   add('clk28', trend, trend?.clicks?.cur, '28d', lowVol);
   add('clk28_prior', trend, trend?.clicks?.prior, 'prior 28d', lowVol);
+  // Busier sites get a percentage change instead of 28-day totals.
+  if (trend?.status === 'known') add('clk28_pct', trend, trend.change_pct, '28d vs prior 28d');
   if (s.ai_referrals?.status !== 'unknown') add('ai28', s.ai_referrals, s.ai_referrals?.value, '28d');
   const cliff = (s.cliff?.value || {}) as { last7?: unknown; prior7?: unknown };
   add('imp7', s.cliff, cliff.last7, '7d');

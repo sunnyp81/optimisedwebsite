@@ -6,7 +6,7 @@
   const SCRS=['overview','search','ai','orders','roadmap','log','health','brief'];
   let scr=SCRS.includes(q.get('s'))?q.get('s'):'overview';
   let theme=(q.get('t')||localStorage.getItem('owp-theme'))==='white'?'white':'black';
-  let metric=['clk','ai','imp','ord'].includes(q.get('m'))?q.get('m'):'clk', tableOn=false, logF='all', gapsAll=false, ready=false, lastW=0, busy=false;
+  let metric=['clk','ai','imp','ord','org'].includes(q.get('m'))?q.get('m'):'clk', tableOn=false, logF='all', gapsAll=false, ready=false, lastW=0, busy=false;
   let V=null, R={}, state='open', justActed=false;
 
   /* ================= formatting ================= */
@@ -51,6 +51,7 @@
   const MET={clk:{label:'Search clicks',per:'Search clicks, rolling 28 days',unit:'clicks',w:28,src:'Search Console'},
     ai:{label:'AI visits',per:'Visits from AI tools, rolling 28 days',unit:'AI visits',w:28,src:'Google Analytics'},
     imp:{label:'Impressions',per:'Search impressions, rolling 7 days',unit:'impressions',w:7,src:'Search Console'},
+    org:{label:'Google visits',per:'Visits from Google search, rolling 28 days',unit:'visits',w:28,src:'Google Analytics'},
     ord:{label:'Orders',per:'Orders',unit:'orders'}};
   const ST={ask:['acc',IC.cl],ok:['good',IC.ck],good:['good',IC.ck],warn:['warn',IC.al],prog:['prog',IC.pr],acc:['acc',''],hold:['',''],'':['','']};
   const stc=k=>(ST[k]||ST[''])[0], sti=k=>(ST[k]||ST[''])[1];
@@ -72,13 +73,17 @@
   /* ================= live figures ================= */
   const K=()=>V.kpi, asOf=()=>V.feed.last?fd(V.feed.last):'—';
   const small=v=>v!=null&&v<30;
-  function kClicks(click){ const k=K().clk; if(k.v==null) return {k:'clk',label:'Search clicks',ic:KI.clk,na:'No data',w:'Search Console'};
+  function kClicks(click){ const k=K().clk, w=K().wk;
+    if(k.v==null&&w.last7!=null) return {k:'clk',label:'Search clicks',ic:KI.clk,v:num(w.last7),n:w.last7,bd:w.base!=null?signed(w.last7-w.base):'',dir:w.base!=null&&w.last7<w.base?(w.last7<w.base*.9?'down':'dnflat'):'',w:`7 days, as of ${asOf()}`,l2:w.base!=null?`a typical week is ${num(w.base)}`:'',cau:small(w.last7)?'small numbers':''};
+    if(k.v==null) return {k:'clk',label:'Search clicks',ic:KI.clk,na:'No data',w:'Search Console'};
     return {k:'clk',label:'Search clicks',ic:KI.clk,v:num(k.v),n:k.v,bd:k.prior!=null?signed(k.v-k.prior):'',dir:k.prior!=null&&k.v<k.prior?(k.v<k.prior*.9?'down':'dnflat'):'',w:`28 days, as of ${asOf()}`,l2:k.prior!=null?`was ${num(k.prior)}`:'',cau:k.low||small(k.v)?'small numbers':''}; }
   function kAi(){ const k=K().ai; if(k.v==null) return {k:'ai',label:'AI visits',ic:KI.ai,na:'No data',w:'Google Analytics'};
     const c=k.cmp; return {k:'ai',label:'AI visits',ic:KI.ai,v:num(k.v),n:k.v,bd:c?signed(k.v-c.v):'',dir:c&&k.v<c.v?(k.v<c.v*.9?'down':'dnflat'):'',w:`28 days, as of ${asOf()}`,l2:c?`was ${num(c.v)} as of ${fd(c.d)}`:'no earlier 28 days yet',cau:small(k.v)?'small numbers':''}; }
   function kImp(short){ const k=K().imp; if(k.v==null) return {k:'imp',label:'Impressions',ic:KI.imp,na:'No data',w:'Search Console'};
     const ch=k.prior?(k.v-k.prior)/k.prior:null, flat=ch!=null&&Math.abs(ch)<.1;
     return {k:'imp',label:'Impressions',ic:KI.imp,v:num(k.v),n:k.v,bd:k.prior!=null?signed(k.v-k.prior):'',dir:ch==null?'':flat?(ch<0?'dnflat':'upflat'):ch<0?'down':'',w:`7 days, as of ${asOf()}`,l2:k.prior!=null?`was ${num(k.prior)}${short?'':' the week before'}${flat?', about the same':''}`:''}; }
+  function kOrg(){ const k=K().org; if(k.v==null) return {k:'org',label:'Google visits',ic:TABS[1][2],na:'No data',w:'Google Analytics'};
+    return {k:'org',label:'Google visits',ic:TABS[1][2],v:num(k.v),n:k.v,bd:k.prior!=null?signed(k.v-k.prior):'',dir:k.prior!=null&&k.v<k.prior?(k.v<k.prior*.9?'down':'dnflat'):'',w:`28 days, as of ${asOf()}`,l2:k.prior!=null?`was ${num(k.prior)}`:'',cau:small(k.v)?'small numbers':''}; }
   function kOrders(){ const o=R.orders; if(!o) return {k:'ord',label:'Orders',ic:KI.ord,na:'Not recorded',w:'No order records'};
     return {k:'ord',label:'Orders',ic:KI.ord,v:num(o.count),n:o.count,w:esc(o.window),l2:o.verified!=null?`${num(o.verified)} verified${o.verified_gbp!=null?', '+gbp(o.verified_gbp):''}`:''}; }
 
@@ -86,6 +91,8 @@
     if(k.clk.v!=null&&k.clk.prior){ const r=k.clk.v/k.clk.prior;
       parts.push(r>=2?`Search clicks more than doubled to ${num(k.clk.v)} in 28 days`:r>=1.2?`Search clicks rose to ${num(k.clk.v)} in 28 days, from ${num(k.clk.prior)}`:r<=.8?`Search clicks fell to ${num(k.clk.v)} in 28 days, from ${num(k.clk.prior)}`:`Search clicks held at about ${num(k.clk.v)} in 28 days`); }
     else if(k.clk.v!=null) parts.push(`Search clicks: ${num(k.clk.v)} in 28 days`);
+    else if(k.clk.pct!=null){ const p=k.clk.pct, a=Math.abs(Math.round(p));
+      parts.push(p>=20?`Search clicks rose ${a}% on the 28 days before`:p<=-20?`Search clicks fell ${a}% on the 28 days before`:`Search clicks held steady over 28 days (${p>0?'+':p<0?'−':'±'}${a}%)`); }
     let s=parts.join('');
     if(k.ai.v!=null) s+=(s?', and ':'')+`AI tools sent ${num(k.ai.v)} visits`;
     s=s?`<b>${s}.</b>`:'<b>No collector runs yet.</b>';
@@ -101,6 +108,7 @@
         s+=r>=1.5?`, up from about ${r2(k.imp.firstV)} in ${m}`:r<=.67?`, down from about ${r2(k.imp.firstV)} in ${m}`:`, about the same as in ${m}`; }
       s='<b>'+s+'.</b>'; }
     if(k.clk.v!=null) s+=` ${k.clk.v<100?'Clicks are still small':'Clicks'}: ${num(k.clk.v)} in 28 days.`;
+    else if(k.wk.last7!=null) s+=` Clicks: ${num(k.wk.last7)} in the last 7 days.`;
     if(R.heads&&R.heads.search) s+=' '+md(R.heads.search);
     return s||'<b>No search data yet.</b>'; }
   function headAi(){ const k=K(); let s=k.ai.v!=null?`<b>AI tools sent ${num(k.ai.v)} visits in 28 days.</b>`:'<b>No AI visit data yet.</b>';
@@ -108,7 +116,8 @@
   function headLog(){ const L=logRows(); if(!L.length) return '<b>No work log entries yet.</b>';
     const first=L[L.length-1].date; return `<b>${L.length} entries since ${MONL[pd(first).getUTCMonth()]}:</b> what we shipped, fixed, measured and learned.`; }
   function headHealth(){ const S=sources(), auto=S.filter(s=>s[3]===1||s[3]===2).length, tot=S.filter(s=>s[3]===2).map(s=>s[0]);
-    let s=`<b>${auto} of ${S.length} sources are read automatically${tot.length?`, and ${tot.join(' and ')} only as totals`:''}.</b>`;
+    const lt=late();
+    let s=(lt?`<b>No new collector run since ${fdy(V.feed.generatedAt)}, ${lt.ago} ago.</b> The figures are from that run. `:'')+`<b>${auto} of ${S.length} sources are read automatically${tot.length?`, and ${tot.join(' and ')} only as totals`:''}.</b>`;
     const g=biggestGap(); if(g) s+=` There are no daily snapshots for ${fd(g[0])} – ${fd(g[1])}, so charts show a gap there.`;
     return s; }
   const HEAD={overview:['Overview',headOverview],search:['Search',headSearch],ai:['AI visibility',headAi],
@@ -116,11 +125,16 @@
     roadmap:['Roadmap',()=>(V.update.active?'<b>Google’s core update is running, so pages don’t change until it settles.</b> ':'')+(R.heads&&R.heads.roadmap?md(R.heads.roadmap):'')],
     log:['Work log',headLog],health:['Data health',headHealth]};
   function biggestGap(){ let b=null; for(const g of V.feed.gaps){ if(!b||days(g[0],g[1])>days(b[0],b[1])) b=g; } return b; }
+  // The collector runs every morning. Past 36 hours without a new run, every screen says so.
+  const LATE_H=36;
+  function late(){ const g=V&&V.feed.generatedAt, t=g?Date.parse(g):NaN; if(isNaN(t)) return null; const h=(Date.now()-t)/36e5;
+    return h>LATE_H?{ago:h<48?`${Math.floor(h)} hours`:`${Math.floor(h/24)} days`}:null; }
 
   function headHTML(s){ const h=HEAD[s];
-    const upd=V.feed.generatedAt?`Updated ${fdy(V.feed.generatedAt)}`:'No collector run yet';
+    const lt=late(), upd=V.feed.generatedAt?(lt?`No new run since ${fdy(V.feed.generatedAt)}`:`Updated ${fdy(V.feed.generatedAt)}`):'No collector run yet';
+    const sub=lt?`The last collector run was ${lt.ago} ago`:'Dates differ by source, each card says which';
     return `<div class="head"><div class="ht"><h1>${h[0]} <span class="chip live">Live data</span></h1><p class="lede">${h[1]()}</p></div>
-      <div class="hr"><span class="date">${IC.cal}<span>${upd}<small>Dates differ by source, each card says which</small></span></span><a class="cta" href="?s=brief" data-go="brief">Client brief${IC.arr}</a></div></div>`; }
+      <div class="hr"><span class="date${lt?' late':''}">${lt?IC.al:IC.cal}<span>${upd}<small>${sub}</small></span></span><a class="cta" href="?s=brief" data-go="brief">Client brief${IC.arr}</a></div></div>`; }
 
   /* ================= decision ================= */
   const D=()=>V.decision;
@@ -130,9 +144,17 @@
     const cn=(n.lowVolume?'Small numbers':'Enough data to act on')+(V.update.active?', and rankings move during a core update.':'.');
     const foot=n.proposalOnly&&V.update.active?'We draft now and publish once the update settles. You see it before it goes live.':'We draft it, and you see it before it goes live.';
     return {t:`Fill the gaps on the ${esc(lc(n.name))} page`,hl:esc(lc(n.name)),p,conf:n.conf,confL:conf,confN:cn,foot,plan:`Draft the ${esc(lc(n.name))} page gaps`}; }
+  // Plain names for the collector's routes. Only content gaps have a decision in the portal so far.
+  const ROUTE={'content-gap':'Fill the searches the pages miss',recovery:'Find out why clicks fell','ctr-outlier':'Rewrite titles that are seen but not clicked',
+    'index-health':'Fix pages Google isn’t indexing',consolidation:'Merge pages that compete for the same searches',maintenance:'Keep it steady and watch for slow decline',
+    restricted:'Hold page changes for now','insufficient-data':'Not enough data to recommend a step','measurement-gap':'Fix the tracking first',outage:'Check the site is up',
+    'pre-launch':'Not launched yet',new:'New site: let the data build up','no-traction':'Win the first clicks',growth:'Find new searches to target','ai-goal':'Grow visits from AI tools',stable:'Nothing to change'};
   function nextHTML(){ const n=D();
-    if(!n) return `<section id="next" class="s4 tf nodec" data-s="none" aria-labelledby="nx-t"><div class="nh"><span class="npill">${IC.spark}Recommended next step</span></div>
-      <h3 id="nx-t">No decision waiting</h3><p>${V.feed.last?`The ${fd(V.feed.last)} run found nothing that needs your OK.`:'The first collector run has not arrived yet.'}</p></section>`;
+    if(!n){ const rt=V.route, when=V.feed.last?fd(V.feed.last):'';
+      const h=rt?esc(ROUTE[rt.id]||'Collector route: '+rt.id):'No decision waiting';
+      const p=!V.feed.last?'The first collector run has not arrived yet.':rt?`The ${when} run points here${rt.notes?`: ${esc(rt.notes)}`:''}. There is nothing to approve in the portal: it only asks for your OK on content-gap drafts so far.`:`The ${when} run found nothing that needs your OK.`;
+      return `<section id="next" class="s4 tf nodec" data-s="none" aria-labelledby="nx-t"><div class="nh"><span class="npill">${IC.spark}${rt?'Collector’s next step':'Recommended next step'}</span></div>
+      <h3 id="nx-t">${h}</h3><p>${p}</p></section>`; }
     const x=decText(), t=x.t.replace(x.hl,`<em>${x.hl}</em>`);
     return `<section id="next" class="s4 tf" data-s="${state}" aria-labelledby="nx-t">
       <div class="nh"><span class="npill">${IC.spark}Recommended next step</span><span class="npill q" id="nx-st"></span></div>
@@ -143,21 +165,22 @@
       <div class="done">${IC.ck}<span id="donetxt"></span><button type="button" data-act="undo">Undo</button></div></section>`; }
 
   /* ================= owner records ================= */
-  const pageName=key=>{ const n=D(); if(n&&n.key===key) return lc(n.name); const p=String(key).split(':').slice(1).join(':'); const seg=p.split('/').filter(Boolean).pop()||p; const s=seg.replace(/[-_]+/g,' '); return s.charAt(0).toUpperCase()+s.slice(1); };
+  const pageName=key=>{ const n=D(); if(n&&n.key===key) return lc(n.name); const p=String(key).split(':').slice(1).join(':'); const seg=p.split('/').filter(Boolean).pop()||'home'; const s=seg.replace(/[-_]+/g,' '); return s.charAt(0).toUpperCase()+s.slice(1); };
   function logRows(){ const L=arr(R.log&&R.log.rows).filter(r=>Array.isArray(r)&&/^\d{4}-(0[1-9]|1[0-2])(-\d{2})?$/.test(String(r[0]))).map(r=>({date:r[0],title:esc(r[1]),note:esc(r[2]||''),kind:r[3]||'',label:esc(r[4]||''),own:false}));
     for(const e of V.events){ if(e.action==='undo') continue; const nm=esc(pageName(e.key));
       L.push({date:e.at.slice(0,10),title:e.action==='approve'?`You approved the ${nm} draft`:`You said not now to the ${nm} draft`,note:'',kind:'you',label:e.action==='approve'?'Approved':'Not now',own:true,at:e.at}); }
     const key=r=>r.at||(r.date.length===7?r.date+'-00':r.date+'T00'); return L.sort((a,b)=>key(b)>key(a)?1:key(b)<key(a)?-1:0); }
   function sources(){ const f=V.feed, last=f.last?fd(f.last):'not read', g=biggestGap();
     const rows=[];
-    if(f.runs){ rows.push(['Google Analytics','Daily collector, 28-day totals',last,f.sources.ai_sessions_28d==='ok'||f.sources.organic_sessions_28d==='ok'?2:0,'No daily breakdown stored']);
-      rows.push(['Search Console','Daily collector, pages and searches',last,f.sources.pages_28d==='ok'||f.sources.query_windows==='ok'?1:0,g?`No snapshots ${fd(g[0])} – ${fd(g[1])}`:`Every day since ${fd(f.first)}`]); }
+    const lt=!!late();
+    if(f.runs){ rows.push(['Google Analytics','Daily collector, 28-day totals',last,f.sources.ai_sessions_28d==='ok'||f.sources.organic_sessions_28d==='ok'?2:0,'No daily breakdown stored',lt]);
+      rows.push(['Search Console','Daily collector, pages and searches',last,f.sources.pages_28d==='ok'||f.sources.query_windows==='ok'?1:0,g?`No snapshots ${fd(g[0])} – ${fd(g[1])}`:`Every day since ${fd(f.first)}`,lt]); }
     for(const s of arr(R.sources)) rows.push([esc(s[0]),esc(s[1]),esc(s[2]),Number(s[3])||0,esc(s[4]||'')]);
     return rows; }
 
   /* ================= screens ================= */
   function scrOverview(){
-    const ks=[kOrders(),kClicks(),kAi(),kImp()];
+    const ks=[R.orders?kOrders():kOrg(),kClicks(),kAi(),kImp()];
     const land=R.land?arr(R.land.rows).slice(0,5).map(r=>({n:esc(r[0]),v:r[1]+(r[2]||0),parts:r[2]?[[r[1],''],[r[2],'c2']]:null,vt:num(r[1]+(r[2]||0)),vs:r[2]?`${num(r[1])} + ${num(r[2])}`:''})):[];
     const lmax=Math.max(1,...land.map(r=>r.v));
     const strip=(a)=>`<div class="dots" aria-hidden="true">${a.map(c=>`<i class="${c==='y'?'y':c==='x'?'x':''}"></i>`).join('')}</div>`;
@@ -314,13 +337,15 @@
     return `<div class="gt cv"><div class="scale">${sc.map(s=>`<span class="${s[0]===0?'s0':''}" style="left:${cp(s[0])}${s[0]===0?';transform:none':''}">${s[1]}</span>`).join('')}</div>
       ${rows.map((r,i)=>`<div class="lane"><div class="ln">${r[0]}<small>${r[1]}</small></div><div class="tk">${tdy>=0&&tdy<=CN?`<div class="today" style="left:${cp(tdy)}${i?';top:0':''}">${i===0?'<b>Today</b>':''}</div>`:''}${r[2]}</div></div>`).join('')}</div>`; }
   function scrHealth(){ const S=sources(), g=V.feed.gaps;
-    const known=[]; known.push(`<li>${IC.al}<span><b>Dates differ by source.</b> Each card names its own window, and we never add figures from different sources together.</span></li>`);
+    const known=[], lt=late();
+    if(lt) known.push(`<li>${IC.al}<span><b>No new run since ${fd(V.feed.generatedAt)}.</b> The collector normally runs every morning. Until a new run arrives, every figure here is from the last one.</span></li>`);
+    known.push(`<li>${IC.al}<span><b>Dates differ by source.</b> Each card names its own window, and we never add figures from different sources together.</span></li>`);
     for(const x of g) known.push(`<li>${IC.al}<span><b>No daily snapshots ${fd(x[0])} – ${fd(x[1])}.</b> Charts show the gap instead of joining the line.</span></li>`);
     for(const k of arr(R.known)) known.push(`<li>${IC.al}<span>${md(k)}</span></li>`);
     return `<div class="grid">
       ${card('gauge','s4','Sources','','',gaugeHTML(false),V.feed.generatedAt?`Daily collector run, ${fdy(V.feed.generatedAt)} ${V.feed.generatedAt.slice(11,16)} UTC`:'')}
       ${card('srct','s8 tf','What each source sends','','',S.length?`<div class="tw"><table><thead><tr><th>Source</th><th class="ph-h">What we get</th><th class="ph-h">Last update</th><th>Status</th></tr></thead><tbody>
-        ${S.map(s=>`<tr><td>${s[0]}<small class="pq">${s[4]} · ${s[2]}</small></td><td class="ph-h" style="color:var(--ink2)">${s[1]}<br><small style="color:var(--ink3)">${s[4]}</small></td><td class="tn ph-h">${s[2]}</td><td><span class="st ${s[3]===1?'good':s[3]===2?'acc':''}">${s[3]===1?IC.ck+'Read daily':s[3]===2?'Totals only':s[3]===3?'Records only':'Not read'}</span></td></tr>`).join('')}
+        ${S.map(s=>`<tr><td>${s[0]}<small class="pq">${s[4]} · ${s[2]}</small></td><td class="ph-h" style="color:var(--ink2)">${s[1]}<br><small style="color:var(--ink3)">${s[4]}</small></td><td class="tn ph-h">${s[2]}</td><td>${s[5]?`<span class="st warn">${IC.al}Late</span>`:`<span class="st ${s[3]===1?'good':s[3]===2?'acc':''}">${s[3]===1?IC.ck+'Read daily':s[3]===2?'Totals only':s[3]===3?'Records only':'Not read'}</span>`}</td></tr>`).join('')}
         </tbody></table></div>`:norec('No sources connected yet.'),'Daily collector, owner records and AI panel log')}
       ${card('cover','s12','Which dates we have','',`<span class="sub">Hatching means no data</span>`,coverHTML(),'Daily collector history and owner records')}
       ${card('known','s7','Known gaps','','',`<ul class="kg">${known.join('')}</ul>`,'Daily collector and owner records')}
@@ -336,8 +361,8 @@
       <article class="letter"><div class="lh"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="6" fill="#fbbf24"/><polyline points="7,19 12,14 16,16 21,9" fill="none" stroke="#7c3aed" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>OptimisedWebsite · for ${esc(V.property.name)} · ${fdy(V.today)}</div>
         <h2>${B.title?md(B.title):'Your month in one minute'}</h2><p class="sub">Your month in one minute.</p>
         ${arr(B.points).length?`<ol>${arr(B.points).map(p=>`<li><span>${md(p)}</span></li>`).join('')}</ol>`:''}
-        <div class="btiles"><div><b class="tn">${num(k.clk.v)}</b><span>search clicks, 28 days</span></div><div><b class="tn">${num(k.ai.v)}</b><span>AI visits, 28 days</span></div><div><b class="tn">${O?num(O.count):'—'}</b><span>${O?`orders, ${num(O.verified)} verified`:'orders not recorded'}</span></div></div>
-        <h3 class="sec">One decision for you</h3>${nextHTML()}
+        <div class="btiles"><div><b class="tn">${num(k.clk.v!=null?k.clk.v:k.wk.last7)}</b><span>search clicks, ${k.clk.v!=null||k.wk.last7==null?28:7} days</span></div><div><b class="tn">${num(k.ai.v)}</b><span>AI visits, 28 days</span></div>${O?`<div><b class="tn">${num(O.count)}</b><span>orders, ${num(O.verified)} verified</span></div>`:`<div><b class="tn">${num(k.org.v)}</b><span>visits from Google, 28 days</span></div>`}</div>
+        ${D()?`<h3 class="sec">One decision for you</h3>${nextHTML()}`:''}
         ${arr(B.coming).length?`<h3 class="sec">Coming up</h3><ul class="nx">${arr(B.coming).map(c=>`<li><b>${esc(c[0])}</b>${md(c[1])}</li>`).join('')}</ul>`:''}
         <p class="foot">Figures come from Google Analytics, Search Console${R.orders?', Stripe':''}${R.panel?' and our AI answer panel':''}, each with its own dates. Numbers are small, so we show counts and say when something could be chance.</p></article></div>`; }
 
@@ -357,7 +382,7 @@
       cb.innerHTML=O?`<div class="empty"><div><b>${num(O.count)} order${O.count===1?'':'s'} in ${esc(O.window)}${O.verified!=null?`, ${num(O.verified)} verified`:''}</b><div class="rcpt">${arr(O.list).slice(0,2).map(o=>`<span>${o.status==='good'?IC.ck:IC.q}<b>${esc(o.date)}</b> ${esc(o.title)}</span>`).join('')}</div><p>Too few to chart or to show a rate. The Orders page has the detail.</p><a class="btn2" href="?s=orders" data-go="orders">Open Orders${IC.ar}</a></div></div>`:`<div class="empty"><div><b>No order records yet</b><p>Orders are not read automatically. Nothing is shown as zero.</p></div></div>`; return; }
     const F=V.feed, T0=F.first; if(!T0){ lg.innerHTML=''; sr.textContent=''; cb.innerHTML='<div class="empty"><div><b>No collector runs yet</b><p>The chart fills in as daily runs arrive.</p></div></div>'; return; }
     const N=Math.max(1,days(T0,F.last)), idx=s=>days(T0,s), dd=i=>fd(addD(T0,i));
-    const SN=F.series.map(p=>({i:idx(p.d),clk:p.clk,ai:p.ai,imp:p.imp})).filter(s=>s[metric]!=null), SNI={}; SN.forEach(s=>SNI[s.i]=s);
+    const SN=F.series.map(p=>({i:idx(p.d),clk:p.clk,ai:p.ai,imp:p.imp,org:p.org})).filter(s=>s[metric]!=null), SNI={}; SN.forEach(s=>SNI[s.i]=s);
     const GP=F.gaps.map(g=>[idx(g[0]),idx(g[1]),g]);
     sr.textContent=`${M.src} · daily collector runs · each point is the ${M.w}-day total as of that day`;
     if(tableOn){ lg.innerHTML='';
@@ -505,16 +530,27 @@
 
   /* ================= load ================= */
   function fail(msg){ $('screen').innerHTML=`<div class="loading"><b>${esc(msg)}</b><br><button class="btn2" type="button" id="retry">Try again</button></div>`; $('retry').onclick=load; }
+  const store=(k,v)=>{ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} };
+  const stored=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
   async function load(){ $('screen').innerHTML='<p class="loading">Loading the latest figures…</p>';
-    try{ const p=q.get('p'); const r=await fetch('/portal/api/data'+(p?'?p='+encodeURIComponent(p):''),{credentials:'same-origin',cache:'no-store'});
+    try{ const fromUrl=q.get('p'), p=fromUrl||stored('owp-p'); const r=await fetch('/portal/api/data'+(p?'?p='+encodeURIComponent(p):''),{credentials:'same-origin',cache:'no-store'});
       if(r.status===401){ location.href='/portal/login'; return; }
+      if(!r.ok) await r.text().catch(()=>'');
+      if(r.status===404&&p&&!fromUrl){ store('owp-p',null); load(); return; }
       if(!r.ok){ fail(r.status===404?'That site is not in the portal.':'The figures could not be loaded.'); return; }
       const j=await r.json();
       if(j.empty){ $('propn').textContent='No sites yet'; $('screen').innerHTML='<div class="loading"><b>No sites have data yet.</b><br>The first daily run will appear here.</div>'; return; }
       V=j; R=(j.records&&typeof j.records==='object')?j.records:{}; state=j.decision?j.decision.state:'open';
-      $('propn').textContent=j.property.name; $('propd').textContent=j.property.id; $('propi').textContent=j.property.initials;
-      if(j.properties&&j.properties.length>1){ $('propd').innerHTML=`<select id="psel" aria-label="Site">${j.properties.map(x=>`<option value="${esc(x.id)}" ${x.id===j.property.id?'selected':''}>${esc(x.id)}</option>`).join('')}</select>`;
-        $('psel').onchange=e=>{ const u=new URL(location.href); u.searchParams.set('p',e.target.value); location.href=u; }; }
+      const cw=j.feed&&j.feed.clkWin===7?7:28; MET.clk.w=cw; MET.clk.per=`Search clicks, rolling ${cw} days`;
+      if(metric==='ord'&&!R.orders) metric='clk';
+      store('owp-p',j.property.id);
+      const many=Array.isArray(j.properties)&&j.properties.length>1;
+      $('propn').textContent=j.property.name; $('propi').textContent=j.property.initials;
+      $('propd').textContent=j.property.name!==j.property.id?j.property.id:many?`${j.properties.length} sites`:'';
+      if(many&&!$('psel')){ const pr=$('prop'), sel=document.createElement('select'); sel.id='psel'; sel.setAttribute('aria-label',`Site: ${j.property.id}. Choose another site`);
+        sel.innerHTML=j.properties.map(x=>`<option value="${esc(x.id)}" ${x.id===j.property.id?'selected':''}>${esc(x.id)}</option>`).join('');
+        sel.onchange=()=>{ const u=new URL(location.href); u.searchParams.set('p',sel.value); location.href=u; };
+        pr.classList.add('pick'); pr.insertAdjacentHTML('beforeend',svg('<path d="m7 10 5 5 5-5"/>',2).replace('<svg','<svg class="chev"')); pr.appendChild(sel); }
       document.title=`${j.property.name} · Growth portal · OptimisedWebsite`;
       setScreen(scr,true); ready=true;
       if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ lastW=0; drawTrend(); drawScat(); });

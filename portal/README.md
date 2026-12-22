@@ -43,8 +43,16 @@ portal's D1 database and arrive through an authenticated upload.
 
 ## Data
 
-- Daily runs: `node portal/scripts/push-feed.mjs --harness <dir> --site <domain> --base <url> --token-file <file>`.
-  Reads every committed version of the collector's `diagnosis.json` (read-only git), oldest first.
+- Daily runs: `node portal/scripts/push-feed.mjs --harness <dir> --all --base <url> --token-file <file> [--latest]`
+  (or `--site <domain>` for one site). Reads every committed version of each collector site's
+  `diagnosis.json` (one read-only git walk, never a merge or a gc), oldest first; `--latest` sends only
+  the newest three per site. A site appears in the portal with its first upload.
+- Late collector: the script prints `STALE <site>` when a site's newest run is older than
+  `--max-age-hours` (default 36). The portal shows the same warning on every screen and on Data health.
+- Sites: the badge at the top opens a list of every site. With no site named, the portal opens the last
+  one viewed on that device, else the first with owner records. Sites without records show what the
+  collector sends; busier sites get 7-day clicks (the collector gives them only a 28-day percentage).
+  Decisions are offered for content gaps only; other collector routes are shown as the next step.
 - Owner records: `node portal/scripts/push-records.mjs --file <records.json> --base <url> --token-file <file>`.
   Schema 1, kept outside this repo. Text may use `**bold**` and live tokens such as `{clk}`, `{ai}`, `{date}`.
 

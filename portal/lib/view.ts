@@ -14,7 +14,8 @@ const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 export function nameFromUrl(url: string): string {
   try {
-    const seg = new URL(url).pathname.split('/').filter(Boolean).pop() || url;
+    const seg = new URL(url).pathname.split('/').filter(Boolean).pop();
+    if (!seg) return 'Home';
     const s = decodeURIComponent(seg).replace(/[-_]+/g, ' ').trim();
     return s.charAt(0).toUpperCase() + s.slice(1);
   } catch {
@@ -31,8 +32,11 @@ function parse<T>(s: string | undefined | null): T | null {
   }
 }
 
+// Sites in address order. rec = 1 when the owner has uploaded records for it (the fuller view).
 export async function listProperties(db: D1Database) {
-  const r = await db.prepare('SELECT id, name, initials FROM property ORDER BY name').all<{ id: string; name: string; initials: string }>();
+  const r = await db
+    .prepare("SELECT p.id, p.name, p.initials, EXISTS(SELECT 1 FROM import_run r WHERE r.property_id = p.id AND r.kind = 'records') AS rec FROM property p ORDER BY p.id")
+    .all<{ id: string; name: string; initials: string; rec: number }>();
   return r.results;
 }
 
@@ -83,6 +87,8 @@ export async function buildView(db: D1Database, propertyId: string) {
     return null;
   };
   const val = (metric: string) => (last && typeof last[metric] === 'number' ? (last[metric] as number) : null);
+  // Low-volume sites get 28-day click totals; busier ones only 7-day clicks, so the chart follows the latest run.
+  const clkWin = last && typeof last.clk28 === 'number' ? 28 : 7;
 
   const dRow = diag.results[0] as { external_id: string; generated_at: string; payload: string } | undefined;
   const dParsed = parse<unknown>(dRow?.payload);
@@ -119,6 +125,10 @@ export async function buildView(db: D1Database, propertyId: string) {
     .sort((a: GapRow, b: GapRow) => b.missed - a.missed);
 
   const update = { active: d.update_calendar?.state === 'active', detail: str(d.update_calendar?.detail) };
+  // The collector's chosen route, shown when the portal has no decision of its own to offer.
+  const route = isObj(d.route) && str(d.route.route_id)
+    ? { id: str(d.route.route_id).slice(0, 40), notes: str(d.route.notes).slice(0, 200) }
+    : null;
   const lowVolume = d.signals?.trend?.low_volume === true;
   const events = (evs.results as { decision_key: string; action: string; at: string }[]).map((e) => ({ key: e.decision_key, action: e.action, at: e.at }));
 
@@ -148,13 +158,14 @@ export async function buildView(db: D1Database, propertyId: string) {
       generatedAt: dRow?.generated_at || null,
       first: first?.d || null,
       last: last?.d || null,
-      series: series.map((p) => ({ d: p.d, clk: p.clk28 ?? null, ai: p.ai28 ?? null, imp: p.imp7 ?? null })),
+      clkWin,
+      series: series.map((p) => ({ d: p.d, clk: (clkWin === 28 ? p.clk28 : p.clk7) ?? null, ai: p.ai28 ?? null, imp: p.imp7 ?? null, org: p.org28 ?? null })),
       gaps,
       sources: isObj(d.sources) ? d.sources : {},
       state: typeof d.state === 'string' ? d.state : null,
     },
     kpi: {
-      clk: { v: val('clk28'), prior: val('clk28_prior'), low: status.clk28 === 'low_volume' },
+      clk: { v: val('clk28'), prior: val('clk28_prior'), low: status.clk28 === 'low_volume', pct: val('clk28_pct') },
       ai: { v: val('ai28'), cmp: back('ai28') },
       imp: { v: val('imp7'), prior: val('imp7_prior'), firstV: first && typeof first.imp7 === 'number' ? first.imp7 : null, firstD: first?.d || null },
       pos: { v: val('pos28') },
@@ -162,6 +173,7 @@ export async function buildView(db: D1Database, propertyId: string) {
       org: { v: val('org28'), engaged: val('org28_engaged'), prior: val('org28_prior') },
     },
     update,
+    route,
     gapsRows: gapRows,
     decision,
     events,
