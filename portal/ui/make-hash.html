@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Make a portal password · OptimisedWebsite</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Geist';font-weight:300 700;font-display:swap;src:url(/assets/portal/Geist.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;padding:24px;background:#050506;color:#f4f4f6;font:15px/1.5 'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.box{width:100%;max-width:460px;background:#0e0e11;border:1px solid #232329;border-radius:22px;padding:28px 26px 24px}
+h1{font-size:22px;font-weight:550;letter-spacing:-.02em;margin-bottom:6px}
+p{color:#a1a1aa;font-size:14px}
+ol{margin:12px 0 0 18px;padding:0;color:#c4c4cc;font-size:14px}
+ol li{margin:4px 0}
+label{display:block;font-size:13.5px;color:#c4c4cc;margin:18px 0 6px}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid #2e2e36;background:#050506;color:#fff}
+textarea{font-size:12.5px;font-family:ui-monospace,monospace;height:96px;resize:none;word-break:break-all}
+input:focus,textarea:focus{outline:2px solid #a78bfa;outline-offset:1px;border-color:transparent}
+.row{display:flex;gap:8px;margin-top:10px}
+button{flex:1;font:inherit;font-weight:600;font-size:14.5px;padding:11px 12px;border-radius:12px;border:1px solid #2e2e36;background:#16161a;color:#fff;cursor:pointer}
+button.main{background:#fff;color:#050506;border-color:#fff}
+button:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+.msg{margin-top:12px;font-size:13.5px;color:#fde68a;min-height:1.4em}
+.ok{color:#86efac}
+.out{display:none}
+.out.on{display:block}
+</style>
+</head>
+<body>
+<main class="box">
+  <h1>Make your portal password</h1>
+  <p>Your password stays in this browser. This page turns it into a scrambled line, and only that line is stored on Cloudflare.</p>
+  <ol><li>Type a password of at least 16 characters, or tap Suggest one.</li><li>Save the password somewhere safe, like your password manager.</li><li>Tap Make the line and send the line to Claude.</li></ol>
+  <label for="pw">Password</label>
+  <input id="pw" type="text" autocomplete="new-password" spellcheck="false" autocapitalize="off">
+  <div class="row"><button type="button" id="sug">Suggest one</button><button type="button" class="main" id="mk">Make the line</button></div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="out" id="out">
+    <label for="line">The line to send</label>
+    <textarea id="line" readonly></textarea>
+    <div class="row"><button type="button" id="cp">Copy the line</button></div>
+  </div>
+</main>
+<script nonce="__NONCE__">
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var ITER=20000;
+  function b64u(a){var s='';for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+  $('sug').onclick=function(){var al='abcdefghjkmnpqrstuvwxyz23456789',r=new Uint32Array(20),out=[];crypto.getRandomValues(r);for(var i=0;i<20;i++){out.push(al[r[i]%al.length]);if(i%5===4&&i<19)out.push('-');}$('pw').value=out.join('');$('msg').textContent='Save this password before you go on.';$('msg').className='msg';};
+  $('mk').onclick=async function(){var pw=$('pw').value;
+    if(pw.length<16){$('msg').textContent='Use at least 16 characters.';$('msg').className='msg';return;}
+    var salt=new Uint8Array(16);crypto.getRandomValues(salt);
+    var key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+    var bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:salt,iterations:ITER},key,256));
+    $('line').value='pbkdf2-sha256$'+ITER+'$'+b64u(salt)+'$'+b64u(bits);
+    $('out').className='out on';$('msg').textContent='Done. The line does not contain your password.';$('msg').className='msg ok';};
+  $('cp').onclick=function(){var t=$('line');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(function(){$('msg').textContent='Copied.';},function(){document.execCommand('copy');$('msg').textContent='Copied.';});};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+import type { D1Database } from './types';
+
+// Builds everything the portal screen needs for one property, from stored rows only.
+
+type Point = { d: string } & Record<string, number | string>;
+type GapRow = {
+  page: string; name: string; missed: number; nq: number; q: string; qi: number | null; qp: number | null;
+  headMissing: boolean; head: string; headImpr: number | null; headPos: number | null;
+};
+
+const DAY = 864e5;
+const t = (d: string) => Date.parse(d + 'T00:00:00Z');
+const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+export function nameFromUrl(url: string): string {
+  try {
+    const seg = new URL(url).pathname.split('/').filter(Boolean).pop() || url;
+    const s = decodeURIComponent(seg).replace(/[-_]+/g, ' ').trim();
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  } catch {
+    return url;
+  }
+}
+
+function parse<T>(s: string | undefined | null): T | null {
+  if (!s) return null;
+  try {
+    return JSON.parse(s) as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function listProperties(db: D1Database) {
+  const r = await db.prepare('SELECT id, name, initials FROM property ORDER BY name').all<{ id: string; name: string; initials: string }>();
+  return r.results;
+}
+
+export async function buildView(db: D1Database, propertyId: string) {
+  const prop = await db.prepare('SELECT id, name, initials FROM property WHERE id = ?').bind(propertyId).first<{ id: string; name: string; initials: string }>();
+  if (!prop) return null;
+  const [obs, diag, rec, evs, nDiag] = await db.batch([
+    db.prepare('SELECT metric, as_of, value, status FROM observation WHERE property_id = ? ORDER BY as_of, run_id').bind(propertyId),
+    db.prepare("SELECT generated_at, payload FROM import_run WHERE property_id = ? AND kind = 'diagnosis' ORDER BY generated_at DESC, id DESC LIMIT 1").bind(propertyId),
+    db.prepare("SELECT generated_at, received_at, payload FROM import_run WHERE property_id = ? AND kind = 'records' ORDER BY received_at DESC, id DESC LIMIT 1").bind(propertyId),
+    db.prepare('SELECT decision_key, action, at FROM decision_event WHERE property_id = ? ORDER BY id').bind(propertyId),
+    db.prepare("SELECT COUNT(*) AS n FROM import_run WHERE property_id = ? AND kind = 'diagnosis'").bind(propertyId),
+  ]);
+
+  // One point per collection date; a later run on the same date replaces an earlier one.
+  const byDate = new Map<string, Point>();
+  const status: Record<string, string> = {};
+  for (const o of obs.results as { metric: string; as_of: string; value: number; status: string }[]) {
+    const p = byDate.get(o.as_of) || ({ d: o.as_of } as Point);
+    p[o.metric] = o.value;
+    byDate.set(o.as_of, p);
+    status[o.metric] = o.status;
+  }
+  const series = [...byDate.values()].sort((a, b) => (a.d < b.d ? -1 : 1));
+  const gaps: [string, string][] = [];
+  for (let i = 1; i < series.length; i++) {
+    const a = t(series[i - 1].d), b = t(series[i].d);
+    if (b - a > DAY) gaps.push([iso(a + DAY), iso(b - DAY)]);
+  }
+  const last = series[series.length - 1] || null;
+  const first = series[0] || null;
+  // The comparison for a 28-day total is the latest point at least 28 days earlier (windows do not overlap).
+  const back = (metric: string) => {
+    if (!last) return null;
+    const lim = t(last.d) - 28 * DAY;
+    for (let i = series.length - 1; i >= 0; i--) {
+      if (t(series[i].d) <= lim && typeof series[i][metric] === 'number') return { v: series[i][metric] as number, d: series[i].d };
+    }
+    return null;
+  };
+  const val = (metric: string) => (last && typeof last[metric] === 'number' ? (last[metric] as number) : null);
+
+  const dRow = diag.results[0] as { generated_at: string; payload: string } | undefined;
+  const d = parse<Record<string, any>>(dRow?.payload) || {};
+  const rRow = rec.results[0] as { generated_at: string; received_at: string; payload: string } | undefined;
+  const records = parse<Record<string, any>>(rRow?.payload);
+  const names: Record<string, string> = (records && typeof records.pageNames === 'object' && records.pageNames) || {};
+
+  const gapRows: GapRow[] = (Array.isArray(d.signals?.content_gap?.value) ? d.signals.content_gap.value : [])
+    .map((g: any): GapRow => {
+      const unc = Array.isArray(g.uncovered) ? g.uncovered : [];
+      const top = unc.slice().sort((a: any, b: any) => (b.impressions || 0) - (a.impressions || 0))[0] || {};
+      const headQ = unc.find((u: any) => u.query === g.head_query) || null;
+      return {
+        page: String(g.page || ''),
+        name: names[g.page] || nameFromUrl(String(g.page || '')),
+        missed: Number(g.uncovered_impressions || 0),
+        nq: unc.length,
+        q: String(top.query || ''),
+        qi: typeof top.impressions === 'number' ? top.impressions : null,
+        qp: typeof top.position === 'number' ? top.position : null,
+        headMissing: g.head_query_status === 'absent',
+        head: String(g.head_query || ''),
+        headImpr: headQ && typeof headQ.impressions === 'number' ? headQ.impressions : null,
+        headPos: headQ && typeof headQ.position === 'number' ? headQ.position : null,
+      };
+    })
+    .filter((g: GapRow) => g.page)
+    .sort((a: GapRow, b: GapRow) => b.missed - a.missed);
+
+  const update = { active: d.update_calendar?.state === 'active', detail: String(d.update_calendar?.detail || '') };
+  const lowVolume = d.signals?.trend?.low_volume === true;
+  const events = (evs.results as { decision_key: string; action: string; at: string }[]).map((e) => ({ key: e.decision_key, action: e.action, at: e.at }));
+
+  let decision: Record<string, unknown> | null = null;
+  if (d.route?.route_id === 'content-gap' && gapRows.length) {
+    const pick = gapRows.find((g) => g.headMissing && g.headImpr != null) || gapRows[0];
+    let path = pick.page;
+    try { path = new URL(pick.page).pathname; } catch { /* keep */ }
+    const key = 'content-gap:' + path;
+    const mine = events.filter((e) => e.key === key);
+    const lastEv = mine[mine.length - 1];
+    const state = !lastEv || lastEv.action === 'undo' ? 'open' : lastEv.action === 'approve' ? 'approved' : 'held';
+    decision = {
+      key, kind: 'content-gap', page: pick.page, name: pick.name, missed: pick.missed,
+      head: pick.head, headImpr: pick.headImpr ?? pick.qi, headPos: pick.headPos ?? pick.qp, headMissing: pick.headMissing,
+      biggest: pick.q, conf: lowVolume ? 2 : 3, lowVolume, proposalOnly: d.safety?.mutation_allowed === false,
+      basedOn: last?.d || null, state, stateAt: lastEv && state !== 'open' ? lastEv.at : null,
+    };
+  }
+
+  return {
+    v: 1,
+    today: new Date().toISOString().slice(0, 10),
+    property: prop,
+    feed: {
+      runs: Number((nDiag.results[0] as { n: number } | undefined)?.n ?? 0),
+      generatedAt: dRow?.generated_at || null,
+      first: first?.d || null,
+      last: last?.d || null,
+      series: series.map((p) => ({ d: p.d, clk: p.clk28 ?? null, ai: p.ai28 ?? null, imp: p.imp7 ?? null })),
+      gaps,
+      sources: d.sources || {},
+      state: d.state || null,
+    },
+    kpi: {
+      clk: { v: val('clk28'), prior: val('clk28_prior'), low: status.clk28 === 'low_volume' },
+      ai: { v: val('ai28'), cmp: back('ai28') },
+      imp: { v: val('imp7'), prior: val('imp7_prior'), firstV: first && typeof first.imp7 === 'number' ? first.imp7 : null, firstD: first?.d || null },
+      pos: { v: val('pos28') },
+      wk: { last7: val('clk7'), base: val('clk7_base') },
+      org: { v: val('org28'), engaged: val('org28_engaged'), prior: val('org28_prior') },
+    },
+    update,
+    gapsRows: gapRows,
+    decision,
+    events,
+    records,
+    recordsAt: rRow ? { asOf: rRow.generated_at.slice(0, 10), received: rRow.received_at } : null,
+  };
+}

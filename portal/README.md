@@ -1,0 +1,48 @@
+# Growth portal
+
+A private, owner-only growth dashboard served at `/portal/` by Cloudflare Pages Functions on this site.
+The marketing site is unchanged. No client figures live in this repo: they are stored only in the
+portal's D1 database and arrive through an authenticated upload.
+
+## How it fits together
+
+- `functions/portal/_middleware.ts` gates every `/portal/*` request. Without a session: pages redirect
+  to `/portal/login`, API calls get 401. Every response is `no-store`, `noindex` and cannot be framed.
+  If the database or either secret is missing, the portal answers 503 and shows nothing.
+- `/portal/login` checks one owner password (PBKDF2-SHA256, hash in a Cloudflare secret), then sets a
+  random session cookie (`__Secure-owp`, HttpOnly, Secure, SameSite=Strict, 7 days). Only a SHA-256 of
+  the cookie is stored. Five failed tries from one address in 15 minutes block that address.
+- `/portal/logout` signs out this device; `?all=1` signs out every device. Changing the password
+  secret also signs out every device.
+- `/portal/api/data` builds the screen from stored rows: daily collector runs (observations and the
+  latest diagnosis) plus the latest owner records document. Missing figures stay missing, never zero.
+- `/portal/api/decision` stores Approve, Not now and Undo as append-only events. Nothing is published
+  by an approval.
+- `/portal/api/ingest` takes uploads from the operator's machine with a bearer token (hash in a
+  Cloudflare secret). Diagnosis runs are de-duplicated by `generation_id`.
+- `/portal/make-hash` is a public helper page that turns a password into the hash line in the
+  browser. Nothing is sent.
+
+## Cloudflare setup (once)
+
+1. Create a D1 database and bind it to this Pages project as `PORTAL_DB` (production, and preview if
+   wanted). Tables are created on first use.
+2. Add two secrets: `PORTAL_PASSWORD_HASH` (the line from `/portal/make-hash`) and
+   `PORTAL_INGEST_HASH` (printed by `node portal/scripts/make-ingest-token.mjs <private file>`).
+3. Redeploy so the bindings take effect.
+
+## Data
+
+- Daily runs: `node portal/scripts/push-feed.mjs --harness <dir> --site <domain> --base <url> --token-file <file>`.
+  Reads every committed version of the collector's `diagnosis.json` (read-only git), oldest first.
+- Owner records: `node portal/scripts/push-records.mjs --file <records.json> --base <url> --token-file <file>`.
+  Schema 1, kept outside this repo. Text may use `**bold**` and live tokens such as `{clk}`, `{ai}`, `{date}`.
+
+## Editing the screens
+
+The pages live in `portal/ui`. After editing, run `node portal/scripts/build-ui.mjs` to regenerate
+`portal/lib/ui.generated.ts`, which the functions import.
+
+## Checks
+
+`node portal/test/access.mjs <base-url>` runs the signed-out access checks against a deployment.
