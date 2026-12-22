@@ -15,9 +15,11 @@ portal's D1 database and arrive through an authenticated upload.
   each other. Five failed tries from one address in 15 minutes block that address; 100 failed tries in
   total block new addresses. A device that has signed in before keeps a second cookie (`__Secure-owd`,
   sent only to `/portal/login`, 400 days) that skips the shared limit but keeps its own limit of five,
-  so strangers cannot lock the owner out. It never signs anyone in by itself.
-- `/portal/logout` signs out this device; `?all=1` signs out every device and forgets known devices.
-  Changing the password secret also signs out every device.
+  so strangers cannot lock the owner out. It never signs anyone in by itself. A booking is written
+  only when both limits allow it, so refused requests leave nothing behind. The form body is read up
+  to 4 KB at most.
+- `/portal/logout` signs out this device; `?all=1` signs out every device (known devices stay known).
+  Changing the password secret signs out every device and forgets every known device.
 - `/portal/api/data` builds the screen from stored rows: daily collector runs (observations and the
   latest diagnosis) plus the latest owner records document. Missing figures stay missing, never zero.
 - `/portal/api/decision` stores Approve, Not now and Undo as append-only events, tied to the diagnosis
@@ -25,7 +27,8 @@ portal's D1 database and arrive through an authenticated upload.
   by an approval.
 - `/portal/api/ingest` takes uploads from the operator's machine with a bearer token (hash in a
   Cloudflare secret). Diagnosis runs are de-duplicated by `generation_id`; a run and its observations
-  are written in one transaction, and re-sending a run fills in anything missing (`repaired`). The
+  are written in one transaction, and re-sending a run fills in anything missing (`repaired`).
+  Different content under a stored `generation_id` is refused (409) and writes nothing. The
   upload scripts only send the key to an https address and never follow a redirect.
 - `/portal/make-hash` is a public helper page that turns a password into the hash line in the
   browser. Nothing is sent.

@@ -60,8 +60,9 @@ export const onRequestPost = async ({ request, env }: Ctx) => {
     const asOf = generatedAt.slice(0, 10);
     const obs = observationsFrom(payload);
     await ensureProperty(db, property);
-    // One transaction: the run and its observations land together. A re-send fills in anything missing.
-    const runOf = 'SELECT id FROM import_run WHERE property_id = ? AND kind = ? AND external_id = ?';
+    // One transaction: the run and its observations land together. A re-send of the same content fills
+    // in anything missing; different content under a known generation_id is refused and writes nothing.
+    const runOf = 'SELECT id, sha256 FROM import_run WHERE property_id = ? AND kind = ? AND external_id = ?';
     const key = [property, 'diagnosis', payload.generation_id];
     const res = await db.batch([
       db
@@ -69,15 +70,17 @@ export const onRequestPost = async ({ request, env }: Ctx) => {
         .bind(property, 'diagnosis', payload.generation_id, generatedAt, received, digest, raw),
       ...obs.map((o) =>
         db
-          .prepare(`INSERT OR IGNORE INTO observation (run_id, property_id, metric, as_of, source, win, status, value) SELECT id, ?, ?, ?, ?, ?, ?, ? FROM import_run WHERE property_id = ? AND kind = ? AND external_id = ?`)
-          .bind(property, o.metric, asOf, o.source, o.win, o.status, o.value, ...key),
+          .prepare(`INSERT OR IGNORE INTO observation (run_id, property_id, metric, as_of, source, win, status, value) SELECT id, ?, ?, ?, ?, ?, ?, ? FROM import_run WHERE property_id = ? AND kind = ? AND external_id = ? AND sha256 = ?`)
+          .bind(property, o.metric, asOf, o.source, o.win, o.status, o.value, ...key, digest),
       ),
       db.prepare(runOf).bind(...key),
     ]);
     const createdRun = Number(res[0].meta?.changes || 0) > 0;
     const added = res.slice(1, 1 + obs.length).reduce((a, r) => a + Number(r.meta?.changes || 0), 0);
-    const runId = (res[res.length - 1].results[0] as { id: number } | undefined)?.id ?? null;
+    const run = res[res.length - 1].results[0] as { id: number; sha256: string } | undefined;
+    const runId = run?.id ?? null;
     if (createdRun) return json({ status: 'created', run: runId, observations: added });
+    if (run && run.sha256 !== digest) return json({ error: 'conflict', detail: 'this generation_id was stored with different content' }, 409);
     return json(added ? { status: 'repaired', run: runId, observations: added } : { status: 'duplicate' });
   }
 

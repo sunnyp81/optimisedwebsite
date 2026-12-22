@@ -8,7 +8,8 @@ const TOUCH_EVERY = 3600; // seconds between last_seen updates
 
 // A device that has signed in before keeps a second cookie, sent only to the sign-in page.
 // It lets the owner sign in even while strangers have used up the shared failure budget.
-// It is not a sign-in by itself: the password is still checked every time.
+// It is not a sign-in by itself: the password is still checked every time. Signing out everywhere
+// keeps it; changing the password secret forgets every known device.
 export const DEVICE_COOKIE = '__Secure-owd';
 const DEVICE_PATH = '/portal/login';
 const DEVICE_AGE = 400 * 24 * 3600; // browsers cap cookie lifetime at 400 days
@@ -76,12 +77,9 @@ export async function revokeSession(db: D1Database, tokenHash: string): Promise<
   await db.prepare('UPDATE session SET revoked_at = ? WHERE token_hash = ?').bind(now(), tokenHash).run();
 }
 
-// Signs out every device and forgets every known device.
+// Signs out every device. Known devices stay known (they only skip the shared limit).
 export async function revokeAll(db: D1Database): Promise<void> {
-  await db.batch([
-    db.prepare('UPDATE session SET revoked_at = ? WHERE revoked_at IS NULL').bind(now()),
-    db.prepare('DELETE FROM trusted_device'),
-  ]);
+  await db.prepare('UPDATE session SET revoked_at = ? WHERE revoked_at IS NULL').bind(now()).run();
 }
 
 async function ipKey(request: Request, env: Env): Promise<string> {
@@ -89,11 +87,14 @@ async function ipKey(request: Request, env: Env): Promise<string> {
   return 'i:' + (await sha256Hex('owp-ip:' + ip + ':' + (await passwordFingerprint(env)))).slice(0, 32);
 }
 
-async function deviceKey(request: Request, db: D1Database): Promise<string | null> {
+async function deviceKey(request: Request, env: Env, db: D1Database): Promise<string | null> {
   const token = readNamedCookie(request, DEVICE_COOKIE);
   if (!token) return null;
   const h = await sha256Hex('owp-d:' + token);
-  const row = await db.prepare('SELECT 1 AS ok FROM trusted_device WHERE token_hash = ? AND expires_at > ?').bind(h, now()).first();
+  const row = await db
+    .prepare('SELECT 1 AS ok FROM trusted_device WHERE token_hash = ? AND pw_fp = ? AND expires_at > ?')
+    .bind(h, await passwordFingerprint(env), now())
+    .first();
   return row ? 'd:' + h.slice(0, 32) : null;
 }
 
@@ -102,45 +103,44 @@ export interface Attempt {
   knownDevice: boolean;
 }
 
-// Books the attempt before the password is checked, so requests sent at the same moment count each other.
-// Returns null (and drops the booking) when this client, or everyone together, has failed too often.
+// Books the attempt before the password is checked, in one statement that writes the booking only
+// if both limits still allow it, so requests sent at the same moment count each other and a refused
+// request leaves nothing behind. Returns null when this client, or everyone together, has failed too often.
 export async function reserveAttempt(request: Request, env: Env, db: D1Database): Promise<Attempt | null> {
-  const dev = await deviceKey(request, db);
+  const dev = await deviceKey(request, env, db);
   const who = dev || (await ipKey(request, env));
   const t = now();
   const since = t - WINDOW;
-  const [ins, mine, all] = await db.batch([
-    db.prepare('INSERT INTO login_attempt (who, at, ok) VALUES (?, ?, 0)').bind(who, t),
-    db.prepare('SELECT COUNT(*) AS n FROM login_attempt WHERE who = ? AND at > ? AND ok = 0').bind(who, since),
-    db.prepare('SELECT COUNT(*) AS n FROM login_attempt WHERE at > ? AND ok = 0').bind(since),
-  ]);
-  const id = Number(ins.meta?.last_row_id);
-  const n = (r: { results: unknown[] }) => Number((r.results[0] as { n: number } | undefined)?.n ?? 0);
-  // Both counts include this booking.
-  if (n(mine) > PER_CLIENT || (!dev && n(all) > GLOBAL)) {
-    await db.prepare('DELETE FROM login_attempt WHERE id = ?').bind(id).run();
-    return null;
-  }
-  return { id, knownDevice: !!dev };
+  const res = await db
+    .prepare(
+      `INSERT INTO login_attempt (who, at, ok)
+       SELECT ?, ?, 0
+       WHERE (SELECT COUNT(*) FROM login_attempt WHERE who = ? AND at > ? AND ok = 0) < ?
+         AND (? = 1 OR (SELECT COUNT(*) FROM login_attempt WHERE at > ? AND ok = 0) < ?)`,
+    )
+    .bind(who, t, who, since, PER_CLIENT, dev ? 1 : 0, since, GLOBAL)
+    .run();
+  if (!Number(res.meta?.changes || 0)) return null;
+  return { id: Number(res.meta?.last_row_id), knownDevice: !!dev };
 }
 
 // A booking left unfinished (for example a crash) stays counted as a failure until the window passes.
-export async function finishAttempt(db: D1Database, attempt: Attempt, ok: boolean): Promise<void> {
+export async function finishAttempt(env: Env, db: D1Database, attempt: Attempt, ok: boolean): Promise<void> {
   const t = now();
   await db.batch([
     db.prepare('UPDATE login_attempt SET ok = ? WHERE id = ?').bind(ok ? 1 : 0, attempt.id),
     db.prepare('DELETE FROM login_attempt WHERE at < ?').bind(t - 86400),
     db.prepare('DELETE FROM session WHERE expires_at < ? OR revoked_at < ?').bind(t - 86400, t - 30 * 86400),
-    db.prepare('DELETE FROM trusted_device WHERE expires_at < ?').bind(t),
+    db.prepare('DELETE FROM trusted_device WHERE expires_at < ? OR pw_fp != ?').bind(t, await passwordFingerprint(env)),
   ]);
 }
 
-export async function trustDevice(db: D1Database): Promise<string> {
+export async function trustDevice(env: Env, db: D1Database): Promise<string> {
   const token = randomToken(32);
   const t = now();
   await db
-    .prepare('INSERT INTO trusted_device (token_hash, created_at, expires_at) VALUES (?, ?, ?)')
-    .bind(await sha256Hex('owp-d:' + token), t, t + DEVICE_AGE)
+    .prepare('INSERT INTO trusted_device (token_hash, pw_fp, created_at, expires_at) VALUES (?, ?, ?, ?)')
+    .bind(await sha256Hex('owp-d:' + token), await passwordFingerprint(env), t, t + DEVICE_AGE)
     .run();
   return `${DEVICE_COOKIE}=${token}; Path=${DEVICE_PATH}; Max-Age=${DEVICE_AGE}; HttpOnly; Secure; SameSite=Strict`;
 }

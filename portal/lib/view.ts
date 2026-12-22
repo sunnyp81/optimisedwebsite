@@ -41,6 +41,9 @@ export const LATEST_DIAGNOSIS =
   "SELECT external_id, generated_at, payload FROM import_run WHERE property_id = ? AND kind = 'diagnosis' ORDER BY generated_at DESC, id DESC LIMIT 1";
 
 const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
+// Stored JSON is read defensively: only real numbers and strings are used, never coerced.
+const fnum = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 
 export async function buildView(db: D1Database, propertyId: string) {
   const prop = await db.prepare('SELECT id, name, initials FROM property WHERE id = ?').bind(propertyId).first<{ id: string; name: string; initials: string }>();
@@ -94,26 +97,28 @@ export async function buildView(db: D1Database, propertyId: string) {
     .filter(isObj)
     .map((g: any): GapRow => {
       const unc = (Array.isArray(g.uncovered) ? g.uncovered : []).filter(isObj);
-      const top = unc.slice().sort((a: any, b: any) => (b.impressions || 0) - (a.impressions || 0))[0] || {};
-      const headQ = unc.find((u: any) => u.query === g.head_query) || null;
+      const top = unc.slice().sort((a: any, b: any) => (fnum(b.impressions) ?? 0) - (fnum(a.impressions) ?? 0))[0] || {};
+      const head = str(g.head_query);
+      const headQ = head ? unc.find((u: any) => u.query === head) || null : null;
+      const page = str(g.page);
       return {
-        page: String(g.page || ''),
-        name: typeof names[g.page] === 'string' ? names[g.page] : nameFromUrl(String(g.page || '')),
-        missed: Number(g.uncovered_impressions || 0),
+        page,
+        name: typeof names[page] === 'string' ? names[page] : nameFromUrl(page),
+        missed: fnum(g.uncovered_impressions) ?? 0,
         nq: unc.length,
-        q: String(top.query || ''),
-        qi: typeof top.impressions === 'number' ? top.impressions : null,
-        qp: typeof top.position === 'number' ? top.position : null,
+        q: str(top.query),
+        qi: fnum(top.impressions),
+        qp: fnum(top.position),
         headMissing: g.head_query_status === 'absent',
-        head: String(g.head_query || ''),
-        headImpr: headQ && typeof headQ.impressions === 'number' ? headQ.impressions : null,
-        headPos: headQ && typeof headQ.position === 'number' ? headQ.position : null,
+        head,
+        headImpr: headQ ? fnum(headQ.impressions) : null,
+        headPos: headQ ? fnum(headQ.position) : null,
       };
     })
     .filter((g: GapRow) => g.page)
     .sort((a: GapRow, b: GapRow) => b.missed - a.missed);
 
-  const update = { active: d.update_calendar?.state === 'active', detail: String(d.update_calendar?.detail || '') };
+  const update = { active: d.update_calendar?.state === 'active', detail: str(d.update_calendar?.detail) };
   const lowVolume = d.signals?.trend?.low_volume === true;
   const events = (evs.results as { decision_key: string; action: string; at: string }[]).map((e) => ({ key: e.decision_key, action: e.action, at: e.at }));
 

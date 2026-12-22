@@ -12,6 +12,8 @@ export interface Observation {
 type Sig = { source?: string; status?: string; value?: unknown; window?: string; [k: string]: unknown };
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+// Text only from strings: JSON objects can carry a non-callable toString that makes String() throw.
+const str = (v: unknown, d = ''): string => (typeof v === 'string' ? v : d);
 
 // Strict ISO 8601 time with a zone, checked against the calendar, returned as canonical UTC
 // (YYYY-MM-DDTHH:MM:SS.sssZ) so stored times sort correctly as text.
@@ -21,6 +23,9 @@ export function normaliseTime(s: unknown): string | null {
   if (!m) return null;
   const [y, mo, d, h, mi, se] = [m[1], m[2], m[3], m[4], m[5], m[6] || '0'].map(Number);
   const ms = m[7] ? Number(m[7].slice(0, 3).padEnd(3, '0')) : 0;
+  // Four-digit years only, kept well inside 2000-9998 so an offset cannot cross into a five-digit year
+  // and Date.UTC never applies its two-digit-year rule.
+  if (y < 2000 || y > 9998) return null;
   if (mo < 1 || mo > 12 || d < 1 || h > 23 || mi > 59 || se > 59) return null;
   const local = Date.UTC(y, mo - 1, d, h, mi, se, ms);
   if (new Date(local).getUTCDate() !== d) return null; // e.g. 30 February
@@ -67,7 +72,8 @@ export function observationsFrom(p: Record<string, unknown>): Observation[] {
   const add = (metric: string, sig: Sig | undefined, value: unknown, win: string, status?: string) => {
     const v = num(value);
     if (v === null || !sig) return;
-    out.push({ metric, source: String(sig.source || ''), win, status: status || String(sig.status || 'known'), value: v });
+    if (typeof sig !== 'object') return;
+    out.push({ metric, source: str(sig.source), win, status: status || str(sig.status, 'known') || 'known', value: v });
   };
   const trend = s.trend as (Sig & { clicks?: { cur?: unknown; prior?: unknown }; low_volume?: boolean }) | undefined;
   const lowVol = trend?.low_volume ? 'low_volume' : undefined;
@@ -77,7 +83,7 @@ export function observationsFrom(p: Record<string, unknown>): Observation[] {
   const cliff = (s.cliff?.value || {}) as { last7?: unknown; prior7?: unknown };
   add('imp7', s.cliff, cliff.last7, '7d');
   add('imp7_prior', s.cliff, cliff.prior7, 'prior 7d');
-  if (s.avg_position?.status !== 'unknown') add('pos28', s.avg_position, s.avg_position?.value, String(s.avg_position?.window || '28d'));
+  if (s.avg_position?.status !== 'unknown') add('pos28', s.avg_position, s.avg_position?.value, str(s.avg_position?.window, '28d') || '28d');
   const halt = (s.halt?.value || {}) as { last7?: unknown; baseline?: unknown };
   add('clk7', s.halt, halt.last7, '7d');
   add('clk7_base', s.halt, halt.baseline, 'typical 7d');

@@ -61,11 +61,11 @@ export function esc(s: unknown): string {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
-// Counts real bytes as they arrive and stops reading at the cap, whatever Content-Length says.
-export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
+// Reads the body counting real bytes as they arrive, and stops at the cap whatever Content-Length says.
+export async function readCapped(request: Request, maxBytes: number): Promise<string> {
   const len = Number(request.headers.get('Content-Length') || '0');
   if (len > maxBytes) throw new Error('too_large');
-  if (!request.body) throw new Error('bad_json');
+  if (!request.body) return '';
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
@@ -85,7 +85,11 @@ export async function readJson(request: Request, maxBytes: number): Promise<unkn
     buf.set(c, at);
     at += c.byteLength;
   }
-  return JSON.parse(new TextDecoder().decode(buf));
+  return new TextDecoder().decode(buf);
+}
+
+export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
+  return JSON.parse(await readCapped(request, maxBytes));
 }
 
 // A JSON body that is a plain object (not null, not an array).
