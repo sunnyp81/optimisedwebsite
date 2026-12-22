@@ -16,14 +16,18 @@ const STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS observation_series ON observation (property_id, metric, as_of)`,
   `CREATE TABLE IF NOT EXISTS decision_event (
     id INTEGER PRIMARY KEY AUTOINCREMENT, property_id TEXT NOT NULL, decision_key TEXT NOT NULL,
-    action TEXT NOT NULL, at TEXT NOT NULL, session_ref TEXT NOT NULL)`,
+    action TEXT NOT NULL, at TEXT NOT NULL, session_ref TEXT NOT NULL, rev TEXT)`,
   `CREATE INDEX IF NOT EXISTS decision_lookup ON decision_event (property_id, decision_key, id)`,
   `CREATE TABLE IF NOT EXISTS session (
     token_hash TEXT PRIMARY KEY, pw_fp TEXT NOT NULL, created_at INTEGER NOT NULL,
     expires_at INTEGER NOT NULL, last_seen INTEGER NOT NULL, revoked_at INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS trusted_device (
+    token_hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL)`,
+  // who: 'i:' + hashed IP, or 'd:' + hashed known-device cookie
   `CREATE TABLE IF NOT EXISTS login_attempt (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, ip_hash TEXT NOT NULL, at INTEGER NOT NULL, ok INTEGER NOT NULL)`,
-  `CREATE INDEX IF NOT EXISTS login_attempt_ip ON login_attempt (ip_hash, at)`,
+    id INTEGER PRIMARY KEY AUTOINCREMENT, who TEXT NOT NULL, at INTEGER NOT NULL, ok INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS login_attempt_who ON login_attempt (who, at)`,
+  `CREATE INDEX IF NOT EXISTS login_attempt_at ON login_attempt (at)`,
 ];
 
 let ready: Promise<void> | null = null;

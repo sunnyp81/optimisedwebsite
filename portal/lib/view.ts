@@ -36,12 +36,18 @@ export async function listProperties(db: D1Database) {
   return r.results;
 }
 
+// The newest diagnosis for a property. decision.ts uses the same query so a decision is tied to it.
+export const LATEST_DIAGNOSIS =
+  "SELECT external_id, generated_at, payload FROM import_run WHERE property_id = ? AND kind = 'diagnosis' ORDER BY generated_at DESC, id DESC LIMIT 1";
+
+const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
+
 export async function buildView(db: D1Database, propertyId: string) {
   const prop = await db.prepare('SELECT id, name, initials FROM property WHERE id = ?').bind(propertyId).first<{ id: string; name: string; initials: string }>();
   if (!prop) return null;
   const [obs, diag, rec, evs, nDiag] = await db.batch([
     db.prepare('SELECT metric, as_of, value, status FROM observation WHERE property_id = ? ORDER BY as_of, run_id').bind(propertyId),
-    db.prepare("SELECT generated_at, payload FROM import_run WHERE property_id = ? AND kind = 'diagnosis' ORDER BY generated_at DESC, id DESC LIMIT 1").bind(propertyId),
+    db.prepare(LATEST_DIAGNOSIS).bind(propertyId),
     db.prepare("SELECT generated_at, received_at, payload FROM import_run WHERE property_id = ? AND kind = 'records' ORDER BY received_at DESC, id DESC LIMIT 1").bind(propertyId),
     db.prepare('SELECT decision_key, action, at FROM decision_event WHERE property_id = ? ORDER BY id').bind(propertyId),
     db.prepare("SELECT COUNT(*) AS n FROM import_run WHERE property_id = ? AND kind = 'diagnosis'").bind(propertyId),
@@ -75,20 +81,24 @@ export async function buildView(db: D1Database, propertyId: string) {
   };
   const val = (metric: string) => (last && typeof last[metric] === 'number' ? (last[metric] as number) : null);
 
-  const dRow = diag.results[0] as { generated_at: string; payload: string } | undefined;
-  const d = parse<Record<string, any>>(dRow?.payload) || {};
+  const dRow = diag.results[0] as { external_id: string; generated_at: string; payload: string } | undefined;
+  const dParsed = parse<unknown>(dRow?.payload);
+  const d: Record<string, any> = isObj(dParsed) ? dParsed : {};
   const rRow = rec.results[0] as { generated_at: string; received_at: string; payload: string } | undefined;
-  const records = parse<Record<string, any>>(rRow?.payload);
-  const names: Record<string, string> = (records && typeof records.pageNames === 'object' && records.pageNames) || {};
+  const rParsed = parse<unknown>(rRow?.payload);
+  const records: Record<string, any> | null = isObj(rParsed) ? rParsed : null;
+  const names: Record<string, string> = records && isObj(records.pageNames) ? records.pageNames : {};
 
+  // Rows that are not objects are skipped, so one bad row never breaks the screen.
   const gapRows: GapRow[] = (Array.isArray(d.signals?.content_gap?.value) ? d.signals.content_gap.value : [])
+    .filter(isObj)
     .map((g: any): GapRow => {
-      const unc = Array.isArray(g.uncovered) ? g.uncovered : [];
+      const unc = (Array.isArray(g.uncovered) ? g.uncovered : []).filter(isObj);
       const top = unc.slice().sort((a: any, b: any) => (b.impressions || 0) - (a.impressions || 0))[0] || {};
       const headQ = unc.find((u: any) => u.query === g.head_query) || null;
       return {
         page: String(g.page || ''),
-        name: names[g.page] || nameFromUrl(String(g.page || '')),
+        name: typeof names[g.page] === 'string' ? names[g.page] : nameFromUrl(String(g.page || '')),
         missed: Number(g.uncovered_impressions || 0),
         nq: unc.length,
         q: String(top.query || ''),
@@ -117,7 +127,7 @@ export async function buildView(db: D1Database, propertyId: string) {
     const lastEv = mine[mine.length - 1];
     const state = !lastEv || lastEv.action === 'undo' ? 'open' : lastEv.action === 'approve' ? 'approved' : 'held';
     decision = {
-      key, kind: 'content-gap', page: pick.page, name: pick.name, missed: pick.missed,
+      key, rev: dRow?.external_id || null, kind: 'content-gap', page: pick.page, name: pick.name, missed: pick.missed,
       head: pick.head, headImpr: pick.headImpr ?? pick.qi, headPos: pick.headPos ?? pick.qp, headMissing: pick.headMissing,
       biggest: pick.q, conf: lowVolume ? 2 : 3, lowVolume, proposalOnly: d.safety?.mutation_allowed === false,
       basedOn: last?.d || null, state, stateAt: lastEv && state !== 'open' ? lastEv.at : null,
@@ -135,8 +145,8 @@ export async function buildView(db: D1Database, propertyId: string) {
       last: last?.d || null,
       series: series.map((p) => ({ d: p.d, clk: p.clk28 ?? null, ai: p.ai28 ?? null, imp: p.imp7 ?? null })),
       gaps,
-      sources: d.sources || {},
-      state: d.state || null,
+      sources: isObj(d.sources) ? d.sources : {},
+      state: typeof d.state === 'string' ? d.state : null,
     },
     kpi: {
       clk: { v: val('clk28'), prior: val('clk28_prior'), low: status.clk28 === 'low_volume' },

@@ -61,10 +61,34 @@ export function esc(s: unknown): string {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
+// Counts real bytes as they arrive and stops reading at the cap, whatever Content-Length says.
 export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
   const len = Number(request.headers.get('Content-Length') || '0');
   if (len > maxBytes) throw new Error('too_large');
-  const text = await request.text();
-  if (text.length > maxBytes) throw new Error('too_large');
-  return JSON.parse(text);
+  if (!request.body) throw new Error('bad_json');
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => undefined);
+      throw new Error('too_large');
+    }
+    chunks.push(value);
+  }
+  const buf = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    buf.set(c, at);
+    at += c.byteLength;
+  }
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+// A JSON body that is a plain object (not null, not an array).
+export function isObject(v: unknown): v is Record<string, unknown> {
+  return !!v && typeof v === 'object' && !Array.isArray(v);
 }

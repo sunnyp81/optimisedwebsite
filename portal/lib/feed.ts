@@ -13,19 +13,51 @@ type Sig = { source?: string; status?: string; value?: unknown; window?: string;
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
-export function isoDate(s: unknown): string | null {
-  if (typeof s !== 'string') return null;
-  const m = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}/.exec(s);
-  return m ? m[1] : null;
+// Strict ISO 8601 time with a zone, checked against the calendar, returned as canonical UTC
+// (YYYY-MM-DDTHH:MM:SS.sssZ) so stored times sort correctly as text.
+export function normaliseTime(s: unknown): string | null {
+  if (typeof s !== 'string' || s.length > 40) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|([+-])(\d{2}):?(\d{2}))$/.exec(s);
+  if (!m) return null;
+  const [y, mo, d, h, mi, se] = [m[1], m[2], m[3], m[4], m[5], m[6] || '0'].map(Number);
+  const ms = m[7] ? Number(m[7].slice(0, 3).padEnd(3, '0')) : 0;
+  if (mo < 1 || mo > 12 || d < 1 || h > 23 || mi > 59 || se > 59) return null;
+  const local = Date.UTC(y, mo - 1, d, h, mi, se, ms);
+  if (new Date(local).getUTCDate() !== d) return null; // e.g. 30 February
+  let off = 0;
+  if (m[8] !== 'Z') {
+    const oh = Number(m[10]), om = Number(m[11]);
+    if (oh > 23 || om > 59) return null;
+    off = (m[9] === '-' ? -1 : 1) * (oh * 60 + om);
+  }
+  const t = local - off * 60000;
+  return Number.isFinite(t) ? new Date(t).toISOString() : null;
 }
 
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
 export function validateDiagnosis(p: unknown, property: string): string | null {
-  if (!p || typeof p !== 'object') return 'payload must be an object';
-  const d = p as Record<string, unknown>;
-  if (d.domain !== property) return 'domain does not match property';
-  if (typeof d.generation_id !== 'string' || !/^[A-Za-z0-9_-]{6,80}$/.test(d.generation_id)) return 'missing generation_id';
-  if (!isoDate(d.generated_at)) return 'missing generated_at';
-  if (!d.signals || typeof d.signals !== 'object') return 'missing signals';
+  if (!isObj(p)) return 'payload must be an object';
+  if (p.domain !== property) return 'domain does not match property';
+  if (typeof p.generation_id !== 'string' || !/^[A-Za-z0-9_-]{6,80}$/.test(p.generation_id)) return 'missing generation_id';
+  if (!normaliseTime(p.generated_at)) return 'missing or invalid generated_at';
+  if (!isObj(p.signals)) return 'missing signals';
+  // Shapes the portal view reads.
+  const gap = (p.signals as Record<string, unknown>).content_gap;
+  if (gap !== undefined && gap !== null) {
+    if (!isObj(gap)) return 'content_gap must be an object';
+    const rows = gap.value;
+    if (rows !== undefined && rows !== null) {
+      if (!Array.isArray(rows)) return 'content_gap.value must be a list';
+      for (const r of rows) {
+        if (!isObj(r) || typeof r.page !== 'string') return 'content_gap rows must be objects with a page';
+        if (r.uncovered !== undefined && r.uncovered !== null && (!Array.isArray(r.uncovered) || !r.uncovered.every(isObj))) return 'content_gap uncovered must be a list of objects';
+      }
+    }
+  }
+  for (const k of ['route', 'update_calendar', 'sources', 'safety']) {
+    if (p[k] !== undefined && p[k] !== null && !isObj(p[k])) return k + ' must be an object';
+  }
   return null;
 }
 

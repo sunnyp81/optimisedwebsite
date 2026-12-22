@@ -25,10 +25,13 @@ export function randomToken(bytes = 32): string {
   return b64url(b);
 }
 
+// Both inputs are fixed-size digests here, so their lengths are not secret.
 export function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
-  let diff = a.length ^ b.length;
-  const n = Math.max(a.length, b.length);
-  for (let i = 0; i < n; i++) diff |= (a[i % a.length] ?? 0) ^ (b[i % b.length] ?? 0);
+  if (a.length !== b.length) return false;
+  const native = (crypto.subtle as unknown as { timingSafeEqual?: (x: ArrayBufferView, y: ArrayBufferView) => boolean }).timingSafeEqual;
+  if (typeof native === 'function') return native.call(crypto.subtle, a, b);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
   return diff === 0;
 }
 
@@ -52,7 +55,7 @@ export async function verifyPassword(password: string, stored: string | undefine
   if (salt.length < 16 || expected.length !== 32) return false;
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = new Uint8Array(
-    await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256),
+    await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: salt as BufferSource, iterations }, key, 256),
   );
   return timingSafeEqual(bits, expected);
 }

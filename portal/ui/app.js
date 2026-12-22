@@ -61,9 +61,9 @@
   const norec=(what)=>`<div class="norec">${IC.info}<span>${what||'No owner records for this yet.'} Nothing is shown as zero.</span></div>`;
   const note=(ic,html)=>html?`<div class="note">${ic}<span>${html}</span></div>`:'';
   function kpi(o,click){ const tag=click?'button':'div';
-    const val=o.na?`<span class="tv na">${o.na}</span>`:`<span class="tv tn"><span data-n="${o.n}" data-dec="${o.dec||0}" data-pre="${o.pre||''}">${o.v}</span>${o.of?`<small>${o.of}</small>`:''}</span>`;
+    const val=o.na?`<span class="tv na">${o.na}</span>`:`<span class="tv tn"><span data-n="${Number(o.n)}" data-dec="${Number(o.dec)||0}" data-pre="${esc(o.pre||'')}">${o.v}</span>${o.of?`<small>${o.of}</small>`:''}</span>`;
     const flat=o.dir==='dnflat'||o.dir==='upflat';
-    const bd=o.bd?`<span class="bd ${flat?'flat dn':o.dir||''}">${o.dir==='down'||o.dir==='dnflat'?IC.dn:o.dir==='flat'?'':IC.up}${o.bd}</span>`:'';
+    const bd=o.bd?`<span class="bd ${flat?'flat dn':o.dir||''}">${o.dir==='down'||o.dir==='dnflat'?IC.dn:o.dir==='flat'?'':IC.up}${esc(o.bd)}</span>`:'';
     return `<${tag} class="kpi" ${click?`type="button" data-m="${o.k}" aria-pressed="${o.k===metric}"`:''}><span class="kh">${o.ic.replace('<svg','<svg class="ki"')}${o.label}${click?`<span class="arr" aria-hidden="true">${IC.arr}</span>`:''}</span><span class="kv">${val}${bd}</span><span class="ks"><span class="w">${o.w||''}</span>${o.l2?`<span>${o.l2}</span>`:''}${o.cau?`<span class="cau">${IC.al}${o.cau}</span>`:''}</span></${tag}>`; }
   const bars=(rows,max,o={})=>`<ul class="bl">${rows.map(r=>`<li class="${r.ctx?'ctx':''}"><span class="nm">${r.n}${r.tag?`<em>${r.tag}</em>`:''}</span><span class="vl tn">${r.vt||num(r.v)}${r.vs?`<small>${r.vs}</small>`:''}</span><span class="bt">${(r.parts||[[r.v,'']]).map(p=>`<i class="${p[1]}" style="width:${Math.max(1.5,p[0]/(max||1)*100)}%"></i>`).join('')}</span>${r.sm?`<span class="sm">${r.sm}</span>`:''}</li>`).join('')}</ul>`;
   const arr=x=>Array.isArray(x)?x:[];
@@ -144,7 +144,7 @@
 
   /* ================= owner records ================= */
   const pageName=key=>{ const n=D(); if(n&&n.key===key) return lc(n.name); const p=String(key).split(':').slice(1).join(':'); const seg=p.split('/').filter(Boolean).pop()||p; const s=seg.replace(/[-_]+/g,' '); return s.charAt(0).toUpperCase()+s.slice(1); };
-  function logRows(){ const L=arr(R.log&&R.log.rows).map(r=>({date:r[0],title:esc(r[1]),note:esc(r[2]||''),kind:r[3]||'',label:esc(r[4]||''),own:false}));
+  function logRows(){ const L=arr(R.log&&R.log.rows).filter(r=>Array.isArray(r)&&/^\d{4}-(0[1-9]|1[0-2])(-\d{2})?$/.test(String(r[0]))).map(r=>({date:r[0],title:esc(r[1]),note:esc(r[2]||''),kind:r[3]||'',label:esc(r[4]||''),own:false}));
     for(const e of V.events){ if(e.action==='undo') continue; const nm=esc(pageName(e.key));
       L.push({date:e.at.slice(0,10),title:e.action==='approve'?`You approved the ${nm} draft`:`You said not now to the ${nm} draft`,note:'',kind:'you',label:e.action==='approve'?'Approved':'Not now',own:true,at:e.at}); }
     const key=r=>r.at||(r.date.length===7?r.date+'-00':r.date+'T00'); return L.sort((a,b)=>key(b)>key(a)?1:key(b)<key(a)?-1:0); }
@@ -298,7 +298,7 @@
   function coverHTML(){ const CV=R.coverage||{}, f=V.feed;
     const from=CV.from||f.first, to=CV.to||addD(f.last||V.today,14); if(!from) return norec('No dates yet.');
     const CN=Math.max(1,days(from,to)), cd=s=>days(from,s), cp=v=>(Math.max(0,Math.min(CN,v))/CN*100).toFixed(2)+'%';
-    const blk=(a,b,c,t)=>`<span class="blk ${c||''}" style="left:${cp(cd(a))};width:calc(${cp(cd(b)+1)} - ${cp(cd(a))})" title="${esc(t)}"></span>`;
+    const blk=(a,b,c,t)=>`<span class="blk ${c==='c2'||c==='nd'?c:''}" style="left:${cp(cd(a))};width:calc(${cp(cd(b)+1)} - ${cp(cd(a))})" title="${esc(t)}"></span>`;
     const pt=(a,o,t)=>`<span class="pt ${o?'o':''}" style="left:${cp(cd(a))}" title="${esc(t)}"></span>`;
     const cap=(a,t,l)=>`<span class="cap ${l?'l':''}" style="left:${cp(cd(a))}">${esc(t)}</span>`;
     const segs=[]; if(f.first){ let s=f.series, a=s[0].d, p=a; for(let i=1;i<s.length;i++){ if(days(p,s[i].d)>1){ segs.push([a,p]); a=s[i].d; } p=s[i].d; } segs.push([a,p]); }
@@ -421,7 +421,7 @@
     const xt=(ph?[1,10,20,40,80]:[1,5,10,20,30,40,60,80]).map(p=>`<text class="ax tn" x="${x(p)}" y="${B+20}" text-anchor="middle">${p}</text>`).join('')+`<text class="ax" x="${W-Rr}" y="${B+34}" text-anchor="end">Average position, 1 is the top (axis stretched near the top)</text>`;
     const dots=PG.map((p,k)=>[p,k]).sort((a,b)=>b[0][2]-a[0][2]).map(([p,k])=>{const near=p[3]<=20, r=(ph?3.5:4.5)+Math.sqrt(p[2])*(ph?1.8:2.3);
       return `<circle class="sd" cx="${x(p[3]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="${r.toFixed(1)}" data-p="${k}" style="${near?'fill:var(--s-cur);fill-opacity:.85;stroke:var(--card);stroke-width:2':'fill:var(--card);stroke:var(--ink3);stroke-width:1.6'}"/>`;}).join('');
-    const labels=PG.filter(p=>lab[p[0]]&&!(ph&&!phl.includes(p[0]))).map(p=>{const o=lab[p[0]];return `<text class="scl" x="${x(p[3])+o[0]}" y="${y(p[1])+o[1]}" text-anchor="${esc(o[2])}">${esc(p[0])}</text>`;}).join('');
+    const labels=PG.filter(p=>lab[p[0]]&&!(ph&&!phl.includes(p[0]))).map(p=>{const o=lab[p[0]];return `<text class="scl" x="${x(p[3])+Number(o[0])}" y="${y(p[1])+Number(o[1])}" text-anchor="${esc(o[2])}">${esc(p[0])}</text>`;}).join('');
     const close=PG.filter(p=>p[3]>10&&p[3]<=20).length;
     cb.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="${PG.length} pages by average position and impressions, ${esc(R.pages.window||'')}. ${close} pages sit between positions 11 and 20.">
       <rect x="${x(1)}" y="${T-22}" width="${x(10.5)-x(1)}" height="${B-T+22}" style="fill:var(--band)" rx="8"/>
@@ -463,7 +463,7 @@
     const prevState=state, prevAt=n.stateAt, prevEvents=V.events.slice();
     state=action==='approve'?'approved':action==='hold'?'held':'open'; n.stateAt=new Date().toISOString(); justActed=true;
     V.events.push({key:n.key,action,at:n.stateAt}); paintState(true);
-    try{ const r=await fetch('/portal/api/decision',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({p:V.property.id,key:n.key,action})});
+    try{ const r=await fetch('/portal/api/decision',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({p:V.property.id,key:n.key,rev:n.rev,action})});
       if(r.status===401){ location.href='/portal/login'; return; }
       const j=await r.json(); if(!r.ok) throw new Error(j.error||'failed'); n.stateAt=j.at; V.events[V.events.length-1].at=j.at; n.state=j.state;
       toast(action==='approve'?'Approved and saved.':action==='hold'?'Saved: not now.':'Undone and saved.');

@@ -1,9 +1,8 @@
-import { createSession, getSession, loginBlocked, recordAttempt } from '../../portal/lib/auth';
-import { verifyPassword } from '../../portal/lib/crypto';
+import { createSession, finishAttempt, getSession, reserveAttempt, trustDevice } from '../../portal/lib/auth';
+import { randomToken, verifyPassword } from '../../portal/lib/crypto';
 import { esc, html, redirect, sameOrigin } from '../../portal/lib/http';
 import type { Ctx } from '../../portal/lib/types';
 import { LOGIN_HTML } from '../../portal/lib/ui.generated';
-import { randomToken } from '../../portal/lib/crypto';
 
 function page(msg: string, status: number): Response {
   const nonce = randomToken(16);
@@ -19,7 +18,7 @@ export const onRequestGet = async ({ request, env }: Ctx) => {
 export const onRequestPost = async ({ request, env }: Ctx) => {
   const db = env.PORTAL_DB!;
   if (!sameOrigin(request)) return page('Please sign in from this page.', 403);
-  if (await loginBlocked(request, env, db)) return page('Too many tries. Wait 15 minutes, then try again.', 429);
+  if (Number(request.headers.get('Content-Length') || '0') > 4096) return page('Please enter your password.', 413);
   let password = '';
   try {
     const form = await request.formData();
@@ -27,8 +26,13 @@ export const onRequestPost = async ({ request, env }: Ctx) => {
   } catch {
     return page('Please enter your password.', 400);
   }
+  const attempt = await reserveAttempt(request, env, db);
+  if (!attempt) return page('Too many tries. Wait 15 minutes, then try again.', 429);
   const ok = await verifyPassword(password, env.PORTAL_PASSWORD_HASH);
-  await recordAttempt(request, env, db, ok);
+  await finishAttempt(db, attempt, ok);
   if (!ok) return page('That password did not work.', 401);
-  return redirect('/portal/', 303, { 'Set-Cookie': await createSession(env, db) });
+  const h = new Headers({ Location: '/portal/' });
+  h.append('Set-Cookie', await createSession(env, db));
+  if (!attempt.knownDevice) h.append('Set-Cookie', await trustDevice(db));
+  return new Response(null, { status: 303, headers: h });
 };
