@@ -18,7 +18,7 @@ export const MESSAGES: Record<string, string> = {
 const NOTES: Record<string, [string, boolean]> = {
   connected: ['Connected. Checking each site below.', true],
   saved: ['Saved. Now connect Google.', true],
-  removed: ['That login was removed.', true],
+  removed: ['That login was removed. Figures already read are kept.', true],
   cancelled: ['The Google sign-in was cancelled. Nothing was saved.', false],
   bad_state: ['That sign-in took too long or came from another window. Please try again.', false],
   missing_permission: ['Google needs both boxes ticked: Search Console and Analytics. Nothing was saved. Please try again and tick both.', false],

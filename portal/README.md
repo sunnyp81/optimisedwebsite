@@ -77,7 +77,7 @@ the site is reported as `HELD` and nothing is sent for it. The portal marks thes
 day always wins over a rebuilt one.
 
 A total saved on the day may be up to two days' worth lower than the rebuilt one, because the collector counts days Google
-has not delivered yet as zero. It may never be higher.
+has not delivered yet as zero. It may never be higher, and at least one control day must agree in full.
 
 ## Google connection
 
@@ -93,7 +93,9 @@ has not delivered yet as zero. It may never be higher.
   portal calls it in the background when a site is opened. An error or an empty reply never changes stored figures.
 - Which Analytics property belongs to which site is kept in the `site_source` table, not in this repo.
 - Days with no run are worked out from those daily figures with the collector's own windows and marked "read straight from Google".
-  Each metric is used only if it agrees with at least 80% of the real runs. Otherwise Data health says it doesn't match.
-- Runs saved before Google had delivered the newest days read low. Where the connection covers them they are shown in full, and
+  A source is used only if every figure from it agrees with at least 80% of the real runs (three or more). Otherwise Data health
+  says it doesn't match. Days after the last run are added only when every headline total is available.
+- Runs saved before Google had delivered the newest days read low. A run that equals Google's figure without its newest one to
+  three days is shown in full, and
   Data health says how many. The stored runs are never changed.
 - `PORTAL_GOOGLE_TEST` points local tests at a stand-in. It is ignored unless the portal itself is on localhost or 127.0.0.1.

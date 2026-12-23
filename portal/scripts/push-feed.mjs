@@ -62,23 +62,23 @@ for (const f of git('ls-tree', '-r', '--name-only', upstream, '--', 'memory/grow
 // The figures the portal stores, for comparing a rebuilt day with the run saved that day. Google and Analytics still
 // adjust recent days, so small differences are expected: 10%, or a handful of clicks, visits or impressions.
 // Search Console totals saved on the day are often a day or two short, because the collector runs before Google has
-// delivered the newest days and counts them as zero. The last number is the days in the window: such a total may be
-// lower than the rebuilt one by up to two days' worth, but never higher.
+// delivered the newest days and counts them as zero. The last number is the days in the window: with allowShort, such a
+// total may be lower than the rebuilt one by up to two days' worth, but never higher.
 function figures(p) {
   const s = p?.signals || {};
   const trend = s.trend || {};
   return {
-    clk28: [trend.clicks?.cur, 5, false, 28], pct: [trend.change_pct, 10, true], clk7: [s.halt?.value?.last7, 5, false, 7], imp7: [s.cliff?.value?.last7, 60, false, 7],
+    clk28: [trend.clicks?.cur, 5, false, 28], pct: [trend.change_pct, 10, true, 28], clk7: [s.halt?.value?.last7, 5, false, 7], imp7: [s.cliff?.value?.last7, 60, false, 7],
     org28: [s.organic_sessions?.value?.sessions, 6], ai28: [s.ai_referrals?.status === 'unknown' ? null : s.ai_referrals?.value, 6],
   };
 }
-function differences(real, made) {
+function differences(real, made, allowShort) {
   const a = figures(real), b = figures(made), bad = [];
   for (const k of Object.keys(a)) {
     const x = a[k][0], y = b[k][0], hasX = typeof x === 'number', hasY = typeof y === 'number';
     if (!hasX && !hasY) continue;
     if (hasX !== hasY) { bad.push(`${k} ${hasX ? x : 'none'} then, ${hasY ? y : 'none'} rebuilt`); continue; }
-    const slack = a[k][2] ? a[k][1] : Math.max(a[k][1], Math.abs(x) * 0.1), short = a[k][3] ? (y * 2) / a[k][3] : 0;
+    const slack = a[k][2] ? a[k][1] : Math.max(a[k][1], Math.abs(x) * 0.1), short = allowShort && a[k][3] ? ((a[k][2] ? 100 + y : y) * 2) / a[k][3] : 0;
     if (x - y > slack || y - x > slack + short) bad.push(`${k} ${x} then, ${y} rebuilt`);
   }
   return bad;
@@ -87,19 +87,22 @@ function differences(real, made) {
 function heldReason(s, file, commits) {
   if (file?.schema !== 1 || file.domain !== s || !Array.isArray(file.runs) || !Array.isArray(file.controls)) return 'unexpected file shape';
   if (!file.runs.every((r) => r?.backfill === true && /^rebuilt-\d{4}-\d{2}-\d{2}$/.test(r.generation_id))) return 'a run is not marked as rebuilt';
-  let compared = 0;
+  let compared = 0, exact = 0;
   for (const c of file.controls) {
     const day = String(c?.generated_at).slice(0, 10);
     for (const v of commits.filter((x) => x.day === day)) {
       const real = JSON.parse(git('show', `${v.h}:memory/growth/${s}/diagnosis.json`));
       if (String(real.generated_at).slice(0, 10) !== day) continue;
-      const bad = differences(real, c);
+      const bad = differences(real, c, true);
       if (bad.length) return `${day} differs: ${bad.join('; ')}`;
       compared++;
+      if (!differences(real, c, false).length) exact++;
       break;
     }
   }
-  return compared >= 2 ? null : `only ${compared} control days could be compared`;
+  if (compared < 2) return `only ${compared} control days could be compared`;
+  // Short totals are only believed when another control day agrees in full, which shows it is the same property.
+  return exact ? null : 'no control day agrees in full';
 }
 
 const now = Date.now();

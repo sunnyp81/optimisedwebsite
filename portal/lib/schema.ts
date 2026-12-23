@@ -39,7 +39,7 @@ const STATEMENTS = [
   // Which Analytics property belongs to which site. Filled in by the operator, not kept in this repo.
   `CREATE TABLE IF NOT EXISTS site_source (property_id TEXT PRIMARY KEY, ga4 TEXT)`,
   `CREATE TABLE IF NOT EXISTS google_sync (
-    property_id TEXT NOT NULL, source TEXT NOT NULL, login_id TEXT, from_d TEXT, to_d TEXT,
+    property_id TEXT NOT NULL, source TEXT NOT NULL, login_id TEXT, prop TEXT, from_d TEXT, to_d TEXT,
     tried_at INTEGER NOT NULL, ok_at INTEGER, error TEXT, PRIMARY KEY (property_id, source))`,
   `CREATE TABLE IF NOT EXISTS google_day (
     property_id TEXT NOT NULL, metric TEXT NOT NULL, d TEXT NOT NULL, value REAL NOT NULL,

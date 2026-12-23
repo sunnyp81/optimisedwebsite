@@ -53,7 +53,7 @@ const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 export async function buildView(db: D1Database, propertyId: string) {
   const prop = await db.prepare('SELECT id, name, initials FROM property WHERE id = ?').bind(propertyId).first<{ id: string; name: string; initials: string }>();
   if (!prop) return null;
-  const [obs, diag, rec, evs, nDiag, reb, gDay, gSync, gLogin] = await db.batch([
+  const [obs, diag, rec, evs, nDiag, reb, gDay, gSync, gLogin, gSite] = await db.batch([
     db.prepare('SELECT run_id, metric, as_of, value, status FROM observation WHERE property_id = ? ORDER BY as_of, run_id').bind(propertyId),
     db.prepare(LATEST_DIAGNOSIS).bind(propertyId),
     db.prepare("SELECT generated_at, received_at, payload FROM import_run WHERE property_id = ? AND kind = 'records' ORDER BY received_at DESC, id DESC LIMIT 1").bind(propertyId),
@@ -63,6 +63,7 @@ export async function buildView(db: D1Database, propertyId: string) {
     db.prepare('SELECT metric, d, value FROM google_day WHERE property_id = ?').bind(propertyId),
     db.prepare('SELECT source, from_d, to_d, tried_at, ok_at, error FROM google_sync WHERE property_id = ?').bind(propertyId),
     db.prepare("SELECT COUNT(*) AS n, SUM(CASE WHEN status = 'ok' THEN 1 ELSE 0 END) AS good FROM google_login"),
+    db.prepare('SELECT ga4 FROM site_source WHERE property_id = ?').bind(propertyId),
   ]);
 
   // One point per collection date; a later run on the same date replaces an earlier one.
@@ -106,6 +107,7 @@ export async function buildView(db: D1Database, propertyId: string) {
   const cover = new Map<string, { from: string; to: string }>();
   const differs = new Set<string>();
   const completed: string[] = [];
+  const fixes: [Point, string, number][] = [];
   const gs = gSync.results as { source: string; from_d: string | null; to_d: string | null; tried_at: number; ok_at: number | null; error: string | null }[];
   for (const c of gs) if (c.from_d && c.to_d) cover.set(c.source, { from: c.from_d, to: c.to_d });
   if (firstRun && lastRun && cover.size) {
@@ -125,37 +127,61 @@ export async function buildView(db: D1Database, propertyId: string) {
     // zero, so a run also agrees when it equals Google's figure without those days.
     const real = runDays.filter((x) => !rebuiltDays.includes(x));
     const checks = [0, 1, 2, 3].map((late) => new Map(directPoints(real, daily, cover, clk28, late).map((p) => [p.d, p])));
-    const agreed = new Set<string>();
+    // For one run and figure: how many of the newest days were missing (0 to 3), or -1 when nothing fits.
+    const missing = (day: string, metric: string): number | null => {
+      const b = byDate.get(day)![metric];
+      if (typeof b !== 'number' || typeof checks[0].get(day)?.[metric] !== 'number') return null;
+      let best = -1, off = Infinity;
+      checks.forEach((c, late) => {
+        const a = c.get(day)![metric] as number, gap = Math.abs(a - b);
+        if (gap <= Math.max(2, 0.05 * Math.max(a, b)) && gap < off) { best = late; off = gap; }
+      });
+      return best;
+    };
+    const filled = directPoints(want, daily, cover, clk28);
+    const seen = new Set<string>();
     for (const metric of Object.keys(METRIC_SOURCE)) {
-      let n = 0, same = 0;
+      let n = 0, same = 0, some = false;
       for (const day of real) {
-        const b = byDate.get(day)![metric];
-        if (typeof b !== 'number' || typeof checks[0].get(day)?.[metric] !== 'number') continue;
+        const m = missing(day, metric);
+        if (m === null) continue;
         n++;
-        if (checks.some((c) => { const a = c.get(day)![metric] as number; return Math.abs(a - b) <= Math.max(2, 0.05 * Math.max(a, b)); })) same++;
+        if (m >= 0) same++;
+        if ((byDate.get(day)![metric] as number) > 0) some = true;
       }
-      if (n && same >= 0.8 * n) agreed.add(metric);
-      else if (n) differs.add(METRIC_SOURCE[metric]);
+      if (!n) continue;
+      seen.add(METRIC_SOURCE[metric]);
+      // Runs of nothing but zeros prove little, so they only count while Google has next to nothing as well.
+      const blank = !some && filled.some((p) => ((p[metric] as number) || 0) > 2);
+      if (n < 3 || same < 0.8 * n || blank) differs.add(METRIC_SOURCE[metric]);
     }
-    // Totals saved before Google had every day are shown in full. The stored runs are not changed.
+    // One figure that disagrees rules out its whole source, which is what Data health says.
+    const agreed = (metric: string) => seen.has(METRIC_SOURCE[metric]) && !differs.has(METRIC_SOURCE[metric]);
+    // A total saved before Google had every day is shown in full, only on days where that is what the numbers show.
+    // The stored runs are not changed.
     for (const day of real) {
-      const p = byDate.get(day)!, full = checks[0].get(day);
+      const p = byDate.get(day)!;
       let short = false;
       for (const metric of ['clk28', 'clk7', 'imp7']) {
-        const a = full?.[metric], b = p[metric];
-        if (agreed.has(metric) && typeof a === 'number' && typeof b === 'number' && a > b) { p[metric] = a; short = true; }
+        if (!agreed(metric) || (missing(day, metric) ?? 0) < 1) continue;
+        const a = checks[0].get(day)![metric] as number;
+        if (a > (p[metric] as number)) { fixes.push([p, metric, a]); short = true; }
       }
-      if (short) {
-        completed.push(day);
-        const now = p.clk28, was = p.clk28_prior;
-        if (typeof p.clk28_pct === 'number' && typeof now === 'number' && typeof was === 'number' && was > 0) p.clk28_pct = Math.round((now / was - 1) * 1000) / 10;
-      }
+      if (short) completed.push(day);
     }
+    for (const [p, metric, a] of fixes) {
+      p[metric] = a;
+      if (metric === 'clk28' && typeof p.clk28_pct === 'number' && typeof p.clk28_prior === 'number' && p.clk28_prior > 0) p.clk28_pct = Math.round((a / p.clk28_prior - 1) * 1000) / 10;
+    }
+    const NOW = ['clk28', 'clk7', 'imp7', 'org28', 'ai28'];
     const pts: Point[] = [];
-    for (const p of directPoints(want, daily, cover, clk28)) {
+    for (const p of filled) {
       const kept = { d: p.d } as Point;
-      for (const metric of agreed) if (typeof p[metric] === 'number') kept[metric] = p[metric] as number;
-      if (Object.keys(kept).length > 1) pts.push(kept);
+      for (const metric of Object.keys(METRIC_SOURCE)) if (agreed(metric) && typeof p[metric] === 'number') kept[metric] = p[metric] as number;
+      // A day counts only with a current total on it, not just a comparison. After the last run it needs every total
+      // that run had, so the headline figures never go blank or change window.
+      const need = p.d > lastRun ? NOW.filter((k) => typeof lastRunPt![k] === 'number') : [];
+      if (NOW.some((k) => typeof kept[k] === 'number') && need.every((k) => typeof kept[k] === 'number')) pts.push(kept);
     }
     for (const p of pts) byDate.set(p.d, p);
     direct = ranges(pts.map((p) => p.d));
@@ -271,8 +297,12 @@ export async function buildView(db: D1Database, propertyId: string) {
       logins: Number((gLogin.results[0] as { n: number } | undefined)?.n ?? 0),
       good: Number((gLogin.results[0] as { good: number | null } | undefined)?.good ?? 0),
       sources: gs.map((c) => ({ source: c.source, to: c.to_d, at: c.ok_at, error: c.error, differs: differs.has(c.source) })),
-      // The page asks for a fresh read when nothing has been read in the last hour.
-      due: Number((gLogin.results[0] as { good: number | null } | undefined)?.good ?? 0) > 0 && !gs.some((c) => c.tried_at > Date.now() / 1000 - 3600),
+      // The page asks for a fresh read when a source has not been read in the last hour, or failed over five minutes ago.
+      due: Number((gLogin.results[0] as { good: number | null } | undefined)?.good ?? 0) > 0
+        && ['gsc', ...((gSite.results[0] as { ga4: string | null } | undefined)?.ga4 ? ['ga4'] : [])].some((x) => {
+          const c = gs.find((y) => y.source === x);
+          return !c || c.tried_at < Date.now() / 1000 - (c.error ? 300 : 3600);
+        }),
     },
     update,
     route,

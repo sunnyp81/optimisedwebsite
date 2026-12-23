@@ -190,7 +190,7 @@
   const GERR={no_access:'no access with your logins',api_off:'the API is switched off in Google',expired:'needs signing in again',bad_client:'Google refused the app details',busy:'Google is busy',no_answer:'Google did not answer'};
   function googleHTML(){ const g=V.google||{logins:0,good:0,sources:[]}, nm={gsc:'Search Console',ga4:'Analytics'};
     const st=(s)=>{ const r=arr(g.sources).find(x=>x.source===s); return `<li><i class="${r&&!r.error&&!r.differs&&r.to?'':'o'}"></i>${nm[s]}<span>${!r?'Not read yet':r.error?GERR[r.error]||GERR.no_answer:r.differs?'does not match the daily run, so not used':r.to?`Read to ${fd(r.to)}`:'Nothing yet'}</span></li>`; };
-    if(!g.logins) return `<p class="cmpcap" style="margin:4px 0 14px;font-size:14px;color:var(--ink2)">Not connected. Once it is, the portal reads Search Console and Analytics itself, so a missed daily run leaves no hole in the charts.</p><a class="btn2" href="/portal/google">Connect Google${IC.ar}</a>`;
+    if(!g.logins) return `<p class="cmpcap" style="margin:4px 0 14px;font-size:14px;color:var(--ink2)">${arr(g.sources).some(x=>x.to)?'Not connected now. Figures already read are kept, and nothing new is read until you connect again.':'Not connected. Once it is, the portal reads Search Console and Analytics itself, so a missed daily run leaves no hole in the charts.'}</p><a class="btn2" href="/portal/google">Connect Google${IC.ar}</a>`;
     return `${g.good<g.logins?`<p class="cmpcap" style="margin:4px 0 10px;font-size:14px;color:var(--warn)">A Google login needs signing in again.</p>`:''}<ul class="srcs">${st('gsc')}${st('ga4')}</ul><a class="btn2" style="margin-top:14px" href="/portal/google">Manage connection${IC.ar}</a>`; }
 
   /* ================= screens ================= */
@@ -556,7 +556,8 @@
   const stored=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
   // Asks for a fresh read from Google at most once an hour, in the background. The screen is redrawn only if something new came in.
   async function readGoogle(){ if(!V.google||!V.google.due) return; const id=V.property.id;
-    try{ const r=await fetch('/portal/api/google',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({p:id})}); const j=await r.json(); if(!r.ok||!j.changed) return;
+    try{ const r=await fetch('/portal/api/google',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({p:id})}); const j=await r.json(); if(!r.ok) return;
+      const was=k=>(arr(V.google.sources).find(x=>x.source===k)||{}).error||null, news=['gsc','ga4'].some(k=>j[k]&&(j[k].error||null)!==was(k)); if(!j.changed&&!news) return;
       const d=await fetch('/portal/api/data?p='+encodeURIComponent(id),{credentials:'same-origin',cache:'no-store'}); if(!d.ok) return; const n=await d.json();
       if(busy||n.property.id!==V.property.id) return; V=n; R=(n.records&&typeof n.records==='object')?n.records:{}; state=n.decision?n.decision.state:'open';
       app.classList.remove('intro'); const y=scrollY; setScreen(scr,true); app.classList.remove('intro'); scrollTo({top:y}); }catch(e){} }

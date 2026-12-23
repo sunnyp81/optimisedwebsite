@@ -14,6 +14,8 @@ const FRESH = 3600; // seconds before a site is read again
 const RETRY = 300; // seconds before a failed read is tried again
 const RECENT = 10; // days re-read each time, because Google still adjusts recent days
 const TIMEOUT = 9000;
+const MAX_DAYS = 540; // furthest back a site is read, well inside the 1,000 rows asked for
+const MAX_LOGINS = 10;
 
 const nowS = () => Math.floor(Date.now() / 1000);
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -31,11 +33,12 @@ export class GoogleError extends Error {
 
 interface Hosts { auth: string; token: string; revoke: string; gsc: string; ga4: string }
 
-// Tests on this machine can point at a stand-in for Google. On any other host the setting is ignored.
+// Tests on this machine can point at a stand-in for Google. It must itself be on localhost, which a live Worker cannot reach,
+// so this setting can never send a secret to another address. On any other host it is ignored.
 export function hosts(env: Env, requestUrl: string): Hosts {
   const h = new URL(requestUrl).hostname;
   const t = env.PORTAL_GOOGLE_TEST;
-  if (t && (h === '127.0.0.1' || h === 'localhost')) return { auth: t + '/auth', token: t + '/token', revoke: t + '/revoke', gsc: t + '/gsc', ga4: t + '/ga4' };
+  if (t && /^http:\/\/localhost:\d{2,5}$/.test(t) && (h === '127.0.0.1' || h === 'localhost')) return { auth: t + '/auth', token: t + '/token', revoke: t + '/revoke', gsc: t + '/gsc', ga4: t + '/ga4' };
   return {
     auth: 'https://accounts.google.com/o/oauth2/v2/auth',
     token: 'https://oauth2.googleapis.com/token',
@@ -71,7 +74,9 @@ export async function saveApp(env: Env, db: D1Database, clientId: string, secret
 async function app(env: Env, db: D1Database): Promise<{ id: string; secret: string }> {
   const r = await db.prepare('SELECT client_id, secret FROM google_app WHERE id = 1').first<{ client_id: string; secret: string }>();
   if (!r) throw new GoogleError('no_app');
-  return { id: r.client_id, secret: await unseal(env.PORTAL_SEAL_KEY, 'google_app:' + r.client_id, r.secret) };
+  // It only fails to open if the encryption key has changed, and saving the details again puts that right.
+  const secret = await unseal(env.PORTAL_SEAL_KEY, 'google_app:' + r.client_id, r.secret).catch(() => { throw new GoogleError('bad_client'); });
+  return { id: r.client_id, secret };
 }
 
 /* ---------- sign-in ---------- */
@@ -123,35 +128,43 @@ export async function finishSignIn(env: Env, db: D1Database, requestUrl: string,
   const refresh = typeof body.refresh_token === 'string' ? body.refresh_token : '';
   const access = typeof body.access_token === 'string' ? body.access_token : '';
   const granted = new Set(String(typeof body.scope === 'string' ? body.scope : '').split(' '));
-  if (!refresh || !access || !granted.has(SCOPE_GSC) || !granted.has(SCOPE_GA4)) {
-    if (refresh || access) await revoke(env, requestUrl, refresh || access);
-    throw new GoogleError(refresh ? 'missing_permission' : 'refused');
-  }
   // The ID token comes straight from Google over TLS, so its account number can be used as it is. The email is never asked for.
   let sub = '';
   try {
     const p = String(body.id_token).split('.')[1];
-    const claims = JSON.parse(atob(p.replace(/-/g, '+').replace(/_/g, '/')));
-    if (typeof claims.sub === 'string') sub = claims.sub;
+    const c = JSON.parse(atob(p.replace(/-/g, '+').replace(/_/g, '/')));
+    if (typeof c.sub === 'string' && c.aud === a.id && /^(https:\/\/)?accounts\.google\.com$/.test(c.iss)) sub = c.sub;
   } catch { /* handled below */ }
-  if (!sub) throw new GoogleError('refused');
+  if (!sub || !refresh || !access) throw new GoogleError('refused');
   const id = (await sha256Hex('owp-g:' + sub)).slice(0, 24);
+  if (!granted.has(SCOPE_GSC) || !granted.has(SCOPE_GA4)) {
+    // Cancelling at Google ends every sign-in of that account, so it is only done when none is saved here.
+    const have = await db.prepare('SELECT 1 AS x FROM google_login WHERE id = ?').bind(id).first();
+    if (!have) await revoke(env, requestUrl, refresh);
+    throw new GoogleError('missing_permission');
+  }
   const sites = await listSites(env, requestUrl, access);
   const sealed = await seal(env.PORTAL_SEAL_KEY, 'google_login:' + id, refresh);
-  await db.batch([
+  const [saved] = await db.batch([
+    // Nothing is saved if the app details were changed while this sign-in was on its way.
     db
-      .prepare(`INSERT INTO google_login (id, n, refresh, sites, connected_at, status) VALUES (?, (SELECT COALESCE(MAX(n), 0) + 1 FROM google_login), ?, ?, ?, 'ok')
+      .prepare(`INSERT INTO google_login (id, n, refresh, sites, connected_at, status)
+        SELECT ?, (SELECT COALESCE(MAX(n), 0) + 1 FROM google_login), ?, ?, ?, 'ok' WHERE EXISTS (SELECT 1 FROM google_app WHERE id = 1 AND client_id = ?)
         ON CONFLICT(id) DO UPDATE SET refresh = excluded.refresh, sites = excluded.sites, connected_at = excluded.connected_at, status = 'ok'`)
-      .bind(id, sealed, JSON.stringify(sites), nowS()),
+      .bind(id, sealed, JSON.stringify(sites), nowS(), a.id),
     // Every site may be readable now, so let each be tried again at once.
     db.prepare('UPDATE google_sync SET tried_at = 0 WHERE error IS NOT NULL'),
   ]);
+  if (!Number(saved.meta?.changes || 0)) {
+    await revoke(env, requestUrl, refresh);
+    throw new GoogleError('bad_state');
+  }
 }
 
 export async function removeLogin(env: Env, db: D1Database, requestUrl: string, id: string): Promise<void> {
-  const r = await db.prepare('DELETE FROM google_login WHERE id = ? RETURNING refresh').bind(id).first<{ refresh: string }>();
+  const r = await db.prepare('SELECT refresh FROM google_login WHERE id = ?').bind(id).first<{ refresh: string }>();
   if (!r) return;
-  await db.prepare('UPDATE google_sync SET login_id = NULL WHERE login_id = ?').bind(id).run();
+  await db.batch([db.prepare('DELETE FROM google_login WHERE id = ?').bind(id), db.prepare('UPDATE google_sync SET login_id = NULL WHERE login_id = ?').bind(id)]);
   const token = await unseal(env.PORTAL_SEAL_KEY, 'google_login:' + id, r.refresh).catch(() => '');
   if (token) await revoke(env, requestUrl, token);
 }
@@ -166,7 +179,7 @@ async function accessToken(env: Env, db: D1Database, requestUrl: string, l: Logi
   const h = held.get(key);
   if (h && h.until > nowS()) return h.token;
   const a = await app(env, db);
-  const refresh = await unseal(env.PORTAL_SEAL_KEY, 'google_login:' + l.id, l.refresh);
+  const refresh = await unseal(env.PORTAL_SEAL_KEY, 'google_login:' + l.id, l.refresh).catch(() => { throw new GoogleError('expired'); });
   const { status, body } = await post(hosts(env, requestUrl).token, { grant_type: 'refresh_token', refresh_token: refresh, client_id: a.id, client_secret: a.secret });
   if (status !== 200 || typeof body.access_token !== 'string') {
     if (body.error === 'invalid_grant') {
@@ -176,6 +189,7 @@ async function accessToken(env: Env, db: D1Database, requestUrl: string, l: Logi
     throw new GoogleError(body.error === 'invalid_client' ? 'bad_client' : 'no_answer');
   }
   const life = typeof body.expires_in === 'number' ? body.expires_in : 0;
+  for (const [k, v] of held) if (v.until <= nowS()) held.delete(k);
   if (life > 120) held.set(key, { token: body.access_token, until: nowS() + life - 60 });
   return body.access_token;
 }
@@ -214,14 +228,27 @@ export function pickSite(domain: string, sites: string[]): string | null {
 }
 
 type Daily = Map<string, number>;
-const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : 0; };
+// A reply that is not shaped as expected is refused whole, so a missing number never becomes a zero.
+const num = (v: unknown): number => {
+  const n = typeof v === 'number' || (typeof v === 'string' && v !== '') ? Number(v) : NaN;
+  if (!Number.isFinite(n) || n < 0) throw new GoogleError('no_answer');
+  return n;
+};
+const list = (v: unknown): any[] => {
+  if (v === undefined) return [];
+  if (!Array.isArray(v)) throw new GoogleError('no_answer');
+  return v;
+};
+const dayIn = (d: unknown, from: string, to: string): string => {
+  if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d) || d < from || d > to) throw new GoogleError('no_answer');
+  return d;
+};
 
 async function gscDaily(h: Hosts, token: string, site: string, from: string, to: string): Promise<{ clk: Daily; imp: Daily }> {
   const j = await call(`${h.gsc}/sites/${encodeURIComponent(site)}/searchAnalytics/query`, token, { startDate: from, endDate: to, dimensions: ['date'], rowLimit: 1000 });
   const clk: Daily = new Map(), imp: Daily = new Map();
-  for (const r of Array.isArray(j.rows) ? j.rows : []) {
-    const d = r?.keys?.[0];
-    if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+  for (const r of list(j.rows)) {
+    const d = dayIn(r?.keys?.[0], from, to);
     clk.set(d, num(r.clicks));
     imp.set(d, num(r.impressions));
   }
@@ -239,10 +266,11 @@ async function ga4Daily(h: Hosts, token: string, prop: string, from: string, to:
   });
   if (!Array.isArray(j.reports) || j.reports.length !== 3) throw new GoogleError('no_answer');
   const read = (rep: any): Daily => {
-    const m: Daily = new Map();
-    for (const r of Array.isArray(rep?.rows) ? rep.rows : []) {
-      const d = r?.dimensionValues?.[0]?.value;
-      if (typeof d === 'string' && /^\d{8}$/.test(d)) m.set(`${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`, num(r?.metricValues?.[0]?.value));
+    const m: Daily = new Map(), rows = rep && typeof rep === 'object' ? list(rep.rows) : null;
+    if (!rows || (Number(rep.rowCount) || 0) > rows.length) throw new GoogleError('no_answer');
+    for (const r of rows) {
+      const d = String(r?.dimensionValues?.[0]?.value);
+      m.set(dayIn(`${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`, from, to), num(r?.metricValues?.[0]?.value));
     }
     return m;
   };
@@ -257,16 +285,18 @@ export async function syncSite(env: Env, db: D1Database, requestUrl: string, pro
     db.prepare("SELECT id, n, refresh, sites, status FROM google_login WHERE status = 'ok' ORDER BY n"),
     db.prepare('SELECT ga4 FROM site_source WHERE property_id = ?').bind(property),
     db.prepare('SELECT MIN(as_of) AS first FROM observation WHERE property_id = ?').bind(property),
-    db.prepare('SELECT source, login_id, from_d, to_d FROM google_sync WHERE property_id = ?').bind(property),
+    db.prepare('SELECT source, login_id, prop, from_d, to_d FROM google_sync WHERE property_id = ?').bind(property),
   ]);
-  const logins = lr.results as Login[];
+  const logins = (lr.results as Login[]).slice(0, MAX_LOGINS);
   if (!logins.length) return false;
-  const ga4 = (sr.results[0] as { ga4: string | null } | undefined)?.ga4 || null;
+  const mapped = (sr.results[0] as { ga4: string | null } | undefined)?.ga4 || '';
+  const ga4 = /^\d{3,15}$/.test(mapped) ? mapped : null;
   const first = (fr.results[0] as { first: string | null } | undefined)?.first || iso(Date.now());
-  const prev = new Map((yr.results as { source: string; login_id: string | null; from_d: string | null; to_d: string | null }[]).map((r) => [r.source, r]));
+  const prev = new Map((yr.results as { source: string; login_id: string | null; prop: string | null; from_d: string | null; to_d: string | null }[]).map((r) => [r.source, r]));
   const settled = addD(iso(Date.now()), -LAG);
   // 28 days before the first run, and the 28 before those, plus the two settling days.
-  const start = addD(first, -(56 + LAG));
+  const wanted = addD(first, -(56 + LAG)), oldest = addD(settled, -MAX_DAYS);
+  const start = wanted > oldest ? wanted : oldest;
   const h = hosts(env, requestUrl);
   let stored = false;
 
@@ -285,36 +315,44 @@ export async function syncSite(env: Env, db: D1Database, requestUrl: string, pro
     const order = [...logins].sort((a, b) => Number(b.id === p?.login_id) - Number(a.id === p?.login_id) || a.n - b.n);
     let error = 'no_access';
     for (const l of order) {
-      const site = source === 'gsc' ? pickSite(property, safeList(l.sites)) : null;
-      if (source === 'gsc' && !site) continue;
+      const gprop = source === 'gsc' ? pickSite(property, safeList(l.sites)) : ga4;
+      if (!gprop) continue;
       try {
         const token = await accessToken(env, db, requestUrl, l);
-        const covered = p && p.login_id === l.id && p.from_d && p.to_d && p.from_d <= start;
+        // Only recent days are read again, unless the figures would come from a different property in Google.
+        const covered = p && p.prop === gprop && p.from_d && p.to_d && p.from_d <= start;
         const from = covered ? (addD(p!.to_d!, -RECENT) > start ? addD(p!.to_d!, -RECENT) : start) : start;
         let sets: [string, Daily][], seen: Daily;
         if (source === 'gsc') {
-          const g = await gscDaily(h, token, site!, from, settled);
+          const g = await gscDaily(h, token, gprop, from, settled);
           sets = [['clk', g.clk], ['imp', g.imp]];
           seen = g.imp;
         } else {
-          const g = await ga4Daily(h, token, ga4!, from, settled);
+          const g = await ga4Daily(h, token, gprop, from, settled);
           sets = [['org', g.org], ['ai', g.ai]];
           seen = g.all;
         }
         // Google leaves out days with nothing on them. Days after its newest day are not in yet, so they stay unknown, never zero.
         const newest = [...seen.keys()].sort().pop() || null;
-        const read = newest && newest > settled ? settled : newest;
-        // Coverage never shrinks, and an empty reply writes nothing, so it cannot turn stored figures into zeros.
-        const to = covered && (!read || read < p!.to_d!) ? p!.to_d! : read;
+        const read = newest;
+        if (!read) {
+          // An empty reply changes nothing that is stored, so it can neither clear figures nor turn them into zeros.
+          await db.prepare('UPDATE google_sync SET ok_at = ?, error = NULL WHERE property_id = ? AND source = ?').bind(nowS(), property, source).run();
+          error = '';
+          break;
+        }
+        // Coverage never shrinks.
+        const to = covered && read < p!.to_d! ? p!.to_d! : read;
         const rows: unknown[][] = [];
-        if (read) for (const [metric, m] of sets) for (let d = from; d <= read; d = addD(d, 1)) rows.push([metric, d, m.get(d) ?? 0]);
-        // One JSON list per statement keeps this inside D1's limits.
-        await db.batch([
-          ...(covered ? [] : [db.prepare(`DELETE FROM google_day WHERE property_id = ? AND metric IN (${sets.map(() => '?').join(',')})`).bind(property, ...sets.map((s) => s[0]))]),
-          ...(rows.length ? [db.prepare("INSERT OR REPLACE INTO google_day (property_id, metric, d, value) SELECT ?, json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]') FROM json_each(?)").bind(property, JSON.stringify(rows))] : []),
-          db.prepare('UPDATE google_sync SET login_id = ?, from_d = ?, to_d = ?, ok_at = ?, error = NULL WHERE property_id = ? AND source = ?').bind(l.id, start, to, nowS(), property, source),
+        for (const [metric, m] of sets) for (let d = from; d <= read; d = addD(d, 1)) rows.push([metric, d, m.get(d) ?? 0]);
+        // One JSON list per statement keeps this inside D1's limits. All or nothing, and nothing if the login was removed meanwhile.
+        const still = 'EXISTS (SELECT 1 FROM google_login WHERE id = ? AND refresh = ?)';
+        const done = await db.batch([
+          ...(covered ? [] : [db.prepare(`DELETE FROM google_day WHERE property_id = ? AND metric IN (${sets.map(() => '?').join(',')}) AND ${still}`).bind(property, ...sets.map((s) => s[0]), l.id, l.refresh)]),
+          db.prepare(`INSERT OR REPLACE INTO google_day (property_id, metric, d, value) SELECT ?, json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]') FROM json_each(?) WHERE ${still}`).bind(property, JSON.stringify(rows), l.id, l.refresh),
+          db.prepare(`UPDATE google_sync SET login_id = ?, prop = ?, from_d = ?, to_d = ?, ok_at = ?, error = NULL WHERE property_id = ? AND source = ? AND ${still}`).bind(l.id, gprop, start, to, nowS(), property, source, l.id, l.refresh),
         ]);
-        stored = true;
+        if (Number(done[done.length - 1].meta?.changes || 0)) stored = true;
         error = '';
         break;
       } catch (e) {
@@ -364,28 +402,36 @@ export type DirectPoint = { d: string } & Record<string, number | string>;
 // stores when it runs before Google has delivered them.
 export function directPoints(days: string[], daily: Map<string, Daily>, cover: Map<string, { from: string; to: string }>, clk28: boolean, late = 0): DirectPoint[] {
   const out: DirectPoint[] = [];
-  const sum = (metric: string, src: string, end: string, n: number, skip = 0): number | null => {
+  // Running totals per figure, so any window is one subtraction however long the history gets.
+  const no = (d: string) => Math.round(ms(d) / DAY);
+  const run = new Map<string, { from: number; to: number; total: number[] }>();
+  for (const [metric, src] of [['clk', 'gsc'], ['imp', 'gsc'], ['org', 'ga4'], ['ai', 'ga4']]) {
     const c = cover.get(src), m = daily.get(metric);
-    const start = addD(end, -(n - 1));
-    if (!c || !m || start < c.from || end > c.to) return null;
-    let t = 0;
-    for (let d = start, stop = addD(end, -skip); d <= stop; d = addD(d, 1)) t += m.get(d) ?? 0;
-    return t;
+    if (!c || !m) continue;
+    const from = no(c.from), to = no(c.to), each = new Array<number>(Math.max(0, to - from + 1)).fill(0), total = [0];
+    for (const [d, v] of m) { const i = no(d) - from; if (i >= 0 && i < each.length) each[i] = v; }
+    for (const v of each) total.push(total[total.length - 1] + v);
+    run.set(metric, { from, to, total });
+  }
+  const sum = (metric: string, end: number, n: number, skip = 0): number | null => {
+    const r = run.get(metric), start = end - n + 1;
+    if (!r || start < r.from || end > r.to) return null;
+    return r.total[end - skip - r.from + 1] - r.total[start - r.from];
   };
   for (const d of days) {
-    const end = addD(d, -LAG), p: DirectPoint = { d };
+    const end = no(d) - LAG, p: DirectPoint = { d };
     const put = (k: string, v: number | null) => { if (v !== null) p[k] = v; };
     if (clk28) {
-      put('clk28', sum('clk', 'gsc', end, 28, late));
-      put('clk28_prior', sum('clk', 'gsc', addD(end, -28), 28));
+      put('clk28', sum('clk', end, 28, late));
+      put('clk28_prior', sum('clk', end - 28, 28));
     }
-    put('clk7', sum('clk', 'gsc', end, 7, late));
-    put('clk7_base', sum('clk', 'gsc', addD(end, -15), 7));
-    put('imp7', sum('imp', 'gsc', end, 7, late));
-    put('imp7_prior', sum('imp', 'gsc', addD(end, -7), 7));
-    put('org28', sum('org', 'ga4', end, 28));
-    put('org28_prior', sum('org', 'ga4', addD(end, -28), 28));
-    put('ai28', sum('ai', 'ga4', end, 28));
+    put('clk7', sum('clk', end, 7, late));
+    put('clk7_base', sum('clk', end - 15, 7));
+    put('imp7', sum('imp', end, 7, late));
+    put('imp7_prior', sum('imp', end - 7, 7));
+    put('org28', sum('org', end, 28));
+    put('org28_prior', sum('org', end - 28, 28));
+    put('ai28', sum('ai', end, 28));
     if (Object.keys(p).length > 1) out.push(p);
   }
   return out;
