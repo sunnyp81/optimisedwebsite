@@ -4,7 +4,9 @@ import { ensureSchema } from './schema';
 import type { Ctx } from './types';
 
 // Paths under /portal that work without a session. Everything else needs one.
-const PUBLIC = new Set(['/portal/login', '/portal/make-hash', '/portal/api/ingest']);
+// /portal/google/back only hands Google's reply on to /portal/google/finish, which does need the session:
+// the browser does not send a SameSite=Strict cookie on the way back from another site.
+const PUBLIC = new Set(['/portal/login', '/portal/make-hash', '/portal/api/ingest', '/portal/google/back']);
 const NEEDS_NOTHING = new Set(['/portal/make-hash']);
 
 export function portalPath(url: URL): string {

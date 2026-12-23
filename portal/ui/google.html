@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Google connection · OptimisedWebsite portal</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Geist';font-weight:300 700;font-display:swap;src:url(/assets/portal/Geist.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0}
+body{padding:24px 16px 48px;background:#050506;color:#f4f4f6;font:15px/1.55 'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:0 auto;display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 4px}
+.top a{color:#b9b9c4;font-size:14px}
+h1{font-size:26px;font-weight:550;letter-spacing:-.02em;padding:6px 4px 0}
+.lead{color:#b9b9c4;padding:0 4px 4px}
+section{background:#0f0f11;border:1px solid #232329;border-radius:20px;padding:20px}
+h2{font-size:17px;font-weight:600;margin-bottom:6px}
+section>p{color:#b9b9c4;font-size:14.5px}
+ol{padding-left:22px;display:grid;gap:12px;margin:14px 0 4px}
+li::marker{color:#9191a0}
+a{color:#c4b5fd}
+b{font-weight:600}
+.copy{display:flex;gap:8px;margin-top:6px}
+.copy code{flex:1;min-width:0;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;background:#050506;border:1px solid #2e2e36;border-radius:10px;padding:9px 11px}
+label{display:block;font-size:13.5px;color:#c4c4cc;margin:16px 0 6px}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid #2e2e36;background:#050506;color:#fff}
+input:focus{outline:2px solid #a78bfa;outline-offset:1px;border-color:transparent}
+button,.btn{display:inline-block;font:inherit;font-weight:600;font-size:15px;padding:11px 18px;border-radius:12px;border:0;background:#fff;color:#050506;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{background:#e4e4e7}
+button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+.go{margin-top:16px}
+.quiet{background:transparent;color:#d4d4dc;border:1px solid #2e2e36;font-weight:500;font-size:13.5px;padding:7px 12px}
+.quiet:hover{background:#1b1b1f}
+.msg{padding:11px 14px;border-radius:12px;font-size:14.5px;border:1px solid rgba(163,230,53,.35);background:rgba(163,230,53,.08);color:#d9f99d}
+.msg.bad{border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.1);color:#fecaca}
+.rows{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:0}
+.rows li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #202025}
+.rows small{display:block;color:#9191a0;font-size:13px}
+.scw{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;color:#9191a0;font-size:13px;padding:6px 10px 6px 0}
+td{border-top:1px solid #202025;padding:10px 10px 10px 0;vertical-align:top}
+td:first-child{overflow-wrap:anywhere}
+.ok{color:#bef264}.no{color:#fcd34d}.off{color:#9191a0}
+details{margin-top:4px}summary{cursor:pointer;color:#b9b9c4;font-size:14px;padding:4px 0}
+</style>
+</head>
+<body>
+<main>
+__BODY__
+</main>
+<script nonce="__NONCE__">
+(()=>{
+  document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(b.dataset.copy); b.textContent='Copied'; }catch(e){ b.textContent='Select and copy'; } }));
+  const t=document.getElementById('sites'); if(!t) return;
+  const MSG=__MESSAGES__;
+  const day=d=>+d.slice(8)+' '+'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[+d.slice(5,7)-1];
+  const cell=(td,s)=>{ td.className=s.error?'no':s.to?'ok':'off'; td.textContent=s.error?(MSG[s.error]||MSG.no_answer):s.to?'Reading, to '+day(s.to):s.none||'Nothing yet'; };
+  // One site at a time: each is read from Google and its row updated.
+  (async()=>{ for(const tr of t.querySelectorAll('tr[data-p]')){ const c=tr.querySelectorAll('td');
+    try{ const r=await fetch('/portal/api/google',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({p:tr.dataset.p})});
+      if(r.status===401){ location.href='/portal/login'; return; }
+      const j=await r.json(); if(!r.ok) throw 0; cell(c[1],j.gsc); if(j.ga4) cell(c[2],j.ga4);
+    }catch(e){ c[1].className='no'; c[1].textContent='Could not check'; } }
+    const s=document.getElementById('check'); if(s) s.textContent='Checked just now.'; })();
+})();
+</script>
+</body>
+</html>

@@ -30,6 +30,7 @@ portal's D1 database and arrive through an authenticated upload.
   are written in one transaction, and re-sending a run fills in anything missing (`repaired`).
   Different content under a stored `generation_id` is refused (409) and writes nothing. The
   upload scripts only send the key to an https address and never follow a redirect.
+- `/portal/google` connects the owner's Google account, read-only (see below).
 - `/portal/make-hash` is a public helper page that turns a password into the hash line in the
   browser. Nothing is sent.
 
@@ -39,7 +40,9 @@ portal's D1 database and arrive through an authenticated upload.
    wanted). Tables are created on first use.
 2. Add two secrets: `PORTAL_PASSWORD_HASH` (the line from `/portal/make-hash`) and
    `PORTAL_INGEST_HASH` (printed by `node portal/scripts/make-ingest-token.mjs <private file>`).
-3. Redeploy so the bindings take effect.
+3. For the Google connection, add `PORTAL_SEAL_KEY`: 32 random bytes as base64url (43 characters). It encrypts the
+   Google app secret and sign-in tokens in the database. If it is lost or changed, connect Google again.
+4. Redeploy so the bindings take effect.
 
 ## Data
 
@@ -72,3 +75,25 @@ When the collector's daily runs are lost, Harness `bin/growth-backfill.py` can r
 3 days). Each file also rebuilds a few control days that do have a real run. If those don't agree with what was saved on the day,
 the site is reported as `HELD` and nothing is sent for it. The portal marks these days as "rebuilt later", and a run saved on the
 day always wins over a rebuilt one.
+
+A total saved on the day may be up to two days' worth lower than the rebuilt one, because the collector counts days Google
+has not delivered yet as zero. It may never be higher.
+
+## Google connection
+
+`/portal/google` walks the owner through making their own Google OAuth client, saves it, and signs in with Google. It asks for
+`webmasters.readonly`, `analytics.readonly` and `openid` only, so nothing in Google can be changed, and it never asks for the email.
+
+- The sign-in uses PKCE and a one-time state tied to the portal session (10 minutes). Google returns to `/portal/google/back`,
+  which is public because the session cookie is `SameSite=Strict`. That page reads and writes nothing: it posts Google's reply to
+  `/portal/google/finish`, where the session and the state are checked.
+- The client secret and refresh tokens are sealed with AES-256-GCM (`portal/lib/seal.ts`). Removing a login deletes it here and
+  cancels it at Google. More than one login can be connected; each site uses the first one that can see it.
+- `/portal/api/google` reads one site, at most hourly: daily clicks and impressions, and daily organic and AI-tool visits. The
+  portal calls it in the background when a site is opened. An error or an empty reply never changes stored figures.
+- Which Analytics property belongs to which site is kept in the `site_source` table, not in this repo.
+- Days with no run are worked out from those daily figures with the collector's own windows and marked "read straight from Google".
+  Each metric is used only if it agrees with at least 80% of the real runs. Otherwise Data health says it doesn't match.
+- Runs saved before Google had delivered the newest days read low. Where the connection covers them they are shown in full, and
+  Data health says how many. The stored runs are never changed.
+- `PORTAL_GOOGLE_TEST` points local tests at a stand-in. It is ignored unless the portal itself is on localhost or 127.0.0.1.

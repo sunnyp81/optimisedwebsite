@@ -28,6 +28,22 @@ const STATEMENTS = [
     id INTEGER PRIMARY KEY AUTOINCREMENT, who TEXT NOT NULL, at INTEGER NOT NULL, ok INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS login_attempt_who ON login_attempt (who, at)`,
   `CREATE INDEX IF NOT EXISTS login_attempt_at ON login_attempt (at)`,
+  // Google connection. secret and refresh are encrypted (portal/lib/seal.ts).
+  `CREATE TABLE IF NOT EXISTS google_app (
+    id INTEGER PRIMARY KEY CHECK (id = 1), client_id TEXT NOT NULL, secret TEXT NOT NULL, updated_at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS google_login (
+    id TEXT PRIMARY KEY, n INTEGER NOT NULL, refresh TEXT NOT NULL, sites TEXT NOT NULL,
+    connected_at INTEGER NOT NULL, status TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS google_state (
+    state_hash TEXT PRIMARY KEY, session_hash TEXT NOT NULL, verifier TEXT NOT NULL, expires_at INTEGER NOT NULL)`,
+  // Which Analytics property belongs to which site. Filled in by the operator, not kept in this repo.
+  `CREATE TABLE IF NOT EXISTS site_source (property_id TEXT PRIMARY KEY, ga4 TEXT)`,
+  `CREATE TABLE IF NOT EXISTS google_sync (
+    property_id TEXT NOT NULL, source TEXT NOT NULL, login_id TEXT, from_d TEXT, to_d TEXT,
+    tried_at INTEGER NOT NULL, ok_at INTEGER, error TEXT, PRIMARY KEY (property_id, source))`,
+  `CREATE TABLE IF NOT EXISTS google_day (
+    property_id TEXT NOT NULL, metric TEXT NOT NULL, d TEXT NOT NULL, value REAL NOT NULL,
+    PRIMARY KEY (property_id, metric, d)) WITHOUT ROWID`,
 ];
 
 let ready: Promise<void> | null = null;

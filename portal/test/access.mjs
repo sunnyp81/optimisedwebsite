@@ -22,6 +22,16 @@ r = await get('/portal/api/ingest', { headers: { Authorization: 'Bearer ' + 'A'.
 check([401, 503].includes(r.status), `upload with a wrong token is refused (${r.status})`);
 r = await get('/portal/api/decision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"p":"x","key":"y","action":"approve"}' });
 check([401, 403, 503].includes(r.status), `decision without a session is refused (${r.status})`);
+for (const p of ['/portal/google', '/portal/google/start']) {
+  r = await get(p);
+  check([302, 303, 503].includes(r.status) && priv(r) && !/accounts\.google\.com/.test(r.headers.get('location') || ''), `${p} signed out goes nowhere useful (${r.status})`);
+}
+for (const p of ['/portal/google/app', '/portal/google/finish', '/portal/google/remove', '/portal/api/google']) {
+  r = await get(p, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'client_id=x&client_secret=y&code=x&state=y&id=z' });
+  check([302, 303, 401, 403, 503].includes(r.status) && !/[?]n=/.test(r.headers.get('location') || ''), `${p} without a session is refused (${r.status})`);
+}
+r = await get('/portal/google/back?code=%22%3E%3Cscript%3Ealert(1)%3C/script%3E&state=x');
+check([200, 503].includes(r.status) && priv(r) && !(await r.text()).includes('alert(1)'), `the Google return page does not echo input (${r.status})`);
 r = await get('/portal/some/unknown/file.json');
 check([302, 303, 404, 503].includes(r.status) && priv(r), `unknown portal paths are private (${r.status})`);
 r = await get('/portal/login');

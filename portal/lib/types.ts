@@ -21,6 +21,10 @@ export interface Env {
   PORTAL_PASSWORD_HASH?: string;
   // sha256$<hex> of the upload token kept on the operator's machine
   PORTAL_INGEST_HASH?: string;
+  // 32 random bytes, base64url: encrypts the saved Google sign-in
+  PORTAL_SEAL_KEY?: string;
+  // local tests only: a stand-in for Google, ignored on any other host
+  PORTAL_GOOGLE_TEST?: string;
 }
 
 export interface Session {

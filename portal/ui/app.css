@@ -465,6 +465,14 @@ h4.mini{margin:18px 0 0;font-size:13px;font-weight:550;color:var(--ink2)}
 /* focus */
 #app :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
+/* ================= small laptop: keep the account menu on screen ================= */
+@container app (max-width:1360px){
+  #app .tabs a svg{display:none}
+  .tabs{min-width:0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+  .tabs a{padding:8px 11px}
+  .prop{min-width:0}.prop .pt b{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
 /* ================= tablet ================= */
 @container app (max-width:1179px){
   .main{padding:18px 20px 22px}
@@ -566,6 +574,8 @@ h4.mini{margin:18px 0 0;font-size:13px;font-weight:550;color:var(--ink2)}
 .acct[hidden]{display:none}
 .acct p{margin:2px 4px 10px;font-size:13px;color:var(--ink3)}
 .acct form{margin:0}
+.acct a{display:block;padding:10px 12px;border-radius:10px;color:var(--ink);font-size:14px;text-decoration:none}
+.acct a:hover,.acct a:focus-visible{background:var(--card3);outline:none}
 .acct button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:0;background:transparent;color:var(--ink);font-size:14px;cursor:pointer}
 .acct button:hover,.acct button:focus-visible{background:var(--card3);outline:none}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;max-width:min(92vw,460px);background:var(--tip);color:var(--tip-ink);border-radius:12px;padding:11px 16px;font-size:14px;box-shadow:0 16px 40px -18px rgba(0,0,0,.6)}

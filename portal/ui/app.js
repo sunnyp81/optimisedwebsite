@@ -117,7 +117,7 @@
     const first=L[L.length-1].date; return `<b>${L.length} entries since ${MONL[pd(first).getUTCMonth()]}:</b> what we shipped, fixed, measured and learned.`; }
   function headHealth(){ const S=sources(), auto=S.filter(s=>s[3]===1||s[3]===2).length, tot=S.filter(s=>s[3]===2).map(s=>s[0]);
     const lt=late();
-    let s=(lt?`<b>No new collector run since ${fdy(V.feed.generatedAt)}, ${lt.ago} ago.</b> The figures are from that run. `:'')+`<b>${auto} of ${S.length} sources are read automatically${tot.length?`, and ${tot.join(' and ')} only as totals`:''}.</b>`;
+    let s=(lt?`<b>No new collector run since ${fdy(V.feed.generatedAt)}, ${lt.ago} ago.</b> ${ahead()?'Click, impression and Analytics totals since then come straight from Google. The rest is from that run.':'The figures are from that run.'} `:'')+`<b>${auto} of ${S.length} sources are read automatically${tot.length?`, and ${tot.join(' and ')} only as totals`:''}.</b>`;
     const g=biggestGap(); if(g) s+=` There are no daily snapshots for ${fd(g[0])} – ${fd(g[1])}, so charts show a gap there.`;
     return s; }
   const HEAD={overview:['Overview',headOverview],search:['Search',headSearch],ai:['AI visibility',headAi],
@@ -126,9 +126,15 @@
     log:['Work log',headLog],health:['Data health',headHealth]};
   function biggestGap(){ let b=null; for(const g of V.feed.gaps){ if(!b||days(g[0],g[1])>days(b[0],b[1])) b=g; } return b; }
   // Days the collector missed that were rebuilt later from the sources' own history.
-  const REB=()=>arr(V.feed.rebuilt), rebTxt=()=>REB().map(r=>r[0]===r[1]?fd(r[0]):`${fd(r[0])} – ${fd(r[1])}`).join(', ');
+  const REB=()=>arr(V.feed.rebuilt), rTxt=l=>l.map(r=>r[0]===r[1]?fd(r[0]):`${fd(r[0])} – ${fd(r[1])}`).join(', '), rebTxt=()=>rTxt(REB());
+  // Days with no run at all, worked out from the owner's own Google connection.
+  const DIR=()=>arr(V.feed.direct), FILL=()=>[...REB().map(r=>[r[0],r[1],'rebuilt later']),...DIR().map(r=>[r[0],r[1],'read straight from Google'])];
+  const fillOf=d=>{ const r=FILL().find(r=>d>=r[0]&&d<=r[1]); return r?r[2]:''; };
+  const fillTxt=()=>[REB().length?`${rebTxt()} rebuilt later`:'',DIR().length?`${rTxt(DIR())} read straight from Google`:''].filter(Boolean).join(', ');
   // The collector runs every morning. Past 36 hours without a new run, every screen says so.
   const LATE_H=36;
+  // True when the newest day on the charts came from Google, not from a run.
+  const ahead=()=>!!(V.feed.lastRun&&V.feed.last>V.feed.lastRun);
   function late(){ const g=V&&V.feed.generatedAt, t=g?Date.parse(g):NaN; if(isNaN(t)) return null; const h=(Date.now()-t)/36e5;
     return h>LATE_H?{ago:h<48?`${Math.floor(h)} hours`:`${Math.floor(h/24)} days`}:null; }
 
@@ -152,7 +158,7 @@
     restricted:'Hold page changes for now','insufficient-data':'Not enough data to recommend a step','measurement-gap':'Fix the tracking first',outage:'Check the site is up',
     'pre-launch':'Not launched yet',new:'New site: let the data build up','no-traction':'Win the first clicks',growth:'Find new searches to target','ai-goal':'Grow visits from AI tools',stable:'Nothing to change'};
   function nextHTML(){ const n=D();
-    if(!n){ const rt=V.route, when=V.feed.last?fd(V.feed.last):'';
+    if(!n){ const rt=V.route, when=V.feed.lastRun?fd(V.feed.lastRun):'';
       const h=rt?esc(ROUTE[rt.id]||'Collector route: '+rt.id):'No decision waiting';
       const p=!V.feed.last?'The first collector run has not arrived yet.':rt?`The ${when} run points here${rt.notes?`: ${esc(rt.notes)}`:''}. There is nothing to approve in the portal: it only asks for your OK on content-gap drafts so far.`:`The ${when} run found nothing that needs your OK.`;
       return `<section id="next" class="s4 tf nodec" data-s="none" aria-labelledby="nx-t"><div class="nh"><span class="npill">${IC.spark}${rt?'Collector’s next step':'Recommended next step'}</span></div>
@@ -172,13 +178,20 @@
     for(const e of V.events){ if(e.action==='undo') continue; const nm=esc(pageName(e.key));
       L.push({date:e.at.slice(0,10),title:e.action==='approve'?`You approved the ${nm} draft`:`You said not now to the ${nm} draft`,note:'',kind:'you',label:e.action==='approve'?'Approved':'Not now',own:true,at:e.at}); }
     const key=r=>r.at||(r.date.length===7?r.date+'-00':r.date+'T00'); return L.sort((a,b)=>key(b)>key(a)?1:key(b)<key(a)?-1:0); }
-  function sources(){ const f=V.feed, last=f.last?fd(f.last):'not read', g=biggestGap();
+  function sources(){ const f=V.feed, last=f.lastRun?fd(f.lastRun):'not read', g=biggestGap();
     const rows=[];
     const lt=!!late();
     if(f.runs){ rows.push(['Google Analytics','Daily collector, 28-day totals',last,f.sources.ai_sessions_28d==='ok'||f.sources.organic_sessions_28d==='ok'?2:0,'No daily breakdown stored',lt]);
-      rows.push(['Search Console','Daily collector, pages and searches',last,f.sources.pages_28d==='ok'||f.sources.query_windows==='ok'?1:0,g?`No snapshots ${fd(g[0])} – ${fd(g[1])}`:`Every day since ${fd(f.first)}${REB().length?`, ${rebTxt()} rebuilt later`:''}`,lt]); }
+      rows.push(['Search Console','Daily collector, pages and searches',last,f.sources.pages_28d==='ok'||f.sources.query_windows==='ok'?1:0,g?`No snapshots ${fd(g[0])} – ${fd(g[1])}`:`Every day since ${fd(f.first)}${FILL().length?`, ${fillTxt()}`:''}`,lt]); }
     for(const s of arr(R.sources)) rows.push([esc(s[0]),esc(s[1]),esc(s[2]),Number(s[3])||0,esc(s[4]||'')]);
     return rows; }
+
+  // The owner's read-only Google connection: what it is doing, and the way in to set it up.
+  const GERR={no_access:'no access with your logins',api_off:'the API is switched off in Google',expired:'needs signing in again',bad_client:'Google refused the app details',busy:'Google is busy',no_answer:'Google did not answer'};
+  function googleHTML(){ const g=V.google||{logins:0,good:0,sources:[]}, nm={gsc:'Search Console',ga4:'Analytics'};
+    const st=(s)=>{ const r=arr(g.sources).find(x=>x.source===s); return `<li><i class="${r&&!r.error&&!r.differs&&r.to?'':'o'}"></i>${nm[s]}<span>${!r?'Not read yet':r.error?GERR[r.error]||GERR.no_answer:r.differs?'does not match the daily run, so not used':r.to?`Read to ${fd(r.to)}`:'Nothing yet'}</span></li>`; };
+    if(!g.logins) return `<p class="cmpcap" style="margin:4px 0 14px;font-size:14px;color:var(--ink2)">Not connected. Once it is, the portal reads Search Console and Analytics itself, so a missed daily run leaves no hole in the charts.</p><a class="btn2" href="/portal/google">Connect Google${IC.ar}</a>`;
+    return `${g.good<g.logins?`<p class="cmpcap" style="margin:4px 0 10px;font-size:14px;color:var(--warn)">A Google login needs signing in again.</p>`:''}<ul class="srcs">${st('gsc')}${st('ga4')}</ul><a class="btn2" style="margin-top:14px" href="/portal/google">Manage connection${IC.ar}</a>`; }
 
   /* ================= screens ================= */
   function scrOverview(){
@@ -330,7 +343,7 @@
     const cap=(a,t,l)=>`<span class="cap ${l?'l':''}" style="left:${cp(cd(a))}">${esc(t)}</span>`;
     const segs=[]; if(f.first){ let s=f.series, a=s[0].d, p=a; for(let i=1;i<s.length;i++){ if(days(p,s[i].d)>1){ segs.push([a,p]); a=s[i].d; } p=s[i].d; } segs.push([a,p]); }
     let snap=''; segs.forEach((g,i)=>{ snap+=blk(g[0],g[1],'',`${fd(g[0])} – ${fd(g[1])}`); }); f.gaps.forEach(g=>{ snap+=blk(g[0],g[1],'nd','No snapshots'); });
-    const bg=biggestGap(); if(bg) snap+=cap(bg[0],`No snapshots ${fd(bg[0])} – ${fd(bg[1])}`,1); else if(f.first) snap+=cap(f.first,`${fd(f.first)} – ${fd(f.last)}${REB().length?`, ${rebTxt()} rebuilt later`:''}`,1);
+    const bg=biggestGap(); if(bg) snap+=cap(bg[0],`No snapshots ${fd(bg[0])} – ${fd(bg[1])}`,1); else if(f.first) snap+=cap(f.first,`${fd(f.first)} – ${fd(f.last)}${FILL().length?`, ${fillTxt()}`:''}`,1);
     const rows=[];
     if(f.first) rows.push(['Daily snapshots','GA4 and Search Console',snap]);
     for(const r of arr(CV.rows)){ let h=''; for(const b of arr(r.blocks)){ h+=blk(b[0],b[1],b[2],b[3]); if(b[3]) h+=cap(b[0],b[3],1); } for(const p of arr(r.points)){ h+=pt(p[0],p[1],p[2]); h+=cap(p[0],fd(p[0])); } rows.push([esc(r.name),esc(r.sub||''),h]); }
@@ -342,10 +355,13 @@
       ${rows.map((r,i)=>`<div class="lane"><div class="ln">${r[0]}<small>${r[1]}</small></div><div class="tk">${tdy>=0&&tdy<=CN?`<div class="today" style="left:${cp(tdy)}${i?';top:0':''}">${i===0?'<b>Today</b>':''}</div>`:''}${r[2]}</div></div>`).join('')}</div>`; }
   function scrHealth(){ const S=sources(), g=V.feed.gaps;
     const known=[], lt=late();
-    if(lt) known.push(`<li>${IC.al}<span><b>No new run since ${fd(V.feed.generatedAt)}.</b> The collector normally runs every morning. Until a new run arrives, every figure here is from the last one.</span></li>`);
+    if(lt) known.push(`<li>${IC.al}<span><b>No new run since ${fd(V.feed.generatedAt)}.</b> The collector normally runs every morning. ${ahead()?'Until a new run arrives, click, impression and Analytics totals come straight from Google, and the rest is from the last run.':'Until a new run arrives, every figure here is from the last one.'}</span></li>`);
     known.push(`<li>${IC.al}<span><b>Dates differ by source.</b> Each card names its own window, and we never add figures from different sources together.</span></li>`);
     for(const x of g) known.push(`<li>${IC.al}<span><b>No daily snapshots ${fd(x[0])} – ${fd(x[1])}.</b> Charts show the gap instead of joining the line.</span></li>`);
     if(REB().length) known.push(`<li>${IC.al}<span><b>${rebTxt()} rebuilt later.</b> The daily runs for these days were not saved. The totals were worked out again from Google’s, Bing’s and Analytics’ own history, the same way as a daily run. Page checks and recommendations from those days can’t be recovered.</span></li>`);
+    if(DIR().length) known.push(`<li>${IC.al}<span><b>${rTxt(DIR())} read straight from Google.</b> There was no daily run for these days, so the totals come from your own Search Console and Analytics connection. Rankings, page checks and next steps need a daily run.</span></li>`);
+    if(V.feed.completed) known.push(`<li>${IC.al}<span><b>${num(V.feed.completed)} daily run${V.feed.completed===1?' was':'s were'} saved before Google had every day.</b> The newest day was counted as zero, so click and impression totals read low. They are shown here in full, from your Google connection.</span></li>`);
+    else if(REB().length&&V.kpi.imp.v!=null) known.push(`<li>${IC.al}<span><b>Daily runs often miss Google’s newest day.</b> It is counted as zero, so their 7-day totals read about a seventh low. The rebuilt days have all seven, so they sit a little higher.</span></li>`);
     for(const k of arr(R.known)) known.push(`<li>${IC.al}<span>${md(k)}</span></li>`);
     return `<div class="grid">
       ${card('gauge','s4','Sources','','',gaugeHTML(false),V.feed.generatedAt?`Daily collector run, ${fdy(V.feed.generatedAt)} ${V.feed.generatedAt.slice(11,16)} UTC`:'')}
@@ -353,8 +369,9 @@
         ${S.map(s=>`<tr><td>${s[0]}<small class="pq">${s[4]} · ${s[2]}</small></td><td class="ph-h" style="color:var(--ink2)">${s[1]}<br><small style="color:var(--ink3)">${s[4]}</small></td><td class="tn ph-h">${s[2]}</td><td>${s[5]?`<span class="st warn">${IC.al}Late</span>`:`<span class="st ${s[3]===1?'good':s[3]===2?'acc':''}">${s[3]===1?IC.ck+'Read daily':s[3]===2?'Totals only':s[3]===3?'Records only':'Not read'}</span>`}</td></tr>`).join('')}
         </tbody></table></div>`:norec('No sources connected yet.'),'Daily collector, owner records and AI panel log')}
       ${card('cover','s12','Which dates we have','',`<span class="sub">Hatching means no data</span>`,coverHTML(),'Daily collector history and owner records')}
-      ${card('known','s7','Known gaps','','',`<ul class="kg">${known.join('')}</ul>`,'Daily collector and owner records')}
-      ${card('rules','s5','How figures are shown','','',`<ul class="hl">
+      ${card('known','s8','Known gaps','','',`<ul class="kg">${known.join('')}</ul>`,'Daily collector and owner records')}
+      ${card('goog','s4','Google connection','','',googleHTML(),'Read-only')}
+      ${card('rules','s12','How figures are shown','','',`<ul class="hl">
         <li><span class="sw hz"></span><span><b>Hatching means no data.</b> Unknown is never shown as zero.</span></li>
         <li><span class="sw" style="background:var(--acc);border-color:transparent"></span><span><b>Counts before percentages</b> while numbers are under 30.</span></li>
         <li><span class="sw" style="background:var(--s-prev);border-color:transparent"></span><span><b>Grey is for comparison:</b> an earlier period, or a place we can’t act on.</span></li>
@@ -387,14 +404,14 @@
       cb.innerHTML=O?`<div class="empty"><div><b>${num(O.count)} order${O.count===1?'':'s'} in ${esc(O.window)}${O.verified!=null?`, ${num(O.verified)} verified`:''}</b><div class="rcpt">${arr(O.list).slice(0,2).map(o=>`<span>${o.status==='good'?IC.ck:IC.q}<b>${esc(o.date)}</b> ${esc(o.title)}</span>`).join('')}</div><p>Too few to chart or to show a rate. The Orders page has the detail.</p><a class="btn2" href="?s=orders" data-go="orders">Open Orders${IC.ar}</a></div></div>`:`<div class="empty"><div><b>No order records yet</b><p>Orders are not read automatically. Nothing is shown as zero.</p></div></div>`; return; }
     const F=V.feed, T0=F.first; if(!T0){ lg.innerHTML=''; sr.textContent=''; cb.innerHTML='<div class="empty"><div><b>No collector runs yet</b><p>The chart fills in as daily runs arrive.</p></div></div>'; return; }
     const N=Math.max(1,days(T0,F.last)), idx=s=>days(T0,s), dd=i=>fd(addD(T0,i));
-    const SN=F.series.map(p=>({i:idx(p.d),clk:p.clk,ai:p.ai,imp:p.imp,org:p.org,rb:REB().some(r=>p.d>=r[0]&&p.d<=r[1])})).filter(s=>s[metric]!=null), SNI={}; SN.forEach(s=>SNI[s.i]=s);
+    const SN=F.series.map(p=>({i:idx(p.d),clk:p.clk,ai:p.ai,imp:p.imp,org:p.org,rb:fillOf(p.d)})).filter(s=>s[metric]!=null), SNI={}; SN.forEach(s=>SNI[s.i]=s);
     const GP=F.gaps.map(g=>[idx(g[0]),idx(g[1]),g]);
-    sr.textContent=`${M.src} · daily collector runs · each point is the ${M.w}-day total as of that day${SN.some(s=>s.rb)?` · ${rebTxt()} rebuilt later`:''}`;
+    sr.textContent=`${M.src} · daily collector runs · each point is the ${M.w}-day total as of that day${SN.some(s=>s.rb)?` · ${fillTxt()}`:''}`;
     if(tableOn){ lg.innerHTML='';
-      const rows=[]; const rev=SN.slice().reverse(); rev.forEach((s,k)=>{ rows.push(`<tr><td>${dd(s.i)}</td><td class="l">${M.w} days${s.rb?', rebuilt later':''}</td><td class="tn">${num(s[metric])}</td></tr>`); const nx=rev[k+1]; if(nx){ const g=GP.find(g=>g[1]<s.i&&g[0]>nx.i); if(g) rows.push(`<tr><td class="nd">${fd(g[2][0])} – ${fd(g[2][1])}</td><td class="l nd">No snapshots</td><td class="nd">—</td></tr>`); } });
+      const rows=[]; const rev=SN.slice().reverse(); rev.forEach((s,k)=>{ rows.push(`<tr><td>${dd(s.i)}</td><td class="l">${M.w} days${s.rb?', '+s.rb:''}</td><td class="tn">${num(s[metric])}</td></tr>`); const nx=rev[k+1]; if(nx){ const g=GP.find(g=>g[1]<s.i&&g[0]>nx.i); if(g) rows.push(`<tr><td class="nd">${fd(g[2][0])} – ${fd(g[2][1])}</td><td class="l nd">No snapshots</td><td class="nd">—</td></tr>`); } });
       cb.innerHTML=`<div class="tblw"><table><thead><tr><th>Run</th><th class="l">Window</th><th>${M.label}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`; return; }
     if(!SN.length){ lg.innerHTML=''; cb.innerHTML='<div class="empty"><div><b>No figures for this yet</b><p>Nothing is shown as zero.</p></div></div>'; return; }
-    lg.innerHTML=`<span><i></i>${M.w}-day total</span>${GP.length?'<span><i class="hzs"></i>No snapshots</span>':''}${SN.some(s=>s.rb)?'<span><i class="rb"></i>Rebuilt later</span>':''}${arr(R.events).length?'<span><i class="rg"></i>Work we did</span>':''}`;
+    lg.innerHTML=`<span><i></i>${M.w}-day total</span>${GP.length?'<span><i class="hzs"></i>No snapshots</span>':''}${SN.some(s=>s.rb)?`<span><i class="rb"></i>${!DIR().length?'Rebuilt later':!REB().length?'Straight from Google':'Filled in later'}</span>`:''}${arr(R.events).length?'<span><i class="rg"></i>Work we did</span>':''}`;
     const ph=W<520, L=ph?36:46, Rr=12, T=ph?62:54, B=H-(ph?52:58), lane=B+18, x=i=>L+i*(W-L-Rr)/N;
     const vals=SN.map(s=>s[metric]), top=Math.max(1,...vals)*1.06, st=niceStep(top/4), mx=st*Math.ceil(top/st), y=v=>B-(v/mx)*(B-T);
     const fm=v=>v>=1000?(v/1000)+'k':String(v);
@@ -411,7 +428,7 @@
     const bg=biggestGap();
     cb.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="${M.per}, ${dd(0)} to ${dd(N)}, from daily runs${bg?`, with no snapshots from ${fd(bg[0])} to ${fd(bg[1])}`:''}. Latest ${num(vals[vals.length-1])}. Table view available.">
       ${grid}${ph?'':`<text class="ax" x="4" y="${T-30}">${M.unit}, ${M.w}-day total</text>`}
-      ${gapsSvg}${REB().map(r=>{ const a=Math.max(x(0),x(idx(r[0])-.5)), z=Math.min(x(N),x(idx(r[1])+.5)); return `<rect x="${a}" y="${B+3}" width="${Math.max(2,z-a)}" height="4" rx="2" style="fill:var(--ink3)"><title>Rebuilt later: ${r[0]===r[1]?fd(r[0]):`${fd(r[0])} – ${fd(r[1])}`}</title></rect>`; }).join('')}<g id="cap"></g>
+      ${gapsSvg}${FILL().map(r=>{ const a=Math.max(x(0),x(idx(r[0])-.5)), z=Math.min(x(N),x(idx(r[1])+.5)); return `<rect x="${a}" y="${B+3}" width="${Math.max(2,z-a)}" height="4" rx="2" style="fill:var(--ink3)"><title>${rTxt([r])}: ${r[2]}</title></rect>`; }).join('')}<g id="cap"></g>
       ${segs.map(s=>{ if(s.length<2) return `<circle cx="${s[0][0]}" cy="${s[0][1]}" r="3.5" style="fill:var(--s-cur)"/>`; const l=mono(s); return `<path d="${ar(l,s)}" fill="url(#areac)"/><path d="${ar(l,s)}" fill="url(#dotc)" style="opacity:var(--dotop)"/><path d="${ar(l,s)}" fill="url(#fade)"/>
         <path class="line-glow" d="${l}" fill="none" filter="url(#blur)" style="stroke:var(--s-cur);stroke-width:6;opacity:var(--glow)"/>
         <path class="line-main" d="${l}" fill="none" style="stroke:var(--s-cur);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>`; }).join('')}
@@ -432,7 +449,7 @@
       const ty=y(s[metric]);
       capG.innerHTML=`<rect x="${tx-w/2}" y="${ty-w/2-6}" width="${w}" height="${B-ty+w/2+6}" rx="${w/2}" fill="url(#cap)" style="stroke:var(--line2)"/>`;
       hl.innerHTML+=`<circle cx="${tx}" cy="${ty}" r="5.5" style="fill:var(--s-dot);stroke:var(--s-cur);stroke-width:2.5"/>`;
-      tip.innerHTML=`<b>${num(s[metric])} ${U}</b><span>${M.w} days, as of ${dd(i)}${s.rb?', rebuilt later':''}</span>${e?`<span class="mk">Work log: ${esc(e[1])}</span>`:''}`;
+      tip.innerHTML=`<b>${num(s[metric])} ${U}</b><span>${M.w} days, as of ${dd(i)}${s.rb?', '+s.rb:''}</span>${e?`<span class="mk">Work log: ${esc(e[1])}</span>`:''}`;
       place(tx,ty,w); }
     const hit=$('hit'), lastI=SN[SN.length-1].i;
     const near=ev=>{const b=hit.getBoundingClientRect(), px=(ev.clientX-b.left)/(b.width||1)*(W-L-Rr); return Math.round(px/((W-L-Rr)/N));};
@@ -537,6 +554,12 @@
   function fail(msg){ $('screen').innerHTML=`<div class="loading"><b>${esc(msg)}</b><br><button class="btn2" type="button" id="retry">Try again</button></div>`; $('retry').onclick=load; }
   const store=(k,v)=>{ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} };
   const stored=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+  // Asks for a fresh read from Google at most once an hour, in the background. The screen is redrawn only if something new came in.
+  async function readGoogle(){ if(!V.google||!V.google.due) return; const id=V.property.id;
+    try{ const r=await fetch('/portal/api/google',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({p:id})}); const j=await r.json(); if(!r.ok||!j.changed) return;
+      const d=await fetch('/portal/api/data?p='+encodeURIComponent(id),{credentials:'same-origin',cache:'no-store'}); if(!d.ok) return; const n=await d.json();
+      if(busy||n.property.id!==V.property.id) return; V=n; R=(n.records&&typeof n.records==='object')?n.records:{}; state=n.decision?n.decision.state:'open';
+      app.classList.remove('intro'); const y=scrollY; setScreen(scr,true); app.classList.remove('intro'); scrollTo({top:y}); }catch(e){} }
   async function load(){ $('screen').innerHTML='<p class="loading">Loading the latest figures…</p>';
     try{ const fromUrl=q.get('p'), p=fromUrl||stored('owp-p'); const r=await fetch('/portal/api/data'+(p?'?p='+encodeURIComponent(p):''),{credentials:'same-origin',cache:'no-store'});
       if(r.status===401){ location.href='/portal/login'; return; }
@@ -557,7 +580,7 @@
         sel.onchange=()=>{ const u=new URL(location.href); u.searchParams.set('p',sel.value); location.href=u; };
         pr.classList.add('pick'); pr.insertAdjacentHTML('beforeend',svg('<path d="m7 10 5 5 5-5"/>',2).replace('<svg','<svg class="chev"')); pr.appendChild(sel); }
       document.title=`${j.property.name} · Growth portal · OptimisedWebsite`;
-      setScreen(scr,true); ready=true;
+      setScreen(scr,true); ready=true; readGoogle();
       if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ lastW=0; drawTrend(); drawScat(); });
     }catch(e){ fail('The figures could not be loaded.'); } }
   load();
