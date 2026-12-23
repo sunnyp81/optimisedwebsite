@@ -15,7 +15,6 @@ const RETRY = 300; // seconds before a failed read is tried again
 const RECENT = 10; // days re-read each time, because Google still adjusts recent days
 const TIMEOUT = 9000;
 const MAX_DAYS = 540; // furthest back a site is read, well inside the 1,000 rows asked for
-const MAX_LOGINS = 10;
 
 const nowS = () => Math.floor(Date.now() / 1000);
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -266,7 +265,9 @@ async function ga4Daily(h: Hosts, token: string, prop: string, from: string, to:
   });
   if (!Array.isArray(j.reports) || j.reports.length !== 3) throw new GoogleError('no_answer');
   const read = (rep: any): Daily => {
-    const m: Daily = new Map(), rows = rep && typeof rep === 'object' ? list(rep.rows) : null;
+    // Google names the columns even when a report has no rows, so a report without them is not a real "nothing".
+    const named = rep?.dimensionHeaders?.[0]?.name === 'date' && rep?.metricHeaders?.[0]?.name === 'sessions';
+    const m: Daily = new Map(), rows = named ? list(rep.rows) : null;
     if (!rows || (Number(rep.rowCount) || 0) > rows.length) throw new GoogleError('no_answer');
     for (const r of rows) {
       const d = String(r?.dimensionValues?.[0]?.value);
@@ -287,7 +288,7 @@ export async function syncSite(env: Env, db: D1Database, requestUrl: string, pro
     db.prepare('SELECT MIN(as_of) AS first FROM observation WHERE property_id = ?').bind(property),
     db.prepare('SELECT source, login_id, prop, from_d, to_d FROM google_sync WHERE property_id = ?').bind(property),
   ]);
-  const logins = (lr.results as Login[]).slice(0, MAX_LOGINS);
+  const logins = lr.results as Login[];
   if (!logins.length) return false;
   const mapped = (sr.results[0] as { ga4: string | null } | undefined)?.ga4 || '';
   const ga4 = /^\d{3,15}$/.test(mapped) ? mapped : null;
@@ -313,7 +314,7 @@ export async function syncSite(env: Env, db: D1Database, requestUrl: string, pro
     if (!Number(due.meta?.changes || 0)) continue;
     const p = prev.get(source);
     const order = [...logins].sort((a, b) => Number(b.id === p?.login_id) - Number(a.id === p?.login_id) || a.n - b.n);
-    let error = 'no_access';
+    let error = 'no_access', empty = false;
     for (const l of order) {
       const gprop = source === 'gsc' ? pickSite(property, safeList(l.sites)) : ga4;
       if (!gprop) continue;
@@ -337,9 +338,9 @@ export async function syncSite(env: Env, db: D1Database, requestUrl: string, pro
         const read = newest;
         if (!read) {
           // An empty reply changes nothing that is stored, so it can neither clear figures nor turn them into zeros.
-          await db.prepare('UPDATE google_sync SET ok_at = ?, error = NULL WHERE property_id = ? AND source = ?').bind(nowS(), property, source).run();
-          error = '';
-          break;
+          // Another login may see more, so the rest are still tried.
+          empty = true;
+          continue;
         }
         // Coverage never shrinks.
         const to = covered && read < p!.to_d! ? p!.to_d! : read;
@@ -361,7 +362,8 @@ export async function syncSite(env: Env, db: D1Database, requestUrl: string, pro
         if (e.code !== 'no_access' || error === 'no_access') error = e.code;
       }
     }
-    if (error) await db.prepare('UPDATE google_sync SET error = ? WHERE property_id = ? AND source = ?').bind(error, property, source).run();
+    if (error === 'no_access' && empty) await db.prepare('UPDATE google_sync SET error = NULL WHERE property_id = ? AND source = ?').bind(property, source).run();
+    else if (error) await db.prepare('UPDATE google_sync SET error = ? WHERE property_id = ? AND source = ?').bind(error, property, source).run();
   }
   return stored;
 }

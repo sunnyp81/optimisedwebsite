@@ -150,13 +150,14 @@ export async function buildView(db: D1Database, propertyId: string) {
         if ((byDate.get(day)![metric] as number) > 0) some = true;
       }
       if (!n) continue;
-      seen.add(METRIC_SOURCE[metric]);
+      seen.add(metric);
       // Runs of nothing but zeros prove little, so they only count while Google has next to nothing as well.
       const blank = !some && filled.some((p) => ((p[metric] as number) || 0) > 2);
       if (n < 3 || same < 0.8 * n || blank) differs.add(METRIC_SOURCE[metric]);
     }
-    // One figure that disagrees rules out its whole source, which is what Data health says.
-    const agreed = (metric: string) => seen.has(METRIC_SOURCE[metric]) && !differs.has(METRIC_SOURCE[metric]);
+    // One figure that disagrees rules out its whole source, which is what Data health says. A figure that could not be
+    // compared at all is not used either.
+    const agreed = (metric: string) => seen.has(metric) && !differs.has(METRIC_SOURCE[metric]);
     // A total saved before Google had every day is shown in full, only on days where that is what the numbers show.
     // The stored runs are not changed.
     for (const day of real) {
@@ -289,7 +290,8 @@ export async function buildView(db: D1Database, propertyId: string) {
       clk: { v: val('clk28'), prior: val('clk28_prior'), low: status.clk28 === 'low_volume', pct: val('clk28_pct') },
       ai: { v: val('ai28'), cmp: back('ai28') },
       imp: { v: val('imp7'), prior: val('imp7_prior'), firstV: first && typeof first.imp7 === 'number' ? first.imp7 : null, firstD: first?.d || null },
-      pos: { v: val('pos28') },
+      // Only a daily run can work out the average position, so it keeps the last run's figure and date.
+      pos: { v: val('pos28') ?? (typeof lastRunPt?.pos28 === 'number' ? lastRunPt.pos28 : null), d: lastRun || null },
       wk: { last7: val('clk7'), base: val('clk7_base') },
       org: { v: val('org28'), engaged: val('org28_engaged'), prior: val('org28_prior') },
     },

@@ -71,7 +71,7 @@
   const toast=(t)=>{ const el=$('toast'); el.textContent=t; el.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>el.hidden=true,4200); };
 
   /* ================= live figures ================= */
-  const K=()=>V.kpi, asOf=()=>V.feed.last?fd(V.feed.last):'—';
+  const K=()=>V.kpi, asOf=()=>V.feed.last?fd(V.feed.last):'—', runOf=()=>V.feed.lastRun?fd(V.feed.lastRun):'—';
   const small=v=>v!=null&&v<30;
   function kClicks(click){ const k=K().clk, w=K().wk;
     if(k.v==null&&w.last7!=null) return {k:'clk',label:'Search clicks',ic:KI.clk,v:num(w.last7),n:w.last7,bd:w.base!=null?signed(w.last7-w.base):'',dir:w.base!=null&&w.last7<w.base?(w.last7<w.base*.9?'down':'dnflat'):'',w:`7 days, as of ${asOf()}`,l2:w.base!=null?`a typical week is ${num(w.base)}`:'',cau:small(w.last7)?'small numbers':''};
@@ -220,7 +220,7 @@
   function scrSearch(){
     const k=K(), ps=R.pagesSeen;
     const ks=[kClicks(),kImp(true),
-      k.pos.v!=null?{label:'Average position',ic:KI.pos,v:dec1(k.pos.v),n:k.pos.v,dec:1,w:'Top 10 pages, by clicks',l2:`28 days, as of ${asOf()}`}:{label:'Average position',ic:KI.pos,na:'No data',w:'Search Console'},
+      k.pos.v!=null?{label:'Average position',ic:KI.pos,v:dec1(k.pos.v),n:k.pos.v,dec:1,w:'Top 10 pages, by clicks',l2:`28 days, as of ${runOf()}`}:{label:'Average position',ic:KI.pos,na:'No data',w:'Search Console'},
       ps?{label:'Pages seen in Google',ic:KI.pg,v:num(ps.v),n:ps.v,bd:ps.prior!=null?signed(ps.v-ps.prior):'',w:esc(ps.window),l2:ps.prior!=null?`was ${num(ps.prior)} in the 28 days before`:''}:{label:'Pages seen in Google',ic:KI.pg,na:'Not recorded',w:'Search Console page table'}];
     const G=V.gapsRows, rows=gapsAll?G:G.slice(0,5), gmax=Math.max(1,...G.map(g=>g.missed)), dk=D()?D().page:'';
     const B=R.ba, w=k.wk;
@@ -236,7 +236,7 @@
         ${rows.map(g=>`<tr class="${g.page===dk?'hi':''}"><td>${esc(g.name)}${g.headMissing?` <span class="tag" style="margin-left:4px">Main search missing</span>`:''}<small class="pq">“${esc(g.q)}” · position ${posf(g.qp)}</small></td><td><span class="mb"><b class="tn">${num(g.missed)}</b><i style="width:${g.missed/gmax*110}px"></i></span></td><td class="q ph-h" title="${esc(g.q)}">“${esc(g.q)}” <span style="color:var(--ink3)">${num(g.qi)}</span></td><td class="r tn ph-h">${posf(g.qp)}</td></tr>`).join('')}
         </tbody></table></div>
         ${G.length>5?`<button class="btn2 more" type="button" data-more>${gapsAll?'Show top 5':`Show all ${G.length} pages`}</button>`:''}`:norec('The latest run found no searches the pages miss.')}
-        <p class="src">Search Console · 28 days, as of ${asOf()} · the number after each search is how often Google showed it</p></section>
+        <p class="src">Search Console · 28 days, as of ${runOf()} · the number after each search is how often Google showed it</p></section>
       ${card('wk','s4','This week','',wkSt,(w.last7!=null?`<div class="pair"><div class="lo"><b class="tn">${num(w.last7)}</b><span>clicks in the last 7 days</span></div><div><b class="tn">${num(w.base)}</b><span>in a typical week</span></div></div>`:norec('No weekly figure yet.'))
         +(V.update.active?note(IC.info,'<b>Google’s core update is running.</b> Rankings move for everyone during it, so we watch and don’t change pages until it settles.'):'')
         +(org.v!=null?note(IC.info,`<b>${num(org.v)} visits from Google search</b> in 28 days${org.engaged!=null?`, ${num(org.engaged)} of them engaged`:''}.${org.prior!=null?` Was ${num(org.prior)}.`:''} (Google Analytics)`):''),`Search Console and Google Analytics · as of ${asOf()}`)}

@@ -79,7 +79,7 @@ function differences(real, made, allowShort) {
     if (!hasX && !hasY) continue;
     if (hasX !== hasY) { bad.push(`${k} ${hasX ? x : 'none'} then, ${hasY ? y : 'none'} rebuilt`); continue; }
     const slack = a[k][2] ? a[k][1] : Math.max(a[k][1], Math.abs(x) * 0.1), short = allowShort && a[k][3] ? ((a[k][2] ? 100 + y : y) * 2) / a[k][3] : 0;
-    if (x - y > slack || y - x > slack + short) bad.push(`${k} ${x} then, ${y} rebuilt`);
+    if (x - y > slack || y - x > Math.max(slack, short)) bad.push(`${k} ${x} then, ${y} rebuilt`);
   }
   return bad;
 }
