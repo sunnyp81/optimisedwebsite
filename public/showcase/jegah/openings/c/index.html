@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><link rel="icon" href="data:,">
+<title>Road safety products and marking services | Jegah design concept C</title>
+<script>document.documentElement.classList.add("js");if(/colours=current/.test(location.search))document.documentElement.dataset.c="current"</script>
+<link rel="stylesheet" href="../base.css?v=1">
+<style>
+@font-face{font-family:Manrope;src:url(../b/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+/* Nicholas's reference colours (jegah-one.vercel.app). data-c="current" restores option B's black and yellow. */
+:root{--pad:clamp(1.25rem,4.2vw,4.5rem);--go:#c6a15b;--go-h:#d4b272;--on-go:#181e22;--l-bg:#f2f0e9;--l-ink:#20272b;--l-soft:#505a60;--l-line:#d3d0c6;--d-bg:#20272b;--d-ink:#f2f0e9;--d-soft:#bcc2c5;--d-line:#3b464c;--tag:#20272b;--tag-ink:#f2f0e9;--track:#8c949a;--bp:0 1.6rem}
+html[data-c=current]{--go:#f8c808;--go-h:#ffdd55;--on-go:#0b0c0d;--l-bg:#060707;--l-ink:#fff;--l-soft:#a9afb1;--l-line:#2b2f31;--d-bg:#101213;--d-ink:#fff;--d-soft:#a9afb1;--d-line:#2b2f31;--tag:#060707;--tag-ink:#fff;--track:#4a4f52}
+.l{--ink:var(--l-ink);--paper:var(--l-bg);--soft:var(--l-soft);--line:var(--l-line);--tint:var(--l-line)}
+.d{--ink:var(--d-ink);--paper:var(--d-bg);--soft:var(--d-soft);--line:var(--d-line);--tint:var(--d-line)}
+.l,.d{background:var(--paper);color:var(--ink)}
+body{background:var(--l-bg);color:var(--l-ink);font:400 1.0625rem/1.6 Manrope,"Segoe UI",Arial,sans-serif}ol{margin:0}
+:focus-visible{outline:3px solid var(--ink,var(--l-ink));outline-offset:4px}
+h1,h2,h3{letter-spacing:-.035em;line-height:1.08;text-wrap:balance}h1{font-weight:600;font-size:clamp(2.2rem,3.9vw,4rem)}h2{font-weight:500;font-size:clamp(2.2rem,4.2vw,4.2rem)}h3{font-weight:600;letter-spacing:-.02em}
+.btn{color:var(--on-go)}.btn:hover{background:var(--go-h)}.btn.alt{color:var(--ink)}.btn.alt:hover{background:var(--ink);color:var(--paper)}
+.head,.head.solid{background:var(--l-bg);color:var(--l-ink);box-shadow:0 1px 0 var(--l-line);--ink:var(--l-ink)}
+.head .logo .w{display:none}.head .logo .d{display:block;background:none;color:inherit}
+html[data-c=current] .head .logo .w{display:block}html[data-c=current] .head .logo .d{display:none}
+.head .menu>div{background:var(--l-bg);color:var(--l-ink)}
+.pad{padding:clamp(4rem,8vw,7.5rem) var(--pad)}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:1rem 3rem;flex-wrap:wrap;margin-bottom:clamp(2rem,4vw,3.5rem)}.intro p{max-width:30rem;color:var(--soft)}
+
+/* First screen: every product and service as a photo that pops into place */
+.hero{min-height:max(100svh,44rem);padding:calc(76px + clamp(1rem,3vh,2.2rem)) var(--pad) clamp(1rem,3vh,2rem);display:flex;flex-direction:column;gap:clamp(1rem,2.6vh,1.8rem)}
+.hero .top{display:grid;grid-template-columns:1.35fr 1fr;gap:1rem 4rem;align-items:end}.hero .top p{color:var(--soft);margin-bottom:1rem}.hero h1{max-width:20ch}
+.tiles{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(12rem,1fr);gap:clamp(.6rem,1vw,1rem);margin:0;padding:0;list-style:none}
+.tiles li{position:relative;animation:pop .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * .09s + .1s)}
+.tiles a{position:absolute;inset:0;display:block;overflow:hidden;background:var(--tag);box-shadow:0 .5rem 1.4rem -.8rem rgba(10,14,16,.55);transition:translate .3s cubic-bezier(.2,.8,.2,1),scale .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.tiles li:hover,.tiles li:focus-within{z-index:2}.tiles a:hover,.tiles a:focus-visible{translate:0 -.4rem;scale:1.045;box-shadow:0 1.6rem 2.6rem -1rem rgba(10,14,16,.6)}
+.tiles img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--at,50% 50%)}
+.tiles span{position:absolute;left:0;bottom:0;max-width:100%;padding:.55rem .9rem .5rem;background:var(--tag);color:var(--tag-ink);font-weight:600;font-size:clamp(.92rem,1.1vw,1.1rem);line-height:1.3;border-top:3px solid var(--go)}
+@keyframes pop{from{opacity:0;transform:translateY(2.5rem) scale(.8)}65%{opacity:1;transform:translateY(-.35rem) scale(1.02)}to{opacity:1;transform:none}}
+
+/* Products and services */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.4rem,2.4vw,2.4rem) clamp(.8rem,1.6vw,1.6rem);margin:0;padding:0;list-style:none}.cards.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cards li{display:flex}.cards a{display:flex;flex-direction:column;width:100%;text-decoration:none}
+.cards .ph{display:block;overflow:hidden;aspect-ratio:4/3;background:var(--line)}.cards img{width:100%;height:100%;object-fit:cover;object-position:var(--at,50% 50%);transition:scale .6s cubic-bezier(.2,.8,.2,1)}.cards a:hover img{scale:1.06}
+.cards h3{font-size:clamp(1.2rem,1.7vw,1.55rem);margin:1rem 0 .3rem;display:flex;justify-content:space-between;gap:1rem}.cards h3::after{content:"\2192"/"";font-family:Arial,sans-serif;font-weight:400}.cards p{color:var(--soft);font-size:1rem;margin:0}.cards a:hover h3{text-decoration:underline;text-decoration-color:var(--go);text-decoration-thickness:2px;text-underline-offset:.3em}
+.sub{font-size:clamp(1.5rem,2.4vw,2.2rem);margin:clamp(3.5rem,6vw,5.5rem) 0 1.8rem;padding-top:1.6rem;border-top:1px solid var(--line)}
+.also{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.8rem,1.6vw,1.6rem);margin:clamp(1.4rem,2.4vw,2.4rem) 0 0;padding:0;list-style:none}.also a{display:flex;justify-content:space-between;gap:1rem;height:100%;padding:1.6rem 1.4rem;border:1px solid var(--line);border-top:3px solid var(--go);text-decoration:none;font-weight:600;font-size:clamp(1.2rem,1.7vw,1.55rem)}.also a::after{content:"\2192"/"";font-family:Arial,sans-serif;font-weight:400}.also a:hover{background:var(--go);color:var(--on-go)}
+
+.guide h2{max-width:18ch}.guide dl{margin:clamp(2rem,4vw,3.5rem) 0 0}.guide dl div{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:1rem 3rem;padding:1rem 0;border-top:1px solid var(--line)}.guide dt{display:flex;align-items:center;gap:1.2rem;font-weight:500;font-size:clamp(2rem,4vw,3.6rem);line-height:1.1;letter-spacing:-.04em}.guide dt::before{content:"";flex:none;width:clamp(2.2rem,3.6vw,3.2rem);aspect-ratio:2/1;background:var(--c);border-radius:.2rem}.guide dd{margin:0;color:var(--soft);font-size:clamp(1.05rem,1.5vw,1.4rem)}
+.calc{display:grid;grid-template-columns:1fr 1fr}.calc .pic{position:relative;min-height:24rem}.calc .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}.calc .box{padding:clamp(3.5rem,6vw,6rem) var(--pad) clamp(3rem,6vw,5rem) clamp(1.5rem,5vw,5rem)}.calc h2{font-size:clamp(2.2rem,3.6vw,3.6rem);margin-bottom:2.2rem}
+html[data-c=current] .calc select{color-scheme:dark}
+.shots .wall{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.8rem,1.6vw,1.6rem)}.shots figure{position:relative;overflow:hidden;margin:0}.shots img{width:100%;aspect-ratio:4/3;object-fit:cover}.shots figcaption{position:absolute;left:0;bottom:0;padding:.5rem .9rem;background:var(--tag);color:var(--tag-ink);font-size:.95rem;line-height:1.35}
+.offices{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(2rem,4vw,3.5rem);border-top:1px solid var(--line)}.offices article{padding:2.5rem 3rem 3rem 0}.offices article+article{border-left:1px solid var(--line);padding-left:clamp(1.5rem,5vw,5rem)}.offices h3{font-size:clamp(1.8rem,3vw,3rem);margin-bottom:1.2rem}.offices p{color:var(--soft)}.offices .tel{display:inline-block;margin:.6rem 0 1.4rem;font-size:clamp(1.5rem,2.2vw,2.1rem);color:var(--ink);text-decoration:none}.where>p{color:var(--soft);padding-top:2rem;border-top:1px solid var(--line)}
+footer{background:var(--go);color:var(--on-go);--ink:var(--on-go);--paper:var(--go);padding:clamp(4rem,8vw,7rem) var(--pad) 5.5rem}footer h2{font-size:clamp(3rem,8vw,8rem);font-weight:600}footer .btn{background:var(--on-go);color:#fff}footer .btn:hover{background:#2e373d}footer .btn.alt{background:none;color:var(--on-go)}footer .act{margin:2rem 0 clamp(3rem,6vw,5rem)}footer .cols,footer .sm{border-top:1px solid rgba(11,12,13,.4);padding:2rem 0}footer .sm{font-size:.92rem;padding-bottom:0}
+
+/* Preview-only colour switch */
+.swap{position:fixed;z-index:25;right:.75rem;bottom:.75rem;display:flex;align-items:center;gap:.25rem;padding:.3rem;background:#fff;color:#181e22;box-shadow:0 .4rem 1.6rem rgba(0,0,0,.35);border-radius:2rem;font-size:.85rem}.swap b{padding:0 .4rem 0 .6rem;font-weight:600}.swap button{font:inherit;border:0;background:none;color:inherit;padding:.45rem .8rem;border-radius:2rem;cursor:pointer;min-height:2.4rem}.swap button[aria-pressed=true]{background:#181e22;color:#fff}html:not(.js) .swap{display:none}
+
+@media(max-width:1080px){.hero .top{grid-template-columns:1fr}.cards,.cards.four{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.tiles{flex:none;grid-template-columns:1fr 1fr;grid-auto-rows:clamp(9.5rem,24vw,15rem)}.hero{min-height:0}}
+@media(max-width:860px){.calc,.offices,.also,.guide dl div{grid-template-columns:1fr}.guide dl div{gap:.3rem}.offices article{padding:2rem 0}.offices article+article{border-left:0;border-top:1px solid var(--line);padding-left:0}.shots .wall{grid-template-columns:1fr 1fr}.calc .pic{min-height:0;aspect-ratio:5/4}.calc .box{padding:3rem var(--pad)}.swap b{display:none}}
+@media(max-width:560px){.hero .top p{display:none}.cards,.cards.four{gap:1.2rem .7rem}.cards p{display:none}.cards h3{font-size:1rem;line-height:1.3;margin-top:.6rem}.cards h3::after{content:none}.shots figcaption{font-size:.8rem;padding:.35rem .6rem}}
+@media(prefers-reduced-motion:reduce){.tiles li{animation:none}.tiles a,.cards img{transition:none}}
+</style></head><body>
+<a class="vh skip" href="#build">Skip to the quote tool</a>
+<header class="head"><a class="logo" href="#top" aria-label="Jegah, one stop for road safety: back to top"><img class="w" src="../logo-white.webp" width="400" height="158" alt=""><img class="d" src="../logo.webp" width="400" height="158" alt=""></a><nav aria-label="Main"><a href="#products">Products</a><a href="#services">Services</a><a href="#airports">Airports</a><a href="#work">Gallery</a><a href="#where">Where we work</a><a href="#contact">Contact</a></nav><a class="btn" href="#build">Get a quote</a><details class="menu"><summary>Menu</summary><div><a href="#products">Products</a><a href="#services">Services</a><a href="#airports">Airports</a><a href="#work">Gallery</a><a href="#where">Where we work</a><a href="#contact">Contact</a></div></details></header>
+<main id="top">
+<section class="l hero" aria-labelledby="h1">
+ <div class="top"><h1 id="h1">Road safety products and road marking services</h1><div><p>For highway, city and airport projects in Tanzania, East Africa and the UK.</p><p class="act"><a class="btn" href="#products">See products</a><a class="btn alt" href="#services">See services</a></p></div></div>
+ <ul class="tiles">
+  <li style="--i:0"><a href="#services"><img src="img/crew.webp" alt="Crew in high-visibility clothing laying a red road sign marking beside a pickup" style="--at:50% 68%"><span>Road marking services</span></a></li>
+  <li style="--i:1"><a href="https://jegah.com/road-highways-markings/"><img src="../bags.webp" alt="Pallet of yellow Jegah thermoplastic bags" style="--at:50% 40%"><span>Thermoplastic road paint</span></a></li>
+  <li style="--i:2"><a href="https://jegah.com/road-studs/"><img src="img/stud-red.webp" alt="Two red road studs with reflective faces" style="object-fit:contain;background:#fff"><span>Road studs</span></a></li>
+  <li style="--i:3"><a href="https://jegah.com/guardrails/"><img src="img/guardrail.webp" alt="Steel guardrail beside yellow hatching on a bend" style="--at:30% 50%"><span>Guardrails</span></a></li>
+  <li style="--i:4"><a href="https://jegah.com/solar-street-light/"><img src="../solar.webp" alt="Solar street lights shining at dusk" style="--at:75% 15%"><span>Solar street lights</span></a></li>
+  <li style="--i:5"><a href="https://jegah.com/jegah-glass-beads/"><img src="img/beads.webp" alt="A heap of clear glass beads"><span>Glass beads</span></a></li>
+  <li style="--i:6"><a href="https://jegah.com/equipment/"><img src="img/machine.webp" alt="Line marking machine working on a concrete road" style="--at:60% 75%"><span>Marking equipment</span></a></li>
+  <li style="--i:7"><a href="#airports"><img src="img/crew13.webp" alt="Crew and truck painting a runway number" style="--at:50% 45%"><span>Airport services</span></a></li>
+ </ul>
+</section>
+
+<section class="d pad" id="products" aria-labelledby="ph">
+ <div class="intro"><h2 id="ph">Our products</h2><p>Materials and hardware for marking, lighting and protecting roads.</p></div>
+ <ul class="cards">
+  <li><a href="https://jegah.com/road-highways-markings/"><span class="ph"><img src="img/bags-white.webp" alt="" loading="lazy" style="--at:50% 40%"></span><h3>Road marking materials</h3><p>RoadMark and RoadMark Elite thermoplastic in white and yellow.</p></a></li>
+  <li><a href="https://jegah.com/road-studs/"><span class="ph"><img src="img/stud-white.webp" alt="" loading="lazy"></span><h3>Road studs</h3><p>Plastic, aluminium and glass studs with reflective faces.</p></a></li>
+  <li><a href="https://jegah.com/guardrails/"><span class="ph"><img src="img/guardrail.webp" alt="" loading="lazy" style="--at:30% 50%"></span><h3>Guardrails</h3><p>Single, double and triple beam steel, bolted down or cast in.</p></a></li>
+  <li><a href="https://jegah.com/solar-street-light/"><span class="ph"><img src="../solar.webp" alt="" loading="lazy" style="--at:72% 10%"></span><h3>Solar street lights</h3><p>Panel, battery and LED lamp in one unit. No grid connection.</p></a></li>
+  <li><a href="https://jegah.com/jegah-glass-beads/"><span class="ph"><img src="img/beads.webp" alt="" loading="lazy"></span><h3>Glass beads</h3><p>Send headlight back to the driver from the painted line.</p></a></li>
+  <li><a href="https://jegah.com/equipment/"><span class="ph"><img src="img/machine.webp" alt="" loading="lazy" style="--at:50% 78%"></span><h3>Marking equipment</h3><p>Line marking machines and tools for thermoplastic work.</p></a></li>
+ </ul>
+ <ul class="also"><li><a href="https://jegah.com/primers/">Primer</a></li><li><a href="https://jegah.com/jegah-waterborne/">Waterborne paint</a></li><li><a href="https://jegah.com/bitumen/">Bitumen</a></li></ul>
+</section>
+
+<section class="l pad" id="services" aria-labelledby="sh">
+ <div class="intro"><h2 id="sh">Our services</h2><p>Marking work on roads and airfields, and four airport pavement services.</p></div>
+ <ul class="cards four">
+  <li><a href="https://jegah.com/road-highways-markings/"><span class="ph"><img src="img/crew30.webp" alt="" loading="lazy" style="--at:50% 55%"></span><h3>Road and highway marking</h3></a></li>
+  <li><a href="https://jegah.com/urban-city-road-marking/"><span class="ph"><img src="img/crossing.webp" alt="" loading="lazy" style="--at:50% 70%"></span><h3>Urban and city marking</h3></a></li>
+  <li><a href="https://jegah.com/parking-logistics-markings/"><span class="ph"><img src="img/bay.webp" alt="" loading="lazy" style="--at:50% 62%"></span><h3>Parking and logistics marking</h3></a></li>
+  <li><a href="https://jegah.com/airfielded-marking-and-train-station-markings/"><span class="ph"><img src="img/crew13.webp" alt="" loading="lazy" style="--at:50% 45%"></span><h3>Airfield and station marking</h3></a></li>
+ </ul>
+ <h3 class="sub" id="airports">Airport services</h3>
+ <ul class="cards four">
+  <li><a href="../b/airports/runway-rubber-removal/"><span class="ph"><img src="../runway31.webp" alt="" loading="lazy" style="--at:50% 70%"></span><h3>Runway rubber removal</h3></a></li>
+  <li><a href="../b/airports/fuel-oil-spillage-removal/"><span class="ph"><img src="../apron.webp" alt="" loading="lazy" style="--at:50% 70%"></span><h3>Oil and fuel spillage removal</h3></a></li>
+  <li><a href="../b/airports/pavement-surface-retexturing/"><span class="ph"><img src="../runway32.webp" alt="" loading="lazy" style="--at:50% 65%"></span><h3>Pavement surface retexturing</h3></a></li>
+  <li><a href="../b/airports/waterborne-marking-paint-application/"><span class="ph"><img src="img/lanes.webp" alt="" loading="lazy" style="--at:50% 75%"></span><h3>Waterborne marking paint</h3></a></li>
+ </ul>
+</section>
+
+<section class="d pad guide"><h2>Stud colours, and where each one goes</h2><dl><div style="--c:#fff"><dt>White</dt><dd>Between lanes and along the centre line</dd></div><div style="--c:#e23a2e"><dt>Red</dt><dd>The left-hand edge</dd></div><div style="--c:#ffae17"><dt>Amber</dt><dd>The central reservation</dd></div><div style="--c:#27b56b"><dt>Green</dt><dd>Slip roads and lay-bys</dd></div></dl></section>
+<section class="l calc" id="build"><div class="pic"><img src="../arrows-l.webp" alt="White turn arrows and lane lines on new tarmac" loading="lazy"></div><div class="box"><h2>Work out your quantities</h2><div class="nojs"><p>The quantity tool needs JavaScript. You can still send us the road length, the products you need and the country.</p><p class="act"><a class="btn" href="https://wa.me/447934884844">WhatsApp us</a><a class="btn alt" href="mailto:info@jegah.com">Email us</a></p></div>
+<form><div class="len"><label for="km">Length of road</label><strong id="kmv">5 km</strong><input class="range" type="range" id="km" name="km" min="0.5" max="50" step="0.5" value="5"></div>
+<fieldset class="pick"><legend class="vh">Products</legend><label><input type="checkbox" name="mark" checked><span>Road markings</span><b data-n="mark">280 bags</b></label><label><input type="checkbox" name="stud" checked><span>Road studs</span><b data-n="stud">1,250</b></label><label><input type="checkbox" name="rail" checked><span>Guardrails</span><b data-n="rail">10,000 m</b></label><label><input type="checkbox" name="lamp" checked><span>Solar street lights</span><b data-n="lamp">139</b></label></fieldset>
+<p id="say" class="vh" role="status" aria-live="polite"></p>
+<div class="two"><label>Where<select name="where"><option>Tanzania</option><option>Uganda</option><option>United Kingdom</option><option>Another country</option></select></label><label>Line width<select name="width"><option value="100">100 mm</option><option value="150">150 mm</option><option value="200">200 mm</option></select></label></div>
+<p class="act"><a class="btn" id="wa" href="https://wa.me/447934884844">Send on WhatsApp</a><a class="btn alt" id="em" href="mailto:info@jegah.com">Send by email</a></p>
+<details><summary>Read the message first</summary><pre id="msg"></pre></details>
+<details><summary>How the quantities are worked out</summary><p>Two-lane road. Two solid edge lines and a centre line that is one third painted, 3 mm thick, at 2 kg per litre. Bags hold 25 kg. Studs every 12 m on the centre and both edges. Guardrail on both sides for the full length. One street light every 36 m. Your drawings and specification decide the final order.</p></details></form></div></section>
+<section class="d pad shots" id="work"><div class="intro"><h2>Gallery</h2></div><div class="wall"><figure class="glow"><img src="../hero.webp" width="810" height="1080" loading="lazy" alt="Highway through red hills with a double white centre line and yellow edge lines"><figcaption>Double white centre line</figcaption></figure>
+<figure class="glow"><img src="../night.webp" width="810" height="1080" loading="lazy" alt="Yellow hatching between two white lines on a wet road at night, behind a works pickup"><figcaption>Hatching on a wet road at night</figcaption></figure>
+<figure class="glow"><img src="../runway32.webp" width="760" height="1013" loading="lazy" alt="Runway number 32 in white with a yellow guide line under a cloudy sky"><figcaption>Runway number and guide line</figcaption></figure>
+<figure class="glow"><img src="../stop25.webp" width="760" height="1013" loading="lazy" alt="Stop marking, 25 speed limit circle and arrow on a concrete road lined with palms"><figcaption>Stop line and speed limit</figcaption></figure>
+<figure class="glow"><img src="../apron.webp" width="760" height="1013" loading="lazy" alt="White pedestrian crossing in evening light with small aircraft parked behind"><figcaption>Crossing beside parked aircraft</figcaption></figure>
+<figure class="glow"><img src="../hillside.webp" width="760" height="1013" loading="lazy" alt="Road maintenance truck working below a steep rock cutting, guardrail in front"><figcaption>Works truck below a rock cutting</figcaption></figure></div></section>
+<section class="l pad where" id="where"><h2>Where we work</h2><div class="offices"><article class="up"><h3>Tanzania</h3><p>Dar es Salaam branch<br>P.O.&nbsp;Box&nbsp;65166</p><p><a class="tel" href="tel:+255758486999">+255 758 486 999</a></p><a class="btn alt" href="#build" data-where="Tanzania">Start a Tanzania quote</a></article><article class="up"><h3>United Kingdom</h3><p>Head office<br>Reading, Berkshire</p><p><a class="tel" href="tel:+447934884844">+44 7934 884 844</a></p><a class="btn alt" href="#build" data-where="United Kingdom">Start a UK quote</a></article></div><p>Working in Uganda or elsewhere in East Africa? Choose your country in the <a href="#build">quote tool</a>.</p></section>
+</main>
+<footer id="contact"><h2>Ask for a quote</h2><p class="act"><a class="btn" href="#build">Work out quantities</a><a class="btn alt" href="https://wa.me/447934884844">WhatsApp us</a></p><div class="cols"><div><h3>Products</h3><a href="https://jegah.com/road-highways-markings/">Road marking materials</a><a href="https://jegah.com/road-studs/">Road studs</a><a href="https://jegah.com/guardrails/">Guardrails</a><a href="https://jegah.com/solar-street-light/">Solar street lights</a></div><div><h3>UK and WhatsApp</h3><a href="tel:+447934884844">+44 7934 884 844</a><a href="https://wa.me/447934884844">Message on WhatsApp</a></div><div><h3>Tanzania</h3><a href="tel:+255758486999">+255 758 486 999</a></div><div><h3>Email</h3><a href="mailto:info@jegah.com">info@jegah.com</a></div></div><p class="sm">Design concept C by Sunny Patel, December 2026. Not the live website. Photos are from Jegah's own website.</p></footer>
+<aside class="swap" aria-label="Preview colours"><b>Colours</b><button type="button" data-c="new">New</button><button type="button" data-c="current">Current</button></aside>
+<script src="../page.js?v=1"></script>
+<script>
+(() => { const h = document.documentElement, b = [...document.querySelectorAll('.swap button')], mark = () => b.forEach(x => x.setAttribute('aria-pressed', x.dataset.c === (h.dataset.c || 'new')));
+b.forEach(x => x.addEventListener('click', () => { if (x.dataset.c === 'new') delete h.dataset.c; else h.dataset.c = 'current'; history.replaceState(null, '', x.dataset.c === 'new' ? location.pathname + location.hash : '?colours=current' + location.hash); mark(); })); mark(); })();
+</script></body></html>
