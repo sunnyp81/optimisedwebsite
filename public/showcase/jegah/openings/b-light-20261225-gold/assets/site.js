@@ -22,3 +22,19 @@ if (stage) {
   play.addEventListener('click', () => { playing = !playing; run(); });
   run();
 }
+
+const palette = document.querySelector('.palette');
+function setPalette(blue) {
+  document.documentElement.classList.toggle('blue', blue);
+  if (palette) {
+    palette.setAttribute('aria-pressed', String(blue));
+    palette.textContent = blue ? 'Return to gold palette' : 'Compare blue palette';
+  }
+}
+const paletteKey = 'jegah-gold-preview-blue';
+setPalette(sessionStorage.getItem(paletteKey) === 'true');
+palette?.addEventListener('click', () => {
+  const blue = !document.documentElement.classList.contains('blue');
+  sessionStorage.setItem(paletteKey, String(blue));
+  setPalette(blue);
+});

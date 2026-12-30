@@ -77,3 +77,20 @@ html:not(.js) .js-only{display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .plist h3 a.title{display:inline;padding:0;color:var(--ink);text-decoration:none}.plist h3 a.title:hover{text-decoration:underline}.plist img.fit,.fit img{object-fit:contain;background:#fff}.fit img{border:1px solid var(--line)}
 .pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:32px}.pics figure{min-width:0}@media(max-width:860px){.pics{grid-template-columns:1fr 1fr}}
+
+/* The full logo includes its own tagline. Keep the hook of the J visible. */
+.mark { clip-path:none; padding:3px; }
+.hero-grid { display:block; }
+.hero-copy { max-width:1000px; margin-bottom:1.5rem; }
+.company-name { color:var(--gold-ink); font-weight:800; letter-spacing:.12em; margin:0 0 .5rem; }
+.hero-copy h1 { max-width:25ch; margin:0; font-size:clamp(2rem,4.3vw,4rem); }
+.hero-copy .lead { max-width:80ch; }
+.slide img { height:clamp(240px,36vw,500px); aspect-ratio:auto; }
+.tabs a { display:flex; align-items:center; padding:10px; border:1px solid var(--line); border-radius:4px; color:var(--ink); font-weight:700; }
+.tabs a:hover { background:var(--ink); color:white; }
+.palette { font:inherit; color:inherit; background:transparent; border:0; text-decoration:underline; cursor:pointer; }
+html.blue { --ink:#112e43; --gold:#90cafa; --gold-hi:#a9d5f8; --gold-ink:#235d83; --line:#c0d4e2; }
+html.blue .hero { background:#eff7fc; }
+
+.palette-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,24px)}
+.palette-pair img {display:block;width:100%;height:auto;border:1px solid var(--line)}
