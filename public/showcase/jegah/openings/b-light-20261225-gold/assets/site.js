@@ -8,7 +8,7 @@ if (menu) {
 const stage = document.querySelector('.stage');
 if (stage) {
   const slides = [...stage.querySelectorAll('.slide')], tabs = [...document.querySelectorAll('[data-slide]')], play = stage.querySelector('[data-play]');
-  let at = 0, timer, held = false, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let at = 0, timer, held = false, playing = true;
   const show = n => {
     at = (n + slides.length) % slides.length;
     slides.forEach((s, i) => { s.classList.toggle('on', i === at); const img = s.querySelector('img'); if (i === at || i === (at + 1) % slides.length) img.loading = 'eager'; });
@@ -16,7 +16,6 @@ if (stage) {
   };
   const run = () => { clearInterval(timer); play.textContent = playing ? 'Pause' : 'Play'; if (playing) timer = setInterval(() => { if (!held && !document.hidden) show(at + 1); }, 6500); };
   const stop = () => { playing = false; run(); };
-  stage.addEventListener('mouseenter', () => held = true); stage.addEventListener('mouseleave', () => held = false);
   stage.addEventListener('focusin', e => { if (e.target !== play) held = true; }); stage.addEventListener('focusout', () => held = false);
   stage.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => { stop(); show(at + +b.dataset.step); }));
   tabs.forEach(t => t.addEventListener('click', () => { stop(); show(+t.dataset.slide); if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({block: 'nearest'}); }));
