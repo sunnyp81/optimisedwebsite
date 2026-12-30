@@ -73,6 +73,9 @@ function setPalette(blue) {
   }
 }
 const paletteKey = 'jegah-gold-preview-blue';
+// A shared link can open either palette: ?palette=blue or ?palette=gold.
+const asked = new URLSearchParams(location.search).get('palette');
+if (asked === 'blue' || asked === 'gold') sessionStorage.setItem(paletteKey, String(asked === 'blue'));
 setPalette(sessionStorage.getItem(paletteKey) === 'true');
 palette?.addEventListener('click', () => {
   const blue = !document.documentElement.classList.contains('blue');
