@@ -94,3 +94,43 @@ html.blue .hero { background:#eff7fc; }
 
 .palette-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,24px)}
 .palette-pair img {display:block;width:100%;height:auto;border:1px solid var(--line)}
+
+/* Keep the company introduction stationary while the photographs dissolve. */
+.hero-scene {position:relative;isolation:isolate;display:grid;align-items:center;min-height:clamp(440px,41vw,560px);background:#11191e;color:white}
+.hero-scene .slides,.hero-scene .slide {position:absolute;inset:0}
+.hero-scene .slide {background:#11191e;pointer-events:none}
+.hero-scene .slide img {margin-left:auto;width:85%;height:100%;object-fit:cover}
+.hero-scene::before {content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#11191e 15%,rgba(11,18,22,.94) 25%,rgba(11,18,22,.83) 39%,rgba(11,18,22,.64) 52%,rgba(11,18,22,.13) 72%,transparent 90%)}
+.hero-scene .hero-copy {position:relative;z-index:2;width:min(54%,680px);max-width:none;margin:0;padding:clamp(28px,3.5vw,54px)}
+.hero-scene .company-name {display:flex;align-items:center;gap:.75em;color:white;font-size:.78rem;letter-spacing:.16em}
+.hero-scene .company-name::before {content:"";width:2.1em;height:3px;background:var(--gold)}
+.hero-scene h1 {max-width:19ch;font-size:clamp(2.15rem,3.5vw,3.25rem);line-height:1.08}
+.hero-scene .lead {color:white;max-width:50ch;font-size:clamp(1rem,1.25vw,1.12rem);line-height:1.55}
+.hero-scene .act {flex-wrap:wrap}
+.hero-scene .btn {color:#101213}
+.hero-scene .btn.line {background:#172127;color:white;border-color:#fff}
+.hero-scene .btn.line:hover {background:white;color:#101213}
+.hero-rail {display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--ink);color:white;padding:12px clamp(14px,3.5vw,54px);border-bottom:4px solid var(--gold)}
+.hero-caption .who {display:block;color:#ffe095}
+html.blue .hero-caption .who {color:#c5e6ff}
+.hero-caption a {font-weight:700}
+.hero-rail .ctrl {position:static;flex:none;align-items:center;gap:4px}
+.hero-rail .ctrl button {min-width:44px;min-height:44px;color:white;background:transparent;border-color:transparent}
+.hero-rail .ctrl [data-play] {min-width:62px;border-color:#a9b1b5}
+.hero-rail .ctrl [data-step] {font:400 1.7rem/1 Arial,sans-serif}
+.hero-rail .ctrl button:hover {background:#3a474e}
+.stage :focus-visible {outline:3px solid white;outline-offset:3px;box-shadow:0 0 0 3px #111}
+@media(max-width:760px) {
+  .hero-scene {align-items:end;min-height:0}
+  .hero-scene .slide img {width:100%;height:75%;object-fit:cover}
+  .hero-scene::before {background:linear-gradient(0deg,#11191e 13%,rgba(10,16,20,.94) 44%,rgba(10,16,20,.80) 64%,rgba(10,16,20,.38) 80%,transparent 98%)}
+  .hero-scene .hero-copy {width:100%;padding:clamp(130px,33vw,205px) clamp(16px,4vw,32px) 24px}
+  .hero-scene h1 {font-size:clamp(1.95rem,6.5vw,2.8rem)}
+  .hero-scene .act .btn {flex:0 1 auto}
+  .hero-rail {flex-wrap:wrap;gap:6px 12px}
+  .hero-rail .ctrl {margin-left:auto}
+}
+@media(max-height:520px) and (min-width:761px) {
+  .hero-scene {min-height:0}
+  .hero-scene .hero-copy {padding-block:20px}
+}
