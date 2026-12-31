@@ -128,3 +128,16 @@ html.blue .hero {--ground:#eff7fc}
   .hero-rail {grid-area:auto;flex-wrap:nowrap;align-items:center;gap:10px;padding:14px var(--pad) 0}
 }
 @media(max-width:360px) {.hero .act {flex-wrap:wrap}.hero .act .btn {flex:1 1 100%}}
+
+.contact-strip {background:var(--ink);color:white;border-bottom:1px solid #526067}
+.contact-strip .wrap {display:flex;align-items:center;justify-content:flex-end;gap:clamp(12px,2vw,28px)}
+.contact-strip a {display:inline-flex;align-items:center;min-height:36px;color:white;font-size:.875rem;font-weight:600;text-decoration:none}
+.contact-strip a:hover {text-decoration:underline}
+.contact-strip a:focus-visible {outline-color:white;outline-offset:-2px}
+@media(max-width:600px){.contact-strip .wrap{justify-content:space-between;flex-wrap:wrap;gap:0 8px}.contact-strip a{min-height:40px}}
+@keyframes photo-drift {from{transform:scale(1)}to{transform:scale(1.026)}}
+@media(prefers-reduced-motion:no-preference){
+ .stage:not(.save-data) .slide.on img {animation:photo-drift 4.5s linear both;animation-play-state:paused}
+ .stage.running:not(.save-data) .slide.on img {animation-play-state:running}
+}
+.stage.save-data .slide {transition:none}

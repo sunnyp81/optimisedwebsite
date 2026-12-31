@@ -14,22 +14,34 @@ if (stage) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0;
   let timer;
-  let playing = !motion.matches;
+  const connection = navigator.connection;
+  const dataPreference = matchMedia('(prefers-reduced-data: reduce)');
+  const saveData = () => connection?.saveData || dataPreference.matches;
+  let playing = !motion.matches && !saveData();
+
+  function loadSlide(slide) {
+    const template = slide.querySelector('template');
+    if (template) template.replaceWith(template.content.cloneNode(true));
+    slide.querySelector('img').loading = 'eager';
+  }
   let pointerAction;
 
   function show(next) {
     index = (next + slides.length) % slides.length;
+    loadSlide(slides[index]);
     slides.forEach((slide, i) => {
       slide.classList.toggle('on', i === index);
       slide.setAttribute('aria-hidden', String(i !== index));
       captions[i].hidden = i !== index;
     });
-    slides[(index + 1) % slides.length].querySelector('img').loading = 'eager';
+    if (playing && !saveData()) loadSlide(slides[(index + 1) % slides.length]);
   }
 
   function setPlaying(enabled) {
     clearInterval(timer);
     playing = enabled;
+    stage.classList.toggle('running', enabled && !document.hidden);
+    stage.classList.toggle('save-data', Boolean(saveData()));
     play.textContent = enabled ? 'Pause' : 'Play';
     play.setAttribute('aria-label', enabled ? 'Pause slideshow' : 'Play slideshow');
     captionGroup.setAttribute('aria-live', enabled ? 'off' : 'polite');
@@ -58,6 +70,9 @@ if (stage) {
       step(event.key === 'ArrowLeft' ? -1 : 1);
     }
   });
+  const updateData = () => setPlaying(playing && !saveData());
+  connection?.addEventListener('change', updateData);
+  dataPreference.addEventListener('change', updateData);
   motion.addEventListener('change', () => { if (motion.matches) setPlaying(false); });
   document.addEventListener('visibilitychange', () => setPlaying(playing));
   show(0);
