@@ -141,3 +141,11 @@ html.blue .hero {--ground:#eff7fc}
  .stage.running:not(.save-data) .slide.on img {animation-play-state:running}
 }
 .stage.save-data .slide {transition:none}
+
+.foot address {font-style:normal;line-height:1.6}
+.foot address strong {display:inline-block;margin-top:.6em}
+.foot svg {vertical-align:middle;margin-right:.3em}
+#colours {scroll-margin-top:90px}
+.strip {grid-template-columns:3fr 4fr}
+@media(max-width:1100px){.strip{grid-template-columns:1fr}}
+@media(max-width:860px){.stage .hero-copy{margin-top:0;width:100%}}
